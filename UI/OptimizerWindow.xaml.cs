@@ -18,6 +18,7 @@ public partial class OptimizerWindow : Window
     private readonly TweakService _service;
     private readonly ObservableCollection<TweakItem> _items = new();
     private readonly ICollectionView _view;
+    private readonly ICollectionView _debloatView;
     private readonly AppSettings _settings = AppSettings.Load();
 
     /// <summary>Sdílené nastavení (aby okna nepřepisovala změny jedno druhému).</summary>
@@ -79,6 +80,11 @@ public partial class OptimizerWindow : Window
         _animateNext = true;
         Loaded += (_, _) => Dispatcher.BeginInvoke(new Action(() => _animateNext = false), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
         TweakList.ItemsSource = _view;
+
+        // Odinstalace předinstalovaných aplikací jsou v Údržbě, v optimalizacích zůstávají jen skutečné optimalizace.
+        _debloatView = new CollectionViewSource { Source = _items }.View;
+        _debloatView.Filter = o => o is TweakItem t && t.Category == Catalog.NewApps && (_settings.AdvancedMode || t.IsAvailable) && (t.IsSupported || _settings.AdvancedMode);
+        DebloatList.ItemsSource = _debloatView;
 
         var version = Assembly.GetExecutingAssembly().GetName().Version;
         VersionText.Text = version == null
@@ -181,7 +187,7 @@ public partial class OptimizerWindow : Window
     // Levé menu je záměrně krátké. Ostatní kategorie (soukromí, aktualizace, internet atd.)
     // se zobrazují jen v položce „Všechny optimalizace“, kde jsou seskupené pod nadpisy.
     private static readonly (string Name, string[] Categories)[] NavGroups =
-        Catalog.CategoryOrder.Select(c => (c, new[] { c })).ToArray();
+        Catalog.CategoryOrder.Where(c => c != Catalog.NewApps).Select(c => (c, new[] { c })).ToArray();
 
     private string[] _categories = Array.Empty<string>();
     private bool _showUnsupported;
@@ -339,6 +345,8 @@ public partial class OptimizerWindow : Window
     {
         if (obj is not TweakItem item) return false;
 
+        if (item.Category == Catalog.NewApps) return false;
+
         if (_categories.Length > 0 && Array.IndexOf(_categories, item.Category) < 0) return false;
 
         // Nepodporované optimalizace se ukážou, jen když to uživatel zapne (a použít jdou jen v pokročilém režimu).
@@ -364,12 +372,26 @@ public partial class OptimizerWindow : Window
 
     private void UpdateCounts()
     {
-        var available = _items.Count(i => i.IsAvailable && i.IsSupported && !i.IsApplyOnly);
-        var on = _items.Count(i => i.IsOn && i.IsSupported && !i.IsApplyOnly);
-        var unsupported = _items.Count(i => !i.IsSupported);
+        var shown = _items.Where(i => i.Category != Catalog.NewApps).ToList();
+        var available = shown.Count(i => i.IsAvailable && i.IsSupported && !i.IsApplyOnly);
+        var on = shown.Count(i => i.IsOn && i.IsSupported && !i.IsApplyOnly);
+        var unsupported = shown.Count(i => !i.IsSupported);
+        _debloatView.Refresh();
 
         CountText.Text = "Zapnuto " + on + " z " + available + " dostupných optimalizací" +
                          (unsupported > 0 ? "  ·  " + unsupported + " nepodporovaných" : "");
+    }
+
+    private bool _toggling;
+
+    /// <summary>Vrátí true (a řekne to uživateli), pokud právě běží jiná akce. Dvě akce naráz si překážejí a končí chybou.</summary>
+    private bool GuardBusy()
+    {
+        if (!IsBusyNow()) return false;
+        MessageBox.Show(this,
+            L.English ? "Please wait until the previous action finishes." : "Počkej, až doběhne předchozí akce (optimalizace, odinstalace nebo úklid). Pak to můžeš spustit.",
+            "Gasbyn Optimizer", MessageBoxButton.OK, MessageBoxImage.Information);
+        return true;
     }
 
     // --- čekací překrytí ----------------------------------------------------------------------
@@ -467,93 +489,111 @@ public partial class OptimizerWindow : Window
 
     private async void Toggle_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is not FrameworkElement { DataContext: TweakItem item } || !item.CanToggle) return;
-
-        var enable = !item.IsOn;
-        PopCard(item);
-
-        // Pokročilý režim dovolí kliknout i na optimalizaci, která na tomto PC nemá co měnit. Není co provést.
-        if (!item.IsAvailable)
+        if (GuardBusy()) return;
+        _toggling = true;
+        try
         {
-            item.SetStatus(TweakItem.NothingToChange, true);
-            return;
-        }
+            if (sender is not FrameworkElement { DataContext: TweakItem item } || !item.CanToggle) return;
 
-        if (enable && !item.IsSupported)
-        {
-            var answer = MessageBox.Show(this,
-                "Optimalizace „" + item.Name + "“ není podporovaná na tomto počítači.\n\n" + item.UnsupportedReason +
-                "\n\nZapnutí může být zbytečné nebo způsobit potíže. Chceš ji přesto zapnout?",
-                "Nepodporovaná optimalizace", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
-            if (answer != MessageBoxResult.Yes) return;
-        }
+            var enable = !item.IsOn;
+            PopCard(item);
 
-        if (enable && item.Tweak.Confirm is { } confirm)
-        {
-            var sure = MessageBox.Show(this, confirm, item.Name, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
-            if (sure != MessageBoxResult.Yes) return;
-        }
+            // Pokročilý režim dovolí kliknout i na optimalizaci, která na tomto PC nemá co měnit. Není co provést.
+            if (!item.IsAvailable)
+            {
+                item.SetStatus(TweakItem.NothingToChange, true);
+                return;
+            }
 
-        // Zapnuto -> vrátit původní stav. Vypnuto nebo částečně -> zapnout celé.
-        await RunToggleAsync(item, enable);
+            if (enable && !item.IsSupported)
+            {
+                var answer = MessageBox.Show(this,
+                    "Optimalizace „" + item.Name + "“ není podporovaná na tomto počítači.\n\n" + item.UnsupportedReason +
+                    "\n\nZapnutí může být zbytečné nebo způsobit potíže. Chceš ji přesto zapnout?",
+                    "Nepodporovaná optimalizace", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
+                if (answer != MessageBoxResult.Yes) return;
+            }
+
+            if (enable && item.Tweak.Confirm is { } confirm)
+            {
+                var sure = MessageBox.Show(this, confirm, item.Name, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
+                if (sure != MessageBoxResult.Yes) return;
+            }
+
+            // Zapnuto -> vrátit původní stav. Vypnuto nebo částečně -> zapnout celé.
+            await RunToggleAsync(item, enable);
+        }
+        finally { _toggling = false; }
     }
 
     private async void ApplyRecommended_Click(object sender, RoutedEventArgs e)
     {
-        var targets = _items.Where(i => i.IsRecommended && i.IsSupported && i.IsAvailable && !i.IsOn && !i.IsApplyOnly).ToList();
-        if (targets.Count == 0)
+        if (GuardBusy()) return;
+        _toggling = true;
+        try
         {
-            MessageBox.Show(this, "Všechny doporučené optimalizace jsou už zapnuté.", "Gasbyn Optimizer",
-                MessageBoxButton.OK, MessageBoxImage.Information);
-            return;
+            var targets = _items.Where(i => i.Category != Catalog.NewApps && i.IsRecommended && i.IsSupported && i.IsAvailable && !i.IsOn && !i.IsApplyOnly).ToList();
+            if (targets.Count == 0)
+            {
+                MessageBox.Show(this, "Všechny doporučené optimalizace jsou už zapnuté.", "Gasbyn Optimizer",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            var confirm = MessageBox.Show(this,
+                "Zapnout " + targets.Count + " doporučených optimalizací?\nKaždou z nich můžeš později vypnout a vrátit původní stav.",
+                "Gasbyn Optimizer", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (confirm != MessageBoxResult.Yes) return;
+
+            if (!await EnsureRestorePointAsync()) return;
+
+            ShowBusy("Zapínám doporučené optimalizace…");
+            var failed = 0;
+            for (var i = 0; i < targets.Count; i++)
+            {
+                BusyText.Text = "Zapínám doporučené optimalizace… (" + (i + 1) + "/" + targets.Count + ")";
+                if (!await RunToggleAsync(targets[i], true)) failed++;
+            }
+            HideBusy();
+
+            if (failed > 0)
+            {
+                MessageBox.Show(this,
+                    failed + " optimalizací se nepodařilo zapnout celé. Podrobnosti jsou u jednotlivých položek.",
+                    "Gasbyn Optimizer", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
         }
-
-        var confirm = MessageBox.Show(this,
-            "Zapnout " + targets.Count + " doporučených optimalizací?\nKaždou z nich můžeš později vypnout a vrátit původní stav.",
-            "Gasbyn Optimizer", MessageBoxButton.YesNo, MessageBoxImage.Question);
-        if (confirm != MessageBoxResult.Yes) return;
-
-        if (!await EnsureRestorePointAsync()) return;
-
-        ShowBusy("Zapínám doporučené optimalizace…");
-        var failed = 0;
-        for (var i = 0; i < targets.Count; i++)
-        {
-            BusyText.Text = "Zapínám doporučené optimalizace… (" + (i + 1) + "/" + targets.Count + ")";
-            if (!await RunToggleAsync(targets[i], true)) failed++;
-        }
-        HideBusy();
-
-        if (failed > 0)
-        {
-            MessageBox.Show(this,
-                failed + " optimalizací se nepodařilo zapnout celé. Podrobnosti jsou u jednotlivých položek.",
-                "Gasbyn Optimizer", MessageBoxButton.OK, MessageBoxImage.Warning);
-        }
+        finally { _toggling = false; }
     }
 
     private async void RevertAll_Click(object sender, RoutedEventArgs e)
     {
-        var targets = _items.Where(i => (i.IsOn || i.IsPartial) && !i.IsApplyOnly).ToList();
-        if (targets.Count == 0)
+        if (GuardBusy()) return;
+        _toggling = true;
+        try
         {
-            MessageBox.Show(this, "Žádná optimalizace není zapnutá.", "Gasbyn Optimizer",
-                MessageBoxButton.OK, MessageBoxImage.Information);
-            return;
-        }
+            var targets = _items.Where(i => i.Category != Catalog.NewApps && (i.IsOn || i.IsPartial) && !i.IsApplyOnly).ToList();
+            if (targets.Count == 0)
+            {
+                MessageBox.Show(this, "Žádná optimalizace není zapnutá.", "Gasbyn Optimizer",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
 
-        var confirm = MessageBox.Show(this,
-            "Vrátit " + targets.Count + " optimalizací do původního stavu?",
-            "Gasbyn Optimizer", MessageBoxButton.YesNo, MessageBoxImage.Question);
-        if (confirm != MessageBoxResult.Yes) return;
+            var confirm = MessageBox.Show(this,
+                "Vrátit " + targets.Count + " optimalizací do původního stavu?",
+                "Gasbyn Optimizer", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (confirm != MessageBoxResult.Yes) return;
 
-        ShowBusy("Vracím optimalizace do původního stavu…");
-        for (var i = 0; i < targets.Count; i++)
-        {
-            BusyText.Text = "Vracím optimalizace do původního stavu… (" + (i + 1) + "/" + targets.Count + ")";
-            await RunToggleAsync(targets[i], false);
+            ShowBusy("Vracím optimalizace do původního stavu…");
+            for (var i = 0; i < targets.Count; i++)
+            {
+                BusyText.Text = "Vracím optimalizace do původního stavu… (" + (i + 1) + "/" + targets.Count + ")";
+                await RunToggleAsync(targets[i], false);
+            }
+            HideBusy();
         }
-        HideBusy();
+        finally { _toggling = false; }
     }
 
     private void Restart_Click(object sender, RoutedEventArgs e)
@@ -622,6 +662,7 @@ public partial class OptimizerWindow : Window
 
     private async void CreateRestorePoint_Click(object sender, RoutedEventArgs e)
     {
+        if (GuardBusy()) return;
         ShowBusy("Vytvářím bod obnovení systému… může to trvat až minutu.");
         var (ok, message) = await Task.Run(() => RestorePoint.Create());
         HideBusy();
@@ -644,6 +685,7 @@ public partial class OptimizerWindow : Window
 
     private async void CleanTemp_Click(object sender, RoutedEventArgs e)
     {
+        if (GuardBusy()) return;
         ShowBusy("Čistím dočasné a systémové soubory…");
         var (bytes, files) = await Task.Run(() => Maintenance.CleanTemp());
         HideBusy();
@@ -653,6 +695,7 @@ public partial class OptimizerWindow : Window
 
     private async void DeepClean_Click(object sender, RoutedEventArgs e)
     {
+        if (GuardBusy()) return;
         var components = DeepComponents.IsChecked == true;
         var drivers = DeepDrivers.IsChecked == true;
         var languages = DeepLanguages.IsChecked == true;
@@ -680,6 +723,7 @@ public partial class OptimizerWindow : Window
 
     private async void FlushDns_Click(object sender, RoutedEventArgs e)
     {
+        if (GuardBusy()) return;
         var ok = await Task.Run(() => Maintenance.FlushDns());
         MaintenanceResult.Text = ok ? "Mezipaměť DNS byla vyprázdněna." : "Mezipaměť DNS se nepodařilo vyprázdnit.";
     }

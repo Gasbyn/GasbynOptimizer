@@ -419,13 +419,15 @@ internal static class CatalogExtra
             },
             new()
             {
-                Id = "task-view-button", Category = Catalog.CatUi,
-                Name = "Skrýt tlačítko Zobrazení úloh",
-                Description = "Z hlavního panelu zmizí tlačítko přehledu oken a ploch.",
+                Id = "task-view-button", Category = Catalog.CatUi, IsNew = true,
+                Name = "Odlehčit Zobrazení úloh (Win+Tab) a Alt+Tab",
+                Description = "Skryje tlačítko Zobrazení úloh na hlavním panelu a v Alt+Tab přestanou být karty prohlížeče Edge (jen otevřená okna). Přepínač oken je lehčí a rychlejší.",
+                Note = "Windows neumí funkci Zobrazení úloh úplně odstranit: klávesová zkratka Win+Tab a Alt+Tab fungují dál, jen bez tlačítka a bez karet Edge. Projeví se po restartu Průzkumníka.",
                 RequiresRestart = false,
                 Ops = new TweakOp[]
                 {
-                    Catalog.Hkcu(explorerAdv, "ShowTaskViewButton", 0, 1)
+                    Catalog.Hkcu(explorerAdv, "ShowTaskViewButton", 0, 1),
+                    Catalog.Hkcu(explorerAdv, "MultiTaskingAltTabFilter", 3, null)
                 }
             },
             new()

@@ -196,7 +196,7 @@ internal static class Details
         ["taskbar-left"] = D("Přesune ikony hlavního panelu doleva, jako byly ve Windows 10.", "Rychlejší orientace, když jsi zvyklý na starší rozložení."),
         ["show-seconds"] = D("Skryje sekundy v hodinách na hlavním panelu.", "Klidnější a čistší pohled."),
         ["hidden-files"] = D("Průzkumník bude ukazovat skryté soubory a složky.", "Vidíš všechno na disku, užitečné pro pokročilé."),
-        ["task-view-button"] = D("Skryje tlačítko Zobrazení úloh na hlavním panelu.", "Čistší hlavní panel."),
+        ["task-view-button"] = D("Skryje tlačítko Zobrazení úloh a z Alt+Tab odebere karty Edge.", "Čistší panel, rychlejší přepínání oken a méně práce pro Průzkumník (RAM, odezva).", "Win+Tab a Alt+Tab zůstanou, Windows je nejde úplně vypnout."),
         ["taskbar-chat"] = D("Skryje ikonu Chat (Teams) na hlavním panelu.", "Čistší hlavní panel."),
         ["taskbar-search"] = D("Skryje vyhledávací pole na hlavním panelu.", "Víc místa a klidnější vzhled. Hledat jde dál klávesou Win."),
         ["this-pc-icon"] = D("Skryje ikonu Tento počítač na ploše.", "Čistá plocha."),

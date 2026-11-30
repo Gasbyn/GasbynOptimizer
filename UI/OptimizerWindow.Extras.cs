@@ -222,6 +222,7 @@ public partial class OptimizerWindow
     private async Task RunSelfCheckAsync(bool manual)
     {
         if (_selfCheckRunning) return;
+        if (manual ? GuardBusy() : IsBusyNow()) return;
         _selfCheckRunning = true;
         try
         {
@@ -380,73 +381,79 @@ public partial class OptimizerWindow
 
     private async void ImportSettings_Click(object sender, RoutedEventArgs e)
     {
-        var dialog = new OpenFileDialog
-        {
-            Title = "Importovat nastavení",
-            Filter = "Nastavení Gasbyn Optimizer (*.json)|*.json|Všechny soubory (*.*)|*.*",
-            CheckFileExists = true
-        };
-        if (dialog.ShowDialog(this) != true) return;
-
-        SettingsExport? import;
+        if (GuardBusy()) return;
+        _toggling = true;
         try
         {
-            import = JsonSerializer.Deserialize<SettingsExport>(File.ReadAllText(dialog.FileName),
-                new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show(this, "Soubor se nepodařilo přečíst: " + ex.Message, "Import nastavení", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
-        }
-
-        if (import == null || import.App != "GasbynOptimizer")
-        {
-            MessageBox.Show(this, "Tohle není soubor nastavení z Gasbyn Optimizeru.", "Import nastavení", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
-        }
-
-        var wanted = new HashSet<string>(import.Enabled, StringComparer.OrdinalIgnoreCase);
-        var toEnable = _items.Where(i => wanted.Contains(i.Tweak.Id) && !i.IsOn && i.IsAvailable && i.IsSupported && !i.IsApplyOnly).ToList();
-        var toRevert = _items.Where(i => !wanted.Contains(i.Tweak.Id) && (i.IsOn || i.IsPartial) && !i.IsApplyOnly).ToList();
-
-        var answer = MessageBox.Show(this,
-            "Soubor obsahuje " + wanted.Count + " zapnutých optimalizací.\n\n" +
-            "Zapnout se jich musí " + toEnable.Count + ", jiných zapnutých máš teď " + toRevert.Count + ".\n\n" +
-            "ANO = nastavit přesně podle souboru (ostatní zapnuté se vrátí do původního stavu)\n" +
-            "NE = jen zapnout to, co v souboru je, a nic nevracet\n" +
-            "ZRUŠIT = nic neimportovat",
-            "Import nastavení", MessageBoxButton.YesNoCancel, MessageBoxImage.Question, MessageBoxResult.No);
-        if (answer == MessageBoxResult.Cancel) return;
-
-        if (import.Language is "cs" or "en") _settings.Language = import.Language;
-        if (import.Theme is "dark" or "light") _settings.Theme = import.Theme;
-        _settings.Save();
-
-        var total = toEnable.Count + (answer == MessageBoxResult.Yes ? toRevert.Count : 0);
-        if (total > 0)
-        {
-            if (toEnable.Count > 0 && !await EnsureRestorePointAsync()) return;
-
-            ShowBusy("Importuji nastavení…");
-            var done = 0;
-            foreach (var item in toEnable)
+            var dialog = new OpenFileDialog
             {
-                BusyText.Text = "Importuji nastavení… (" + (++done) + "/" + total + ")";
-                await RunToggleAsync(item, true);
+                Title = "Importovat nastavení",
+                Filter = "Nastavení Gasbyn Optimizer (*.json)|*.json|Všechny soubory (*.*)|*.*",
+                CheckFileExists = true
+            };
+            if (dialog.ShowDialog(this) != true) return;
+
+            SettingsExport? import;
+            try
+            {
+                import = JsonSerializer.Deserialize<SettingsExport>(File.ReadAllText(dialog.FileName),
+                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
             }
-            if (answer == MessageBoxResult.Yes)
+            catch (Exception ex)
             {
-                foreach (var item in toRevert)
+                MessageBox.Show(this, "Soubor se nepodařilo přečíst: " + ex.Message, "Import nastavení", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            if (import == null || import.App != "GasbynOptimizer")
+            {
+                MessageBox.Show(this, "Tohle není soubor nastavení z Gasbyn Optimizeru.", "Import nastavení", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            var wanted = new HashSet<string>(import.Enabled, StringComparer.OrdinalIgnoreCase);
+            var toEnable = _items.Where(i => wanted.Contains(i.Tweak.Id) && !i.IsOn && i.IsAvailable && i.IsSupported && !i.IsApplyOnly).ToList();
+            var toRevert = _items.Where(i => !wanted.Contains(i.Tweak.Id) && (i.IsOn || i.IsPartial) && !i.IsApplyOnly).ToList();
+
+            var answer = MessageBox.Show(this,
+                "Soubor obsahuje " + wanted.Count + " zapnutých optimalizací.\n\n" +
+                "Zapnout se jich musí " + toEnable.Count + ", jiných zapnutých máš teď " + toRevert.Count + ".\n\n" +
+                "ANO = nastavit přesně podle souboru (ostatní zapnuté se vrátí do původního stavu)\n" +
+                "NE = jen zapnout to, co v souboru je, a nic nevracet\n" +
+                "ZRUŠIT = nic neimportovat",
+                "Import nastavení", MessageBoxButton.YesNoCancel, MessageBoxImage.Question, MessageBoxResult.No);
+            if (answer == MessageBoxResult.Cancel) return;
+
+            if (import.Language is "cs" or "en") _settings.Language = import.Language;
+            if (import.Theme is "dark" or "light") _settings.Theme = import.Theme;
+            _settings.Save();
+
+            var total = toEnable.Count + (answer == MessageBoxResult.Yes ? toRevert.Count : 0);
+            if (total > 0)
+            {
+                if (toEnable.Count > 0 && !await EnsureRestorePointAsync()) return;
+
+                ShowBusy("Importuji nastavení…");
+                var done = 0;
+                foreach (var item in toEnable)
                 {
                     BusyText.Text = "Importuji nastavení… (" + (++done) + "/" + total + ")";
-                    await RunToggleAsync(item, false);
+                    await RunToggleAsync(item, true);
                 }
+                if (answer == MessageBoxResult.Yes)
+                {
+                    foreach (var item in toRevert)
+                    {
+                        BusyText.Text = "Importuji nastavení… (" + (++done) + "/" + total + ")";
+                        await RunToggleAsync(item, false);
+                    }
+                }
+                HideBusy();
             }
-            HideBusy();
-        }
 
-        MessageBox.Show(this, "Import dokončen. Jazyk a vzhled se změní po restartu aplikace.", "Import nastavení",
-            MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(this, "Import dokončen. Jazyk a vzhled se změní po restartu aplikace.", "Import nastavení",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        finally { _toggling = false; }
     }
 }

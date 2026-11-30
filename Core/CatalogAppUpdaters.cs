@@ -11,7 +11,7 @@ internal static class CatalogAppUpdaters
         {
             new()
             {
-                Id = "explorer-no-home", Category = Catalog.CatUi, IsNew = true, RequiresRestart = false, MinBuild = 22000,
+                Id = "explorer-no-home", Category = Catalog.CatUi, RequiresRestart = false, MinBuild = 22000,
                 Name = "Průzkumník: skrýt tlačítko Domů (Home)",
                 Description = "V levém panelu Průzkumníka zmizí položka Domů (Home). Průzkumník se otevře na „Tento počítač“. " + Catalog.Win11,
                 Note = "Projeví se po restartu Průzkumníka nebo odhlášení. Vypnutí položku vrátí.",

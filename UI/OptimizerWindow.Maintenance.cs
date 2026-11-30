@@ -23,6 +23,7 @@ public partial class OptimizerWindow
         MaintUpdate.Visibility = tag == "update" ? Visibility.Visible : Visibility.Collapsed;
         MaintUninstall.Visibility = tag == "uninstall" ? Visibility.Visible : Visibility.Collapsed;
         MaintBrowser.Visibility = tag == "browser" ? Visibility.Visible : Visibility.Collapsed;
+        MaintDebloat.Visibility = tag == "debloat" ? Visibility.Visible : Visibility.Collapsed;
 
         _pageStartup.Visibility = tag == "startup" ? Visibility.Visible : Visibility.Collapsed;
         if (tag == "startup") LoadStartup();
@@ -48,6 +49,7 @@ public partial class OptimizerWindow
 
     private async void CleanAppCaches_Click(object sender, RoutedEventArgs e)
     {
+        if (GuardBusy()) return;
         var answer = MessageBox.Show(this,
             "Vyčistit znovu vytvořitelné cache a starší TEMP/log soubory podporovaných aplikací?\n\n" +
             "Cache starší než 7 dní, dočasné soubory starší než 3 dny, běžné logy starší než 14 dní a crash reporty starší než 30 dní.\n\n" +
@@ -79,6 +81,7 @@ public partial class OptimizerWindow
 
     private async void CleanLeftovers_Click(object sender, RoutedEventArgs e)
     {
+        if (GuardBusy()) return;
         ShowBusy("Hledám zbytky odinstalovaných aplikací… může to chvíli trvat.");
         var result = await Task.Run(() => Maintenance.CleanLeftovers());
         HideBusy();
@@ -144,10 +147,15 @@ public partial class OptimizerWindow
         catch (Exception ex) { Log.Write("Loga aktualizací se nepodařilo načíst: " + ex.Message); }
     }
 
-    private async void CheckUpdates_Click(object sender, RoutedEventArgs e) => await CheckUpdatesAsync();
+    private async void CheckUpdates_Click(object sender, RoutedEventArgs e)
+    {
+        if (GuardBusy()) return;
+        await CheckUpdatesAsync();
+    }
 
     private async void UpdateApp_Click(object sender, RoutedEventArgs e)
     {
+        if (GuardBusy()) return;
         if (sender is not FrameworkElement { DataContext: UpgradableApp app }) return;
 
         ShowBusy("Aktualizuji „" + app.Name + "“…");
@@ -168,6 +176,7 @@ public partial class OptimizerWindow
 
     private async void UpdateAll_Click(object sender, RoutedEventArgs e)
     {
+        if (GuardBusy()) return;
         var answer = MessageBox.Show(this,
             "Aktualizovat všechny aplikace, které winget zná?\n\nAktualizace běží na pozadí a může trvat několik minut. Některé aplikace se při tom zavřou nebo restartují.",
             "Aktualizace aplikací", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No);
@@ -230,7 +239,11 @@ public partial class OptimizerWindow
         _appsView?.Refresh();
     }
 
-    private async void RefreshApps_Click(object sender, RoutedEventArgs e) => await LoadAppsAsync();
+    private async void RefreshApps_Click(object sender, RoutedEventArgs e)
+    {
+        if (GuardBusy()) return;
+        await LoadAppsAsync();
+    }
 
     private bool _uninstalling;
 
@@ -238,7 +251,7 @@ public partial class OptimizerWindow
     {
         if (sender is not FrameworkElement { DataContext: InstalledApp app }) return;
         // Dvě odinstalace naráz si překáží (Windows Installer dovolí jen jednu), proto se další klik ignoruje.
-        if (_uninstalling) return;
+        if (GuardBusy()) return;
 
         var answer = MessageBox.Show(this,
             "Odinstalovat „" + app.Name + "“?\n\nSpustí se odinstalátor této aplikace. Odinstalaci nejde vrátit zpět.",
@@ -270,6 +283,7 @@ public partial class OptimizerWindow
 
     private async void CleanBrowsers_Click(object sender, RoutedEventArgs e)
     {
+        if (GuardBusy()) return;
         var running = await Task.Run(() => BrowserCleaner.RunningBrowsers());
         if (running.Count > 0)
         {

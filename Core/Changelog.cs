@@ -16,6 +16,12 @@ public static class Changelog
 
     public static readonly IReadOnlyList<ChangeEntry> Entries = new List<ChangeEntry>
     {
+        new("2.0.0.220", new DateTime(2026, 11, 30, 23, 50, 0), new[]
+        {
+            Chg("Jen jedna akce najednou", "Dokud běží jedna akce (zapnutí optimalizace, odinstalace, úklid, import), další se nespustí a ukáže se hláška, ať počkáš. Zabrání to chybě 0, když se spustily dvě akce naráz."),
+            Chg("Odinstalace předinstalovaných aplikací jsou v Údržbě", "Kategorie Předinstalované aplikace zmizela z optimalizací. Najdeš ji v Údržbě na záložce Předinstalované aplikace. V optimalizacích zůstaly jen skutečné optimalizace."),
+            Chg("Zobrazení úloh a Alt+Tab", "Skrytí tlačítka Zobrazení úloh doplněné o odebrání karet Edge z Alt+Tab. Win+Tab jde vypnout jen částečně, Windows ho úplně odstranit neumí."),
+        }),
         new("2.0.0.219", new DateTime(2026, 11, 26, 22, 55, 0), new[]
         {
             Add("Průzkumník: skrýt tlačítko Domů", "V levém panelu Průzkumníka zmizí položka Domů (Home) a Průzkumník se otevře na Tento počítač. Jen Windows 11."),

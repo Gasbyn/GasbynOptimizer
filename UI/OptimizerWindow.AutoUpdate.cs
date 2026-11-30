@@ -39,7 +39,7 @@ public partial class OptimizerWindow
     }
 
     private bool IsBusyNow() =>
-        BusyOverlay.Visibility == Visibility.Visible || _uninstalling || _selfCheckRunning;
+        BusyOverlay.Visibility == Visibility.Visible || _uninstalling || _selfCheckRunning || _toggling;
 
     private async Task AutoUpdateTickAsync()
     {

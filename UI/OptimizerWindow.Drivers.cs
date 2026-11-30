@@ -82,6 +82,7 @@ public partial class OptimizerWindow
 
     private async Task SearchDriversAsync()
     {
+        if (GuardBusy()) return;
         ShowBusy("Hledám ovladače přes Windows Update… může to trvat i několik minut.");
         DriverSearchResult result;
         try { result = await Task.Run(DriverUpdater.Search); }
@@ -123,6 +124,7 @@ public partial class OptimizerWindow
 
     private async Task InstallDriversAsync()
     {
+        if (GuardBusy()) return;
         var selected = _driverRows.Where(r => r.Check.IsChecked == true).Select(r => r.Driver).ToList();
         if (selected.Count == 0)
         {

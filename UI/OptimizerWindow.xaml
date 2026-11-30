@@ -318,6 +318,7 @@
                             <RadioButton Style="{StaticResource ChipButton}" Margin="0,0,6,6" Content="Úklid" Tag="clean" GroupName="mtab" IsChecked="True" Click="MaintTab_Click"/>
                             <RadioButton Style="{StaticResource ChipButton}" Margin="0,0,6,6" Content="Aktualizace" Tag="update" GroupName="mtab" Click="MaintTab_Click"/>
                             <RadioButton Style="{StaticResource ChipButton}" Margin="0,0,6,6" Content="Odinstalace aplikací" Tag="uninstall" GroupName="mtab" Click="MaintTab_Click"/>
+                            <RadioButton Style="{StaticResource ChipButton}" Margin="0,0,6,6" Content="Předinstalované aplikace" Tag="debloat" GroupName="mtab" Click="MaintTab_Click"/>
                             <RadioButton Style="{StaticResource ChipButton}" Margin="0,0,6,6" Content="Prohlížeče" Tag="browser" GroupName="mtab" Click="MaintTab_Click"/>
                             <RadioButton Style="{StaticResource ChipButton}" Margin="0,0,6,6" Content="Spouštěné aplikace" Tag="startup" GroupName="mtab" Click="MaintTab_Click"/>
                         </WrapPanel>
@@ -403,6 +404,18 @@
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
+                        </StackPanel>
+
+                        <!-- Předinstalované aplikace (debloat) -->
+                        <StackPanel x:Name="MaintDebloat" Visibility="Collapsed">
+                            <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="20" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock Text="Předinstalované aplikace" Style="{StaticResource SectionTitle}"/>
+                                    <TextBlock Style="{StaticResource SectionText}"
+                                               Text="Odebrání aplikací, které přišly s Windows nebo výrobcem (Xbox, Cortana, Edge, OneDrive a další). Najednou běží jen jedna akce. Každé odebrání jde vrátit, pokud to u položky není uvedeno jinak."/>
+                                </StackPanel>
+                            </Border>
+                            <ItemsControl x:Name="DebloatList" ItemTemplate="{StaticResource TweakTemplate}"/>
                         </StackPanel>
 
                         <!-- Odinstalace aplikací -->
