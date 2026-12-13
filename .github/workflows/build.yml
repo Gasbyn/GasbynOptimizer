@@ -5,7 +5,7 @@ on:
     branches: [ main, rewrite/v3-clean ]
     tags: [ 'v*' ]
   pull_request:
-    branches: [ main ]
+    branches: [ main, rewrite/v3-clean ]
   workflow_dispatch:
 
 permissions:
