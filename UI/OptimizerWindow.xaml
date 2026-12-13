@@ -395,6 +395,13 @@
                                         <Border Background="#2A1414" CornerRadius="4" Padding="6,1" Margin="10,0,0,0" VerticalAlignment="Center">
                                             <TextBlock Text="NEDOPORUČENO" FontSize="10" FontWeight="Bold" Foreground="{StaticResource RedBrush}"/>
                                         </Border>
+                                    </StackPanel>
+                                    <TextBlock Style="{StaticResource SectionText}"
+                                               Text="Smaže mezipaměť a cookies v prohlížečích Chrome, Edge, Brave, Opera, Vivaldi a Firefox. Nedoporučujeme to: po vyčištění se budeš muset znovu přihlásit na všech webech. Hesla, historie a záložky zůstanou. Prohlížeče musí být zavřené."/>
+                                    <Button Style="{StaticResource GhostButton}" Content="Vyčistit prohlížeče" HorizontalAlignment="Left" Click="CleanBrowsers_Click"/>
+                                    <TextBlock x:Name="BrowserResult" Foreground="{StaticResource GreenBrush}" FontSize="12.5" Margin="0,12,0,0" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
                         </StackPanel>
 
                         <!-- Aktualizace aplikací -->
