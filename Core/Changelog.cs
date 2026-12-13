@@ -16,6 +16,14 @@ public static class Changelog
 
     public static readonly IReadOnlyList<ChangeEntry> Entries = new List<ChangeEntry>
     {
+        new("2.0.0.221", new DateTime(2026, 12, 13, 10, 30, 0), new[]
+        {
+            Add("Ovladače i bez Windows Update", "Aktualizátor ovladačů si Windows Update na dobu hledání nebo instalace dočasně zprovozní, i když ho máš vypnutý, a pak vše vrátí do původního stavu (i po havárii aplikace). U každého ovladače ukáže nainstalovanou a novou verzi, doporučené (grafika, síť) jsou nahoře."),
+            Add("Přehled nainstalovaných ovladačů", "V Údržbě, Aktualizace, Drivery je seznam všech ovladačů s verzí a datem, staré (3 roky a víc) jsou označené, a odkazy na oficiální stránky NVIDIA, AMD a Intel pro nejnovější ovladač grafiky. Funguje úplně bez Windows Update."),
+            Chg("Ostřejší vykreslení", "Aplikace podporuje DPI každého monitoru zvlášť a vykresluje text i čáry přesně na pixely, takže na vysokém rozlišení nejsou vidět rozmazané okraje."),
+            Chg("Pamatuje si okno", "Optimizer si pamatuje polohu, velikost (i přichycení k půlce nebo čtvrtině obrazovky), monitor a jeho rozlišení. Po změně rozlišení nebo při prvním spuštění zvolí velikost podle obrazovky."),
+            Chg("Stahování aktualizace Optimizeru", "Při stahování nové verze má aplikace dočasně vyšší prioritu, po stažení se vrací běžná."),
+        }),
         new("2.0.0.220", new DateTime(2026, 11, 30, 23, 50, 0), new[]
         {
             Chg("Jen jedna akce najednou", "Dokud běží jedna akce (zapnutí optimalizace, odinstalace, úklid, import), další se nespustí a ukáže se hláška, ať počkáš. Zabrání to chybě 0, když se spustily dvě akce naráz."),

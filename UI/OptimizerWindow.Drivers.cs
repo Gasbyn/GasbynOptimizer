@@ -29,11 +29,7 @@ public partial class OptimizerWindow
     private void BuildDriversUi()
     {
         L.Add(DriverEn);
-        if (Type.GetTypeFromProgID("Microsoft.Update.Session") == null)
-        {
-            Log.Write("Aktualizace ovladačů: rozhraní Windows Update není k dispozici, kategorie Drivery se nezobrazí.");
-            return;
-        }
+        WuGate.RecoverIfNeeded();
 
         _updateAppsPanel = new StackPanel();
         foreach (var child in MaintUpdate.Children.Cast<UIElement>().ToList())
@@ -47,7 +43,7 @@ public partial class OptimizerWindow
         chips.Children.Add(MakeChip("Drivery", "drivers", "updsub", false, (_, _) => ShowUpdateSub(true)));
 
         var card = MakeCard("Aktualizace ovladačů",
-            "Používá Windows Update, takže nabídne jen ovladače, které pro tento počítač zveřejnil výrobce. Nic se nestahuje z cizích webů. Před instalací se vytvoří bod obnovení.",
+            "Hledá přes Windows Update, i když ho máš vypnutý (na dobu hledání se dočasně zprovozní a pak se vrátí do původního stavu). Ukáže nainstalovanou a novou verzi. Pod tím je přehled všech nainstalovaných ovladačů (včetně grafiky) a odkazy na stránky výrobců, které fungují úplně bez Windows Update. Před instalací se vytvoří bod obnovení.",
             out var body, 0);
         var buttons = new WrapPanel();
         buttons.Children.Add(GhostButton("Vyhledat ovladače", async (_, _) => await SearchDriversAsync()));
@@ -68,6 +64,7 @@ public partial class OptimizerWindow
         _driversPanel = new StackPanel { Visibility = Visibility.Collapsed };
         _driversPanel.Children.Add(card);
         _driversPanel.Children.Add(_driverList);
+        _driversPanel.Children.Add(BuildInstalledDriversCard());
 
         MaintUpdate.Children.Add(chips);
         MaintUpdate.Children.Add(_updateAppsPanel);
@@ -108,12 +105,14 @@ public partial class OptimizerWindow
             return;
         }
 
-        _driverStatus.Text = "Nalezeno ovladačů: " + result.Updates.Count + ". Zaškrtni, které chceš nainstalovat.";
-        foreach (var driver in result.Updates)
+        _driverStatus.Text = "Nalezeno ovladačů: " + result.Updates.Count + ". Doporučené (grafika a síť) jsou nahoře. Zaškrtni, které chceš nainstalovat.";
+        foreach (var driver in result.Updates.OrderByDescending(d => d.IsRecommended).ThenBy(d => d.Class).ThenBy(d => d.Title))
         {
-            var row = MakeCard(driver.Title, "", out var rowBody, 6);
+            var row = MakeCard((driver.IsRecommended ? "Doporučeno · " : "") + driver.Title, "", out var rowBody, 6);
             if (driver.Subtitle.Length > 0)
-                rowBody.Children.Add(new TextBlock { Text = driver.Subtitle, FontSize = 12, Foreground = (Brush)FindResource("MutedBrush"), Margin = new Thickness(0, 0, 0, 8), TextWrapping = TextWrapping.Wrap });
+                rowBody.Children.Add(new TextBlock { Text = driver.Subtitle, FontSize = 12, Foreground = (Brush)FindResource("MutedBrush"), Margin = new Thickness(0, 0, 0, 4), TextWrapping = TextWrapping.Wrap });
+            if (driver.VersionChange.Length > 0)
+                rowBody.Children.Add(new TextBlock { Text = driver.VersionChange, FontSize = 12.5, FontWeight = FontWeights.SemiBold, Foreground = (Brush)FindResource("OrangeBrush"), Margin = new Thickness(0, 0, 0, 8), TextWrapping = TextWrapping.Wrap });
             var check = new CheckBox { Content = "Nainstalovat", IsChecked = true, Foreground = (Brush)FindResource("TextBrush") };
             rowBody.Children.Add(check);
             _driverRows.Add((driver, check));
@@ -160,5 +159,76 @@ public partial class OptimizerWindow
         await SearchDriversAsync();
         _driverStatus.Text = keep + (_driverRows.Count > 0 ? "  Zbývá ovladačů: " + _driverRows.Count + "." : "");
         _driverStatus.Foreground = keepBrush;
+    }
+
+    // --- přehled nainstalovaných ovladačů (funguje bez Windows Update) ---------------------------
+
+    private StackPanel _installedList = null!;
+    private TextBlock _installedStatus = null!;
+
+    private UIElement BuildInstalledDriversCard()
+    {
+        var card = MakeCard("Nainstalované ovladače a stránky výrobců",
+            "Funguje bez Windows Update. Ukáže verzi a datum ovladačů, které máš ve Windows (nejdůležitější nahoře: grafika, síť, zvuk). Ovladače starší než 3 roky jsou označené. U grafiky najdeš odkaz na oficiální stránku s nejnovějším ovladačem.",
+            out var body, 12);
+
+        var vendors = new WrapPanel { Margin = new Thickness(0, 0, 0, 6) };
+        var gpus = _profile.Gpus;
+        if (gpus.Any(g => g.Vendor == GpuVendor.Nvidia))
+            vendors.Children.Add(GhostButton("NVIDIA: nejnovější ovladač", (_, _) => OpenUrl("https://www.nvidia.com/Download/index.aspx")));
+        if (gpus.Any(g => g.Vendor == GpuVendor.Amd))
+            vendors.Children.Add(GhostButton("AMD: nejnovější ovladač", (_, _) => OpenUrl("https://www.amd.com/en/support/download/drivers.html")));
+        if (gpus.Any(g => g.Vendor == GpuVendor.Intel))
+            vendors.Children.Add(GhostButton("Intel: nejnovější ovladač", (_, _) => OpenUrl("https://www.intel.com/content/www/us/en/support/detect.html")));
+        vendors.Children.Add(GhostButton("Snappy Driver Installer (stránka)", (_, _) => OpenUrl("https://www.snappy-driver-installer.org/")));
+        body.Children.Add(vendors);
+
+        var buttons = new WrapPanel();
+        buttons.Children.Add(GhostButton("Zobrazit nainstalované ovladače", async (_, _) => await LoadInstalledDriversAsync()));
+        body.Children.Add(buttons);
+
+        _installedStatus = new TextBlock { Foreground = (Brush)FindResource("GreenBrush"), FontSize = 12.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0) };
+        body.Children.Add(_installedStatus);
+        _installedList = new StackPanel { Margin = new Thickness(0, 10, 0, 0) };
+        body.Children.Add(_installedList);
+
+        return card;
+    }
+
+    private static void OpenUrl(string url)
+    {
+        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo { FileName = url, UseShellExecute = true }); }
+        catch (Exception ex) { Log.Write("Odkaz se nepodařilo otevřít: " + ex.Message); }
+    }
+
+    private async Task LoadInstalledDriversAsync()
+    {
+        if (GuardBusy()) return;
+        ShowBusy("Načítám nainstalované ovladače…");
+        List<InstalledDriver> list;
+        try { list = await Task.Run(DriverInventory.List); }
+        finally { HideBusy(); }
+
+        _installedList.Children.Clear();
+        var shown = list.OrderBy(d => d.Priority).ThenBy(d => d.Name).Take(120).ToList();
+        var old = list.Count(d => d.AgeYears >= 3 && d.Priority < 9);
+        _installedStatus.Text = "Nainstalovaných ovladačů: " + list.Count + (old > 0 ? "  ·  starších než 3 roky mezi důležitými: " + old : "") +
+                                (list.Count > shown.Count ? "  ·  zobrazeno prvních " + shown.Count : "");
+
+        foreach (var d in shown)
+        {
+            var warn = d.AgeYears >= 3 && d.Priority < 9;
+            var text = new TextBlock
+            {
+                Text = d.Name + "\n" + (d.Manufacturer.Length > 0 ? d.Manufacturer + "  ·  " : "") + (d.Class.Length > 0 ? d.Class + "  ·  " : "") +
+                       "verze " + d.Version + (d.Date.Length > 0 ? "  ·  " + d.Date : "") + (warn ? "  ·  starší než " + d.AgeYears + " roky" : ""),
+                FontSize = 12,
+                Foreground = (Brush)FindResource(warn ? "AmberBrush" : "MutedBrush"),
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(0, 0, 0, 7)
+            };
+            _installedList.Children.Add(text);
+        }
+        L.Apply(_installedList);
     }
 }

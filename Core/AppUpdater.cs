@@ -115,6 +115,10 @@ public static class AppUpdater
         Directory.CreateDirectory(dir);
         var path = Path.Combine(dir, info.FileName);
 
+        // Při stahování aktualizace dostane aplikace vyšší prioritu (procesor i vstup/výstup), aby stahování neblokovaly jiné procesy.
+        // Po stažení se vrátí běžná priorita, takže při normálním běhu se nic nemění. Síť sama prioritu procesu nemá, Windows ji nedělí podle programů.
+        using var boost = DownloadBoost.Begin();
+
         using var response = await Client.GetAsync(info.DownloadUrl, HttpCompletionOption.ResponseHeadersRead, ct);
         response.EnsureSuccessStatusCode();
 
@@ -164,5 +168,37 @@ public static class AppUpdater
             Arguments = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS",
             UseShellExecute = true
         });
+    }
+}
+
+
+/// <summary>Dočasné zvýšení priority procesu po dobu stahování aktualizace.</summary>
+internal sealed class DownloadBoost : IDisposable
+{
+    private readonly System.Diagnostics.ProcessPriorityClass? _previous;
+
+    private DownloadBoost(System.Diagnostics.ProcessPriorityClass? previous) => _previous = previous;
+
+    public static DownloadBoost Begin()
+    {
+        try
+        {
+            using var process = System.Diagnostics.Process.GetCurrentProcess();
+            var previous = process.PriorityClass;
+            process.PriorityClass = System.Diagnostics.ProcessPriorityClass.High;
+            return new DownloadBoost(previous);
+        }
+        catch { return new DownloadBoost(null); }
+    }
+
+    public void Dispose()
+    {
+        if (_previous == null) return;
+        try
+        {
+            using var process = System.Diagnostics.Process.GetCurrentProcess();
+            process.PriorityClass = _previous.Value;
+        }
+        catch { /* priorita se vrátí nejpozději při příštím spuštění */ }
     }
 }

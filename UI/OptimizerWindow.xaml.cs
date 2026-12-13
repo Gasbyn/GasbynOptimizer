@@ -103,7 +103,8 @@ public partial class OptimizerWindow : Window
         UpdateCounts();
         BuildExtras();
         L.Apply(this);
-        SourceInitialized += (_, _) => EnableDarkTitleBar();
+        SourceInitialized += (_, _) => { WindowPlacement.Restore(this, _settings); EnableDarkTitleBar(); };
+        Closing += (_, _) => WindowPlacement.Save(this, _settings);
         StateChanged += (_, _) => UpdateWindowState();
         WindowRoot.SizeChanged += (_, _) => ClipRoot();
     }

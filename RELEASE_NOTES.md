@@ -1,1 +1,1 @@
-Jen jedna akce najednou, odinstalace předinstalovaných aplikací přesunuté do Údržby, odlehčené Zobrazení úloh a Alt+Tab. Podrobnosti najdeš po aktualizaci v Update logu přímo v aplikaci.
+Aktualizace ovladačů i bez Windows Update (nainstalovaná a nová verze, přehled ovladačů, odkazy výrobců), ostřejší vykreslení na vysokém DPI, pamatování polohy a velikosti okna, vyšší priorita při stahování aktualizace. Podrobnosti najdeš po aktualizaci v Update logu přímo v aplikaci.

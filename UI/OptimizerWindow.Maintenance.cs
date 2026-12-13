@@ -111,7 +111,7 @@ public partial class OptimizerWindow
 
         if (!raw.Available)
         {
-            UpdateStatus.Text = "Windows Package Manager (winget) na tomto počítači není. Nainstaluj „Instalační program aplikací“ z Microsoft Storu.";
+            UpdateStatus.Text = "Windows Package Manager (winget) na tomto počítači není. Nainstaluj „Instalační program aplikací“ z Microsoft Storu, nebo stáhni winget z https://github.com/microsoft/winget-cli/releases (nepotřebuje Windows Update). Samotné aktualizace aplikací pak fungují i s vypnutým Windows Update.";
             return;
         }
 

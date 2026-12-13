@@ -137,6 +137,16 @@ public sealed class AppSettings
     /// <summary>Samokontrola optimalizací při každém spuštění.</summary>
     public bool AutoSelfCheck { get; set; } = true;
 
+    // Poloha a velikost okna v pixelech, monitor a jeho rozlišení v době uložení.
+    public int WinX { get; set; }
+    public int WinY { get; set; }
+    public int WinW { get; set; }
+    public int WinH { get; set; }
+    public bool WinMaximized { get; set; }
+    public string WinMonitor { get; set; } = "";
+    public int WinMonW { get; set; }
+    public int WinMonH { get; set; }
+
     public static AppSettings Load()
     {
         try
