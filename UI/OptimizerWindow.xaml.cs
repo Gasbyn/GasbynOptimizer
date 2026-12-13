@@ -95,6 +95,7 @@ public partial class OptimizerWindow : Window
         BuildNav();
         AutoRestoreCheck.IsChecked = _settings.AutoRestorePoint;
         AdvancedCheck.IsChecked = _settings.AdvancedMode;
+        SyncAdvancedFilters(true);
         ShowUpdateLogCheck.IsChecked = _settings.ShowUpdateLog;
         DetailedLogCheck.IsChecked = _settings.DetailedUpdateLog;
         SystemText.Text = profile.Summary;
@@ -192,11 +193,38 @@ public partial class OptimizerWindow : Window
 
     private string[] _categories = Array.Empty<string>();
     private bool _showUnsupported;
+    private bool _showUnavailable;
 
     private void ShowUnsupported_Click(object sender, RoutedEventArgs e)
     {
         _showUnsupported = ShowUnsupportedCheck.IsChecked == true;
         RefreshList();
+    }
+
+    private void ShowUnavailable_Click(object sender, RoutedEventArgs e)
+    {
+        _showUnavailable = ShowUnavailableCheck.IsChecked == true;
+        RefreshList();
+    }
+
+    /// <summary>Filtry „nepodporované“ a „nedostupné“ jsou jen v pokročilém režimu a po jeho zapnutí jsou zapnuté.</summary>
+    private void SyncAdvancedFilters(bool turnOn)
+    {
+        var advanced = _settings.AdvancedMode;
+        ShowUnsupportedCheck.Visibility = advanced ? Visibility.Visible : Visibility.Collapsed;
+        ShowUnavailableCheck.Visibility = advanced ? Visibility.Visible : Visibility.Collapsed;
+        if (!advanced)
+        {
+            _showUnsupported = false;
+            _showUnavailable = false;
+        }
+        else if (turnOn)
+        {
+            _showUnsupported = true;
+            _showUnavailable = true;
+        }
+        ShowUnsupportedCheck.IsChecked = _showUnsupported;
+        ShowUnavailableCheck.IsChecked = _showUnavailable;
     }
 
     private void BuildNav()
@@ -350,11 +378,9 @@ public partial class OptimizerWindow : Window
 
         if (_categories.Length > 0 && Array.IndexOf(_categories, item.Category) < 0) return false;
 
-        // Nepodporované optimalizace se ukážou, jen když to uživatel zapne (a použít jdou jen v pokročilém režimu).
-        if (!item.IsSupported && !_showUnsupported) return false;
-
-        // Aplikace, které na tomto PC nejsou nebo nejdou odinstalovat, se ukazují jen v pokročilém režimu.
-        if (!_settings.AdvancedMode && !item.IsAvailable && item.Tweak.InstalledCheck != null) return false;
+        // Nepodporované a nedostupné optimalizace (nemají na tomto PC co měnit) se ukazují jen v pokročilém režimu a podle filtrů nad seznamem.
+        if (!item.IsSupported && !(_settings.AdvancedMode && _showUnsupported)) return false;
+        if (!item.IsAvailable && !(_settings.AdvancedMode && _showUnavailable)) return false;
 
         switch (_filter)
         {
@@ -627,6 +653,7 @@ public partial class OptimizerWindow : Window
     {
         _settings.AdvancedMode = AdvancedCheck.IsChecked == true;
         _settings.Save();
+        SyncAdvancedFilters(_settings.AdvancedMode);
 
         foreach (var item in _items)
             item.SetAdvanced(_settings.AdvancedMode);

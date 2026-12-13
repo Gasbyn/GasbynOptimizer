@@ -1,1 +1,1 @@
-Oprava aktualizací aplikací, přesun úprav Chrome a Edge mezi optimalizace, kopírování textu v pokročilém režimu, přehlednější Nastavení.
+Úpravy filtrů v pokročilém režimu, nový vzhled zaškrtávacích políček, čištění prohlížečů přesunuto do Úklidu.

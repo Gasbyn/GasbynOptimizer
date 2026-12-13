@@ -27,6 +27,9 @@ public static class Changelog
             Chg("Chrome a Edge: odstranit balast a hlášení", "Přesunuto z Údržby do optimalizací (Soukromí). V Údržbě, Předinstalované aplikace, zůstalo jen odinstalování. Podobně i vypnutí Edge a spouštění Spotify, Discordu, Steamu a Epicu je mezi optimalizacemi."),
             Chg("Kopírování textu", "V pokročilém režimu jde název a popis optimalizací vybrat myší a zkopírovat."),
             Chg("Přehlednější Nastavení", "Karty jsou seřazené podle četnosti použití, mají jednotné mezery a odkazy na Discord jsou jen v části Podmínky a podpora."),
+            Chg("Nepodporované a nedostupné jen v pokročilém režimu", "Filtry Zobrazit nepodporované a Zobrazit nedostupné jsou jen v pokročilém režimu a po jeho zapnutí jsou zapnuté. Bez pokročilého režimu se takové optimalizace neukazují."),
+            Chg("Zaškrtávací políčka", "Nový vzhled zaškrtávacích políček v celé aplikaci, ve stylu Optimizeru."),
+            Chg("Čištění prohlížečů v Úklidu", "Kategorie Prohlížeče zmizela, Vyčistit prohlížeče (nedoporučeno) je v Úklidu."),
         }),
         new("2.0.0.220", new DateTime(2026, 11, 30, 23, 50, 0), new[]
         {

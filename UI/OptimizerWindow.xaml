@@ -286,8 +286,10 @@
                             <RadioButton Style="{StaticResource ChipButton}" Margin="0,0,6,6" Content="Doporučené" Tag="rec" GroupName="filter" Click="Filter_Click"/>
                             <RadioButton Style="{StaticResource ChipButton}" Margin="0,0,6,6" Content="Nové" Tag="new" GroupName="filter" Click="Filter_Click"/>
                             <RadioButton Style="{StaticResource ChipButton}" Margin="0,0,6,6" Content="Experimentální" Tag="exp" GroupName="filter" Click="Filter_Click"/>
-                            <CheckBox x:Name="ShowUnsupportedCheck" Content="Zobrazit nepodporované" Foreground="{StaticResource MutedBrush}" Margin="10,4,6,6" VerticalAlignment="Center"
+                            <CheckBox x:Name="ShowUnsupportedCheck" Visibility="Collapsed" Content="Zobrazit nepodporované" Foreground="{StaticResource MutedBrush}" Margin="10,4,6,6" VerticalAlignment="Center"
                                       ToolTip="Zobrazí optimalizace, které tento počítač nepodporuje. Použít jdou jen s pokročilým režimem v Nastavení." Click="ShowUnsupported_Click"/>
+                            <CheckBox x:Name="ShowUnavailableCheck" Visibility="Collapsed" Content="Zobrazit nedostupné" Foreground="{StaticResource MutedBrush}" Margin="10,4,6,6" VerticalAlignment="Center"
+                                      ToolTip="Zobrazí optimalizace, které na tomto počítači nemají co měnit (chybí aplikace nebo součást)." Click="ShowUnavailable_Click"/>
                         </WrapPanel>
                     </StackPanel>
 
@@ -339,7 +341,6 @@
                             <RadioButton Style="{StaticResource ChipButton}" Margin="0,0,6,6" Content="Aktualizace" Tag="update" GroupName="mtab" Click="MaintTab_Click"/>
                             <RadioButton Style="{StaticResource ChipButton}" Margin="0,0,6,6" Content="Odinstalace aplikací" Tag="uninstall" GroupName="mtab" Click="MaintTab_Click"/>
                             <RadioButton Style="{StaticResource ChipButton}" Margin="0,0,6,6" Content="Předinstalované aplikace" Tag="debloat" GroupName="mtab" Click="MaintTab_Click"/>
-                            <RadioButton Style="{StaticResource ChipButton}" Margin="0,0,6,6" Content="Prohlížeče" Tag="browser" GroupName="mtab" Click="MaintTab_Click"/>
                             <RadioButton Style="{StaticResource ChipButton}" Margin="0,0,6,6" Content="Spouštěné aplikace" Tag="startup" GroupName="mtab" Click="MaintTab_Click"/>
                         </WrapPanel>
 
@@ -387,6 +388,13 @@
                                     <TextBlock x:Name="LeftoversResult" Foreground="{StaticResource GreenBrush}" FontSize="12.5" Margin="0,12,0,0" TextWrapping="Wrap"/>
                                 </StackPanel>
                             </Border>
+                            <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="20" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                        <TextBlock Text="Vyčistit prohlížeče" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                        <Border Background="#2A1414" CornerRadius="4" Padding="6,1" Margin="10,0,0,0" VerticalAlignment="Center">
+                                            <TextBlock Text="NEDOPORUČENO" FontSize="10" FontWeight="Bold" Foreground="{StaticResource RedBrush}"/>
+                                        </Border>
                         </StackPanel>
 
                         <!-- Aktualizace aplikací -->
@@ -428,13 +436,6 @@
 
                         <!-- Předinstalované aplikace (debloat) -->
                         <StackPanel x:Name="MaintDebloat" Visibility="Collapsed">
-                            <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="20" Margin="0,0,0,12">
-                                <StackPanel>
-                                    <TextBlock Text="Předinstalované aplikace" Style="{StaticResource SectionTitle}"/>
-                                    <TextBlock Style="{StaticResource SectionText}"
-                                               Text="Odebrání aplikací, které přišly s Windows nebo výrobcem (Xbox, Cortana, Edge, OneDrive a další). Najednou běží jen jedna akce. Každé odebrání jde vrátit, pokud to u položky není uvedeno jinak."/>
-                                </StackPanel>
-                            </Border>
                             <ItemsControl x:Name="DebloatList" ItemTemplate="{StaticResource TweakTemplate}"/>
                         </StackPanel>
 
@@ -492,23 +493,6 @@
                             </ItemsControl>
                         </StackPanel>
 
-                        <!-- Prohlížeče -->
-                        <StackPanel x:Name="MaintBrowser" Visibility="Collapsed">
-                            <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="20" Margin="0,0,0,12">
-                                <StackPanel>
-                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                                        <TextBlock Text="Vyčistit prohlížeče" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                                        <Border Background="#2A1414" CornerRadius="4" Padding="6,1" Margin="10,0,0,0" VerticalAlignment="Center">
-                                            <TextBlock Text="NEDOPORUČENO" FontSize="10" FontWeight="Bold" Foreground="{StaticResource RedBrush}"/>
-                                        </Border>
-                                    </StackPanel>
-                                    <TextBlock Style="{StaticResource SectionText}"
-                                               Text="Smaže mezipaměť a cookies v prohlížečích Chrome, Edge, Brave, Opera, Vivaldi a Firefox. Nedoporučujeme to: po vyčištění se budeš muset znovu přihlásit na všech webech. Hesla, historie a záložky zůstanou. Prohlížeče musí být zavřené."/>
-                                    <Button Style="{StaticResource GhostButton}" Content="Vyčistit prohlížeče" HorizontalAlignment="Left" Click="CleanBrowsers_Click"/>
-                                    <TextBlock x:Name="BrowserResult" Foreground="{StaticResource GreenBrush}" FontSize="12.5" Margin="0,12,0,0" TextWrapping="Wrap"/>
-                                </StackPanel>
-                            </Border>
-                        </StackPanel>
                     </StackPanel>
                 </ScrollViewer>
 

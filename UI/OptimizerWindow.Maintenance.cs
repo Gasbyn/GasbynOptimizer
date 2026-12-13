@@ -22,7 +22,6 @@ public partial class OptimizerWindow
         MaintClean.Visibility = tag == "clean" ? Visibility.Visible : Visibility.Collapsed;
         MaintUpdate.Visibility = tag == "update" ? Visibility.Visible : Visibility.Collapsed;
         MaintUninstall.Visibility = tag == "uninstall" ? Visibility.Visible : Visibility.Collapsed;
-        MaintBrowser.Visibility = tag == "browser" ? Visibility.Visible : Visibility.Collapsed;
         MaintDebloat.Visibility = tag == "debloat" ? Visibility.Visible : Visibility.Collapsed;
 
         _pageStartup.Visibility = tag == "startup" ? Visibility.Visible : Visibility.Collapsed;

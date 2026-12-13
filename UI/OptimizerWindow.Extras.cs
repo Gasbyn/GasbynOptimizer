@@ -105,7 +105,7 @@ public partial class OptimizerWindow
         startupRoot.Children.Add(GhostButton("Obnovit seznam", (_, _) => LoadStartup()));
         _startupList = new StackPanel();
         startupRoot.Children.Add(_startupList);
-        ((Panel)MaintBrowser.Parent).Children.Add(_pageStartup);
+        ((Panel)MaintClean.Parent).Children.Add(_pageStartup);
 
         // --- karty v Nastavení
         var settingsRoot = (StackPanel)((ScrollViewer)PageSettings).Content;
