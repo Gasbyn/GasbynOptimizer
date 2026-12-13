@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         Title="Gasbyn Optimizer" Width="1120" Height="760" MinWidth="900" MinHeight="600"
-        WindowStartupLocation="Manual" UseLayoutRounding="True" SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Ideal" TextOptions.TextRenderingMode="ClearType" Icon="/Logo.png"
+        WindowStartupLocation="Manual" SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Ideal" TextOptions.TextRenderingMode="ClearType" Icon="/Logo.png"
         WindowStyle="None" ResizeMode="CanResize" AllowsTransparency="True"
         Background="Transparent" Foreground="{StaticResource TextBrush}"
         FontFamily="Segoe UI" UseLayoutRounding="True">
