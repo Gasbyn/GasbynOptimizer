@@ -376,10 +376,20 @@ public static class Winget
     public static Task<WingetResult> UpgradeAllAsync() =>
         RunAsync("upgrade --all" + InstallCommon, 3600000);
 
+    /// <summary>Odstraní řídicí znaky a animaci průběhu, které winget vypisuje před tabulku.</summary>
+    private static string Clean(string line)
+    {
+        line = Regex.Replace(line, "\u001b\\[[0-9;?]*[A-Za-z]", "");
+        // Točící se kolečko: znak následovaný Backspace.
+        line = Regex.Replace(line, "[^\\u0008]\\u0008", "");
+        line = line.Replace("\u0008", "");
+        return line.TrimEnd();
+    }
+
     /// <summary>Tabulku z winget upgrade čteme podle pozic sloupců v hlavičce (funguje i v češtině).</summary>
     internal static List<UpgradableApp>? Parse(string output)
     {
-        var lines = output.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
+        var lines = output.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n').Select(Clean).ToArray();
 
         var dashIndex = -1;
         for (var i = 1; i < lines.Length; i++)
@@ -394,7 +404,12 @@ public static class Winget
         if (dashIndex < 1) return new List<UpgradableApp>(); // žádná tabulka = žádné aktualizace
 
         var header = lines[dashIndex - 1];
-        var columns = Regex.Matches(header, @"\S+(?: \S+)*").Select(m => m.Index).ToList();
+        // Názvy sloupců jsou jednoslovné (Name, Id, Version, Available, Source). U sloupce Version bývá mezera jen jedna,
+        // proto se hlavička dělí po slovech. Víceslovné lokalizované názvy se hledají podle dvou a více mezer.
+        var words = Regex.Matches(header, @"\S+").Select(m => m.Index).ToList();
+        var columns = words.Count is 4 or 5
+            ? words
+            : Regex.Matches(header, @"\S+(?: \S+)*").Select(m => m.Index).ToList();
         if (columns.Count < 4) return null;
 
         string Cell(string line, int column)

@@ -23,6 +23,10 @@ public static class Changelog
             Chg("Ostřejší vykreslení", "Aplikace podporuje DPI každého monitoru zvlášť a vykresluje text i čáry přesně na pixely, takže na vysokém rozlišení nejsou vidět rozmazané okraje."),
             Chg("Pamatuje si okno", "Optimizer si pamatuje polohu, velikost (i přichycení k půlce nebo čtvrtině obrazovky), monitor a jeho rozlišení. Po změně rozlišení nebo při prvním spuštění zvolí velikost podle obrazovky."),
             Chg("Stahování aktualizace Optimizeru", "Při stahování nové verze má aplikace dočasně vyšší prioritu, po stažení se vrací běžná."),
+            Chg("Oprava aktualizace aplikací", "Seznam aktualizací z wingetu se někdy nepodařilo zpracovat (u sloupce Verze byla mezi názvy sloupců jen jedna mezera). Teď se čte spolehlivě."),
+            Chg("Chrome a Edge: odstranit balast a hlášení", "Přesunuto z Údržby do optimalizací (Soukromí). V Údržbě, Předinstalované aplikace, zůstalo jen odinstalování. Podobně i vypnutí Edge a spouštění Spotify, Discordu, Steamu a Epicu je mezi optimalizacemi."),
+            Chg("Kopírování textu", "V pokročilém režimu jde název a popis optimalizací vybrat myší a zkopírovat."),
+            Chg("Přehlednější Nastavení", "Karty jsou seřazené podle četnosti použití, mají jednotné mezery a odkazy na Discord jsou jen v části Podmínky a podpora."),
         }),
         new("2.0.0.220", new DateTime(2026, 11, 30, 23, 50, 0), new[]
         {

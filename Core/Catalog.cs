@@ -83,7 +83,14 @@ public static class Catalog
     public static IReadOnlyList<Tweak> All()
     {
         var all = Details.Apply(CatalogMerge.Apply(AllRaw()));
-        foreach (var tweak in all) tweak.Category = Remap(tweak.Category);
+        foreach (var tweak in all)
+        {
+            tweak.Category = Remap(tweak.Category);
+
+            // V Údržbě (Předinstalované aplikace) zůstává jen odinstalace. Úpravy prohlížečů a spouštění aplikací jsou optimalizace.
+            if (tweak.Category == NewApps && !tweak.ApplyOnly && !tweak.Ops.Any(o => o is StoreAppOp))
+                tweak.Category = tweak.Id is "debloat-chrome" or "debloat-brave" or "debloat-edge" ? NewPrivacy : NewSystem;
+        }
         return all;
     }
 

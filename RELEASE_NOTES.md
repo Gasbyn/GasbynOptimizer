@@ -1,1 +1,1 @@
-Aktualizace ovladačů i bez Windows Update (nainstalovaná a nová verze, přehled ovladačů, odkazy výrobců), ostřejší vykreslení na vysokém DPI, pamatování polohy a velikosti okna, vyšší priorita při stahování aktualizace. Podrobnosti najdeš po aktualizaci v Update logu přímo v aplikaci.
+Oprava aktualizací aplikací, přesun úprav Chrome a Edge mezi optimalizace, kopírování textu v pokročilém režimu, přehlednější Nastavení.

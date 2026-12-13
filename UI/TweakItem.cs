@@ -75,10 +75,14 @@ public sealed class TweakItem : INotifyPropertyChanged
     /// <summary>Nepodporovaná, ale pokročilý režim je zapnutý: jen štítek, jde zapnout po potvrzení.</summary>
     public bool ShowUnsupportedBadge => !IsSupported && _advanced;
 
+    /// <summary>V pokročilém režimu jde text optimalizací vybrat myší a zkopírovat.</summary>
+    public bool IsAdvancedMode => _advanced;
+
     public void SetAdvanced(bool value)
     {
         if (_advanced == value) return;
         _advanced = value;
+        Raise(nameof(IsAdvancedMode));
         Raise(nameof(ShowLock));
         Raise(nameof(ShowUnsupportedBadge));
         Raise(nameof(CanToggle));

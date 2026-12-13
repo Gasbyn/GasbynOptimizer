@@ -354,7 +354,7 @@ public partial class OptimizerWindow : Window
         if (!item.IsSupported && !_showUnsupported) return false;
 
         // Aplikace, které na tomto PC nejsou nebo nejdou odinstalovat, se ukazují jen v pokročilém režimu.
-        if (!_settings.AdvancedMode && !item.IsAvailable && item.Category == Catalog.NewApps) return false;
+        if (!_settings.AdvancedMode && !item.IsAvailable && item.Tweak.InstalledCheck != null) return false;
 
         switch (_filter)
         {

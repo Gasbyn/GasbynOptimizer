@@ -15,6 +15,25 @@
 
     <Window.Resources>
 
+        <!-- Text, který jde v pokročilém režimu vybrat myší a zkopírovat (vypadá jako obyčejný text) -->
+        <Style x:Key="SelectableText" TargetType="TextBox">
+            <Setter Property="IsReadOnly" Value="True"/>
+            <Setter Property="IsReadOnlyCaretVisible" Value="False"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Focusable" Value="True"/>
+            <Setter Property="Cursor" Value="IBeam"/>
+            <Setter Property="SelectionBrush" Value="#66FF7A00"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <ScrollViewer x:Name="PART_ContentHost" Focusable="False" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!-- Karta jedné optimalizace -->
         <DataTemplate x:Key="TweakTemplate">
             <Border x:Name="Card" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderBrush}"
@@ -27,7 +46,8 @@
 
                     <StackPanel Grid.Column="0" Margin="0,0,20,0">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" VerticalAlignment="Center"/>
+                            <TextBox Text="{Binding Name, Mode=OneWay}" Style="{StaticResource SelectableText}" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" VerticalAlignment="Center"
+                                     IsHitTestVisible="{Binding IsAdvancedMode}"/>
                             <Border x:Name="RecommendedBadge" Visibility="Collapsed" Background="#10281E"
                                     CornerRadius="4" Padding="6,1" Margin="10,0,0,0" VerticalAlignment="Center">
                                 <TextBlock Text="DOPORUČENO" FontSize="10" FontWeight="Bold" Foreground="{StaticResource GreenBrush}"/>
@@ -45,8 +65,8 @@
                                 <TextBlock Text="NEPODPOROVANÉ" FontSize="10" FontWeight="Bold" Foreground="{StaticResource RedBrush}"/>
                             </Border>
                         </StackPanel>
-                        <TextBlock Text="{Binding Description}" Foreground="{StaticResource MutedBrush}"
-                                   TextWrapping="Wrap" FontSize="12.5" Margin="0,4,0,0"/>
+                        <TextBox Text="{Binding Description, Mode=OneWay}" Style="{StaticResource SelectableText}" Foreground="{StaticResource MutedBrush}"
+                                 TextWrapping="Wrap" FontSize="12.5" Margin="0,4,0,0" IsHitTestVisible="{Binding IsAdvancedMode}"/>
                         <TextBlock x:Name="DetailLink" Text="{Binding DetailLinkText}" Foreground="{StaticResource OrangeBrush}" FontSize="12"
                                    Cursor="Hand" Margin="0,5,0,0" HorizontalAlignment="Left" MouseLeftButtonUp="Detail_Click"/>
                         <Border x:Name="DetailBox" Visibility="Collapsed" Background="{StaticResource Panel2Brush}" CornerRadius="8" Padding="12,10" Margin="0,6,0,0">
@@ -526,15 +546,6 @@
                             </StackPanel>
                         </Border>
 
-                        <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="20" Margin="0,0,0,12">
-                            <StackPanel>
-                                <TextBlock Text="Antivirus a falešné poplachy" Style="{StaticResource SectionTitle}"/>
-                                <TextBlock Style="{StaticResource SectionText}"
-                                           Text="Optimalizátor mění nastavení systému, a proto na něj některé antiviry (např. AVG) mohou chybně upozornit. Aplikace neobsahuje škodlivý kód, neskrývá se a PowerShellu předává jen čitelné příkazy. Když antivirus něco zablokuje, přidej složku aplikace do výjimek, případně soubor nahlas jako falešný poplach u výrobce antiviru. Napiš nám taky na Discord, pomůžeme."/>
-                                <Button Style="{StaticResource GhostButton}" Content="Discord (hlášení problémů)" HorizontalAlignment="Left" Click="DiscordChat_Click"/>
-                            </StackPanel>
-                        </Border>
-
                         <Border Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="20">
                             <StackPanel>
                                 <TextBlock Text="O aplikaci" Style="{StaticResource SectionTitle}"/>
@@ -559,7 +570,7 @@
                             <StackPanel>
                                 <TextBlock Text="Podmínky a podpora" Style="{StaticResource SectionTitle}"/>
                                 <TextBlock Style="{StaticResource SectionText}"
-                                           Text="Máš problém nebo nápad? Napiš nám na Discord server. Podmínky použití si můžeš znovu přečíst."/>
+                                           Text="Máš problém nebo nápad? Napiš nám na Discord server. Podmínky použití si můžeš znovu přečíst. Když na Optimalizátor upozorní antivirus (např. AVG), je to falešný poplach, protože mění nastavení systému: přidej složku aplikace do výjimek, případně soubor nahlas výrobci antiviru a napiš nám do Hlášení problémů."/>
                                 <WrapPanel>
                                     <Button Style="{StaticResource GhostButton}" Content="Podmínky použití" Click="ShowTerms_Click" Margin="0,0,8,8"/>
                                     <Button Style="{StaticResource GhostButton}" Content="Discord server" Click="DiscordServer_Click" Margin="0,0,8,8"/>

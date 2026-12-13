@@ -147,11 +147,16 @@ public partial class OptimizerWindow
         themeBody.Children.Add(themePanel);
         themeBody.Children.Add(new TextBlock { Text = "Změna se projeví po restartu aplikace.", Style = (Style)FindResource("SectionText"), Margin = new Thickness(0, 4, 0, 0) });
 
-        // Vložit za nadpis stránky (index 0) v pořadí: samokontrola, jazyk, vzhled, export.
-        settingsRoot.Children.Insert(1, selfCard);
-        settingsRoot.Children.Insert(2, langCard);
-        settingsRoot.Children.Insert(3, themeCard);
-        settingsRoot.Children.Insert(4, exportCard);
+        // Pořadí karet podle toho, jak často se používají: pokročilý režim, jazyk, vzhled, bod obnovení,
+        // samokontrola, export, Update log, informace o počítači, podpora, o aplikaci.
+        var xaml = settingsRoot.Children.OfType<Border>().ToList(); // pokročilý, bod obnovení, počítač, o aplikaci, update log, podpora
+        foreach (var border in xaml) settingsRoot.Children.Remove(border);
+        var ordered = new List<Border> { xaml[0], langCard, themeCard, xaml[1], selfCard, exportCard, xaml[4], xaml[2], xaml[5], xaml[3] };
+        foreach (var card in ordered)
+        {
+            card.Margin = new Thickness(0, 0, 0, 12);
+            settingsRoot.Children.Add(card);
+        }
 
         UpdateSelfCheckText(null);
         StartAutoUpdate();
