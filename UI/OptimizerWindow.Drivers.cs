@@ -168,9 +168,19 @@ public partial class OptimizerWindow
 
     private UIElement BuildInstalledDriversCard()
     {
-        var card = MakeCard("Nainstalované ovladače",
-            "Přehled ovladačů, které jsou právě nainstalované ve Windows. Důležité položky (grafika, síť, zvuk a systémová zařízení) jsou nahoře; starší ovladače jsou pouze orientačně označené. Dostupnost novější verze vždy ověř v části Drivery – automatické porovnání verzí mimo katalog Windows Update zatím není podporované.",
+        var card = MakeCard("Nainstalované ovladače a oficiální zdroje",
+            "Přehled ovladačů, které jsou právě nainstalované ve Windows. Důležité položky (grafika, síť, zvuk a systémová zařízení) jsou nahoře; starší ovladače jsou pouze orientačně označené. Pokud Windows Update nenabídne vhodnou verzi, použij oficiální zdroj výrobce. Automatické ověřování a stahování přímých balíčků výrobců zatím není podporované.",
             out var body, 12);
+
+        var vendors = new WrapPanel { Margin = new Thickness(0, 0, 0, 6) };
+        var gpus = _profile.Gpus;
+        if (gpus.Any(g => g.Vendor == GpuVendor.Nvidia))
+            vendors.Children.Add(GhostButton("NVIDIA – oficiální ovladače", (_, _) => OpenUrl("https://www.nvidia.com/Download/index.aspx")));
+        if (gpus.Any(g => g.Vendor == GpuVendor.Amd))
+            vendors.Children.Add(GhostButton("AMD – oficiální ovladače", (_, _) => OpenUrl("https://www.amd.com/en/support/download/drivers.html")));
+        if (gpus.Any(g => g.Vendor == GpuVendor.Intel))
+            vendors.Children.Add(GhostButton("Intel – oficiální ovladače", (_, _) => OpenUrl("https://www.intel.com/content/www/us/en/support/detect.html")));
+        body.Children.Add(vendors);
 
         var buttons = new WrapPanel();
         buttons.Children.Add(GhostButton("Zobrazit nainstalované ovladače", async (_, _) => await LoadInstalledDriversAsync()));
@@ -182,6 +192,12 @@ public partial class OptimizerWindow
         body.Children.Add(_installedList);
 
         return card;
+    }
+
+    private static void OpenUrl(string url)
+    {
+        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo { FileName = url, UseShellExecute = true }); }
+        catch (Exception ex) { Log.Write("Odkaz se nepodařilo otevřít: " + ex.Message); }
     }
 
     private async Task LoadInstalledDriversAsync()
