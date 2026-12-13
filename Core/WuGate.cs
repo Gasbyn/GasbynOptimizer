@@ -28,8 +28,10 @@ public sealed class WuGate : IDisposable
             // Nejdřív se zapíše, co se bude měnit. Teprve potom se mění.
             foreach (var name in Services)
             {
-                var (start, delayed) = ReadStart(name);
-                if (start == 4) gate._lines.Add("svc|" + name + "|" + (delayed ? "delayed-auto" : "disabled"));
+                var (start, _) = ReadStart(name);
+                // Služba je vypnutá pouze tehdy, když má Start=4. Při obnově použijeme
+                // platnou hodnotu SCM "disabled"; "delayed-auto" není platný parametr sc config.
+                if (start == 4) gate._lines.Add("svc|" + name + "|disabled");
             }
             using (var key = Registry.LocalMachine.OpenSubKey(PolicyKey, false))
                 if (key?.GetValue("ExcludeWUDriversInQualityUpdate") is int v && v == 1) gate._lines.Add("pol|ExcludeWUDriversInQualityUpdate|1");

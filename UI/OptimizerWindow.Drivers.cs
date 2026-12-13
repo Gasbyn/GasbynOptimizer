@@ -43,7 +43,7 @@ public partial class OptimizerWindow
         chips.Children.Add(MakeChip("Drivery", "drivers", "updsub", false, (_, _) => ShowUpdateSub(true)));
 
         var card = MakeCard("Aktualizace ovladačů",
-            "Hledá přes Windows Update, i když ho máš vypnutý (na dobu hledání se dočasně zprovozní a pak se vrátí do původního stavu). Ukáže nainstalovanou a novou verzi. Pod tím je přehled všech nainstalovaných ovladačů (včetně grafiky) a odkazy na stránky výrobců, které fungují úplně bez Windows Update. Před instalací se vytvoří bod obnovení.",
+            "Vyhledá ovladače nabídnuté přímo pro tento počítač přes katalog Windows Update. Funguje i tehdy, když máš v Optimalizátoru vypnuté zahrnutí ovladačů do Windows Update: potřebné nastavení a služby se během hledání nebo instalace dočasně uvolní a následně se obnoví. Zobrazí verze a před instalací vytvoří bod obnovení. Windows Update ale nemusí nabízet úplně nejnovější balíček každého výrobce.",
             out var body, 0);
         var buttons = new WrapPanel();
         buttons.Children.Add(GhostButton("Vyhledat ovladače", async (_, _) => await SearchDriversAsync()));
@@ -168,20 +168,9 @@ public partial class OptimizerWindow
 
     private UIElement BuildInstalledDriversCard()
     {
-        var card = MakeCard("Nainstalované ovladače a stránky výrobců",
-            "Funguje bez Windows Update. Ukáže verzi a datum ovladačů, které máš ve Windows (nejdůležitější nahoře: grafika, síť, zvuk). Ovladače starší než 3 roky jsou označené. U grafiky najdeš odkaz na oficiální stránku s nejnovějším ovladačem.",
+        var card = MakeCard("Nainstalované ovladače",
+            "Přehled ovladačů, které jsou právě nainstalované ve Windows. Důležité položky (grafika, síť, zvuk a systémová zařízení) jsou nahoře; starší ovladače jsou pouze orientačně označené. Dostupnost novější verze vždy ověř v části Drivery – automatické porovnání verzí mimo katalog Windows Update zatím není podporované.",
             out var body, 12);
-
-        var vendors = new WrapPanel { Margin = new Thickness(0, 0, 0, 6) };
-        var gpus = _profile.Gpus;
-        if (gpus.Any(g => g.Vendor == GpuVendor.Nvidia))
-            vendors.Children.Add(GhostButton("NVIDIA: nejnovější ovladač", (_, _) => OpenUrl("https://www.nvidia.com/Download/index.aspx")));
-        if (gpus.Any(g => g.Vendor == GpuVendor.Amd))
-            vendors.Children.Add(GhostButton("AMD: nejnovější ovladač", (_, _) => OpenUrl("https://www.amd.com/en/support/download/drivers.html")));
-        if (gpus.Any(g => g.Vendor == GpuVendor.Intel))
-            vendors.Children.Add(GhostButton("Intel: nejnovější ovladač", (_, _) => OpenUrl("https://www.intel.com/content/www/us/en/support/detect.html")));
-        vendors.Children.Add(GhostButton("Snappy Driver Installer (stránka)", (_, _) => OpenUrl("https://www.snappy-driver-installer.org/")));
-        body.Children.Add(vendors);
 
         var buttons = new WrapPanel();
         buttons.Children.Add(GhostButton("Zobrazit nainstalované ovladače", async (_, _) => await LoadInstalledDriversAsync()));
@@ -193,12 +182,6 @@ public partial class OptimizerWindow
         body.Children.Add(_installedList);
 
         return card;
-    }
-
-    private static void OpenUrl(string url)
-    {
-        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo { FileName = url, UseShellExecute = true }); }
-        catch (Exception ex) { Log.Write("Odkaz se nepodařilo otevřít: " + ex.Message); }
     }
 
     private async Task LoadInstalledDriversAsync()
