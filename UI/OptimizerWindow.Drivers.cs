@@ -43,7 +43,7 @@ public partial class OptimizerWindow
         chips.Children.Add(MakeChip("Drivery", "drivers", "updsub", false, (_, _) => ShowUpdateSub(true)));
 
         var card = MakeCard("Aktualizace ovladačů",
-            "Vyhledá ovladače nabídnuté přímo pro tento počítač přes katalog Windows Update. Funguje i tehdy, když máš v Optimalizátoru vypnuté zahrnutí ovladačů do Windows Update: potřebné nastavení a služby se během hledání nebo instalace dočasně uvolní a následně se obnoví. Zobrazí verze a před instalací vytvoří bod obnovení. Windows Update ale nemusí nabízet úplně nejnovější balíček každého výrobce.",
+            "Vyhledá ovladače nabídnuté přímo pro tento počítač přes katalog Windows Update. Pokud zásada Windows „Nezahrnovat ovladače do aktualizací kvality“ nebo vypnutá služba blokuje hledání, aplikace se ji během operace pokusí dočasně uvolnit a následně obnovit. Zobrazí verze a před instalací vytvoří bod obnovení. Windows Update ale nemusí nabízet úplně nejnovější balíček každého výrobce.",
             out var body, 0);
         var buttons = new WrapPanel();
         buttons.Children.Add(GhostButton("Vyhledat ovladače", async (_, _) => await SearchDriversAsync()));
