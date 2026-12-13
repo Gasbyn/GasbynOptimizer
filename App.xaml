@@ -184,7 +184,7 @@
                             </Grid.ColumnDefinitions>
                             <Border x:Name="Box" Width="18" Height="18" CornerRadius="5" VerticalAlignment="Center"
                                     Background="{StaticResource Panel2Brush}" BorderBrush="{StaticResource TrackOffBrush}" BorderThickness="1.5">
-                                <Path x:Name="Tick" Data="M3.5,8.5 L7,12 L13.5,4.5" Stroke="White" StrokeThickness="2"
+                                <Path x:Name="Tick" Data="M0,5 L3.6,8.6 L10,0" Stretch="Uniform" Margin="3.5,4,3.5,4" HorizontalAlignment="Center" VerticalAlignment="Center" Stroke="White" StrokeThickness="2"
                                       StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Visibility="Collapsed"/>
                             </Border>
                             <ContentPresenter Grid.Column="1" Margin="9,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="True"/>
