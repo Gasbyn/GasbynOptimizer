@@ -322,7 +322,7 @@ public static class Winget
     private const string Common = " --accept-source-agreements --disable-interactivity";
     private const string InstallCommon = " --silent --accept-package-agreements --accept-source-agreements --disable-interactivity";
 
-    public static async Task<WingetResult> RunAsync(string arguments, int timeoutMs)
+    public static async Task<WingetResult> RunAsync(string arguments, int timeoutMs, Action<int>? onPercent = null)
     {
         return await Task.Run(() =>
         {
@@ -343,7 +343,9 @@ public static class Winget
                 using var process = new Process { StartInfo = psi };
                 process.Start();
 
-                var outTask = process.StandardOutput.ReadToEndAsync();
+                var outTask = onPercent == null
+                    ? process.StandardOutput.ReadToEndAsync()
+                    : Task.Run(() => ReadWithProgress(process.StandardOutput, onPercent));
                 var errTask = process.StandardError.ReadToEndAsync();
 
                 if (!process.WaitForExit(timeoutMs))
@@ -362,6 +364,54 @@ public static class Winget
         });
     }
 
+    private static readonly Regex PercentRegex = new(@"(\d{1,3})\s*%", RegexOptions.Compiled);
+    private static readonly Regex SizeRegex = new(@"([\d.,]+)\s*(KB|MB|GB)\s*/\s*([\d.,]+)\s*(KB|MB|GB)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+    private static double ToBytes(string number, string unit)
+    {
+        if (!double.TryParse(number.Replace(',', '.'), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var v)) return 0;
+        return unit.ToUpperInvariant() switch { "KB" => v * 1024, "MB" => v * 1024 * 1024, _ => v * 1024 * 1024 * 1024 };
+    }
+
+    /// <summary>Čte výstup wingetu průběžně a hlásí procenta stahování (ze znaku % nebo z „12 MB / 40 MB“).</summary>
+    private static string ReadWithProgress(StreamReader reader, Action<int> onPercent)
+    {
+        var all = new StringBuilder();
+        var line = new StringBuilder();
+        var last = -1;
+
+        void Report()
+        {
+            var text = Clean(line.ToString());
+            line.Clear();
+            var percent = -1;
+            var size = SizeRegex.Match(text);
+            if (size.Success)
+            {
+                var total = ToBytes(size.Groups[3].Value, size.Groups[4].Value);
+                if (total > 0) percent = (int)Math.Min(100, ToBytes(size.Groups[1].Value, size.Groups[2].Value) * 100 / total);
+            }
+            else
+            {
+                var m = PercentRegex.Match(text);
+                if (m.Success && int.TryParse(m.Groups[1].Value, out var v) && v is >= 0 and <= 100) percent = v;
+            }
+            if (percent < 0 || percent == last) return;
+            last = percent;
+            try { onPercent(percent); } catch { /* jen informace v okně */ }
+        }
+
+        int c;
+        while ((c = reader.Read()) >= 0)
+        {
+            all.Append((char)c);
+            if (c is '\r' or '\n') Report();
+            else line.Append((char)c);
+        }
+        Report();
+        return all.ToString();
+    }
+
     /// <summary>Vrátí seznam aplikací s dostupnou aktualizací. Při chybě výstupu vrací null a v raw je celý výstup.</summary>
     public static async Task<(List<UpgradableApp>? Apps, WingetResult Raw)> ListUpgradesAsync()
     {
@@ -370,11 +420,11 @@ public static class Winget
         return (Parse(raw.Output), raw);
     }
 
-    public static Task<WingetResult> UpgradeOneAsync(string id) =>
-        RunAsync("upgrade --id \"" + id + "\" --exact" + InstallCommon, 1800000);
+    public static Task<WingetResult> UpgradeOneAsync(string id, Action<int>? onPercent = null) =>
+        RunAsync("upgrade --id \"" + id + "\" --exact" + InstallCommon, 1800000, onPercent);
 
-    public static Task<WingetResult> UpgradeAllAsync() =>
-        RunAsync("upgrade --all" + InstallCommon, 3600000);
+    public static Task<WingetResult> UpgradeAllAsync(Action<int>? onPercent = null) =>
+        RunAsync("upgrade --all" + InstallCommon, 3600000, onPercent);
 
     /// <summary>Odstraní řídicí znaky a animaci průběhu, které winget vypisuje před tabulku.</summary>
     private static string Clean(string line)

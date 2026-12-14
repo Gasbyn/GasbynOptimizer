@@ -30,6 +30,9 @@ public static class Changelog
             Chg("Nepodporované a nedostupné jen v pokročilém režimu", "Filtry Zobrazit nepodporované a Zobrazit nedostupné jsou jen v pokročilém režimu a po jeho zapnutí jsou zapnuté. Bez pokročilého režimu se takové optimalizace neukazují."),
             Chg("Zaškrtávací políčka", "Nový vzhled zaškrtávacích políček v celé aplikaci, ve stylu Optimizeru."),
             Chg("Čištění prohlížečů v Úklidu", "Kategorie Prohlížeče zmizela, Vyčistit prohlížeče (nedoporučeno) je v Úklidu."),
+            Add("Nejnovější ovladače bez Windows Update", "V Aktualizaci, Drivery, je nová sekce Nejnovější ovladače: najde novější ovladače pro grafiku, síť, zvuk, Bluetooth a čipovou sadu podle ID zařízení v katalogu Microsoftu a funguje i s vypnutým Windows Update. Tlačítko Stáhnout ovladač stáhne s procenty, ověří podpis a nainstaluje, podle potřeby nabídne restart. Zdroj je vidět v pokročilém režimu. Odkazy na stránky výrobců jsou pryč."),
+            Chg("Procenta při stahování", "Aktualizace aplikací ukazuje procenta stahování a ovladače mají vlastní ukazatel."),
+            Chg("Nový vzhled zaškrtávacích políček", "Jemnější rámeček, oranžový přechod se září a animovaná fajfka."),
         }),
         new("2.0.0.220", new DateTime(2026, 11, 30, 23, 50, 0), new[]
         {

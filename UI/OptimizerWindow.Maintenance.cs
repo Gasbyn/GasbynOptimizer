@@ -158,7 +158,7 @@ public partial class OptimizerWindow
         if (sender is not FrameworkElement { DataContext: UpgradableApp app }) return;
 
         ShowBusy("Aktualizuji „" + app.Name + "“…");
-        var result = await Winget.UpgradeOneAsync(app.Id);
+        var result = await Winget.UpgradeOneAsync(app.Id, p => Dispatcher.BeginInvoke(new Action(() => SetBusyProgress(p, "Aktualizuji „" + app.Name + "“…"))));
         HideBusy();
 
         if (!result.Available)
@@ -182,7 +182,7 @@ public partial class OptimizerWindow
         if (answer != MessageBoxResult.Yes) return;
 
         ShowBusy("Aktualizuji všechny aplikace… může to trvat i několik minut.");
-        var result = await Winget.UpgradeAllAsync();
+        var result = await Winget.UpgradeAllAsync(p => Dispatcher.BeginInvoke(new Action(() => SetBusyProgress(p, "Aktualizuji všechny aplikace…"))));
         HideBusy();
 
         if (!result.Available)

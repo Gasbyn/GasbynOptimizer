@@ -435,6 +435,15 @@ public partial class OptimizerWindow : Window
         Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.Render);
     }
 
+    /// <summary>Určité procento postupu v čekacím okně (stahování, aktualizace).</summary>
+    private void SetBusyProgress(int percent, string text)
+    {
+        BusyText.Text = text + " " + percent + " %";
+        Motion.Indeterminate(BusyTrack, BusyFill, false);
+        BusyFill.Opacity = 1;
+        BusyFill.Width = Math.Max(6, BusyTrack.ActualWidth * Math.Clamp(percent, 0, 100) / 100.0);
+    }
+
     private void HideBusy()
     {
         Icons.Spin(BusySpinner, false);

@@ -42,7 +42,7 @@ public partial class OptimizerWindow
         chips.Children.Add(MakeChip("Aplikace", "apps", "updsub", true, (_, _) => ShowUpdateSub(false)));
         chips.Children.Add(MakeChip("Drivery", "drivers", "updsub", false, (_, _) => ShowUpdateSub(true)));
 
-        var card = MakeCard("Aktualizace ovladačů",
+        var card = MakeCard("Aktualizace přes Windows Update",
             "Vyhledá ovladače nabídnuté přímo pro tento počítač přes katalog Windows Update. Pokud zásada Windows „Nezahrnovat ovladače do aktualizací kvality“ nebo vypnutá služba blokuje hledání, aplikace se ji během operace pokusí dočasně uvolnit a následně obnovit. Zobrazí verze a před instalací vytvoří bod obnovení. Windows Update ale nemusí nabízet úplně nejnovější balíček každého výrobce.",
             out var body, 0);
         var buttons = new WrapPanel();
@@ -62,6 +62,7 @@ public partial class OptimizerWindow
 
         _driverList = new StackPanel { Margin = new Thickness(0, 12, 0, 0) };
         _driversPanel = new StackPanel { Visibility = Visibility.Collapsed };
+        _driversPanel.Children.Add(BuildCatalogDriversCard());
         _driversPanel.Children.Add(card);
         _driversPanel.Children.Add(_driverList);
         _driversPanel.Children.Add(BuildInstalledDriversCard());
@@ -168,19 +169,10 @@ public partial class OptimizerWindow
 
     private UIElement BuildInstalledDriversCard()
     {
-        var card = MakeCard("Nainstalované ovladače a oficiální zdroje",
-            "Přehled ovladačů, které jsou právě nainstalované ve Windows. Důležité položky (grafika, síť, zvuk a systémová zařízení) jsou nahoře; starší ovladače jsou pouze orientačně označené. Pokud Windows Update nenabídne vhodnou verzi, použij oficiální zdroj výrobce. Automatické ověřování a stahování přímých balíčků výrobců zatím není podporované.",
+        var card = MakeCard("Nainstalované ovladače",
+            "Přehled ovladačů, které jsou právě nainstalované ve Windows. Důležité položky (grafika, síť, zvuk a systémová zařízení) jsou nahoře; starší ovladače jsou pouze orientačně označené.",
             out var body, 12);
 
-        var vendors = new WrapPanel { Margin = new Thickness(0, 0, 0, 6) };
-        var gpus = _profile.Gpus;
-        if (gpus.Any(g => g.Vendor == GpuVendor.Nvidia))
-            vendors.Children.Add(GhostButton("NVIDIA – oficiální ovladače", (_, _) => OpenUrl("https://www.nvidia.com/Download/index.aspx")));
-        if (gpus.Any(g => g.Vendor == GpuVendor.Amd))
-            vendors.Children.Add(GhostButton("AMD – oficiální ovladače", (_, _) => OpenUrl("https://www.amd.com/en/support/download/drivers.html")));
-        if (gpus.Any(g => g.Vendor == GpuVendor.Intel))
-            vendors.Children.Add(GhostButton("Intel – oficiální ovladače", (_, _) => OpenUrl("https://www.intel.com/content/www/us/en/support/detect.html")));
-        body.Children.Add(vendors);
 
         var buttons = new WrapPanel();
         buttons.Children.Add(GhostButton("Zobrazit nainstalované ovladače", async (_, _) => await LoadInstalledDriversAsync()));
