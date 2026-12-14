@@ -25,7 +25,7 @@ internal static class CatalogAppUpdaters
             {
                 Id = "net-mld-icmp", Category = Catalog.CatInternet, Experimental = true,
                 Name = "Síť: vypnout MLD/IGMP a ICMP přesměrování",
-                Description = "Vypne multicastové hlášení členství ve skupinách (IGMP, v IPv6 obdoba MLD) a přijímání ICMP přesměrování. Méně zbytečných paketů v síti a bezpečnější směrování.",
+                Description = "Vypne IGMP/MLD multicast a ICMP přesměrování. Méně zbytečných paketů v síti.",
                 Note = "Experimentální: pokud ti po zapnutí přestane fungovat FiveM, vypni tuhle úpravu a dej vědět. Multicast používá objevování zařízení v síti (např. sdílení médií, Chromecast).",
                 Ops = new TweakOp[]
                 {
@@ -37,7 +37,7 @@ internal static class CatalogAppUpdaters
             {
                 Id = "upd-chrome", Category = Catalog.CatUpdate, AutoReapply = true, RequiresRestart = false,
                 Name = "Chrome / Google Update: vypnout aktualizace na pozadí",
-                Description = "Zakáže službu Google Update (včetně verzovaných služeb GoogleUpdaterService a GoogleUpdaterInternalService s číslem verze) a její úlohy. Chrome se pak aktualizuje jen ručně přes Nastavení → O prohlížeči Chrome.",
+                Description = "Zakáže služby a úlohy Google Update, i s verzovanými názvy. Chrome se aktualizuje jen ručně.",
                 Note = "Optimalizace hlídá i nové služby, které Google po každé aktualizaci vytvoří. Aplikace je při spuštění znovu vypne. Zabezpečení: aktualizuj Chrome pravidelně ručně.",
                 InstalledCheck = () => Directory.Exists(Environment.ExpandEnvironmentVariables(@"%ProgramFiles%\Google\Chrome")) || Directory.Exists(Environment.ExpandEnvironmentVariables(@"%ProgramFiles(x86)%\Google\Chrome")),
                 Ops = new TweakOp[]
@@ -121,7 +121,7 @@ internal static class CatalogAppUpdaters
             {
                 Id = "wu-manual-only", Category = Catalog.CatUpdate, RequiresRestart = false,
                 Name = "Windows Update jen ručně",
-                Description = "Windows se nebude aktualizovat automaticky. Aktualizace se stáhnou a nainstalují, až si je sám vyžádáš v Nastavení → Windows Update → Vyhledat aktualizace.",
+                Description = "Windows se neaktualizuje samo. Aktualizace spustíš ručně v Nastavení.",
                 Note = "Nezapomeň aktualizovat ručně alespoň jednou za měsíc kvůli bezpečnostním záplatám.",
                 Ops = new TweakOp[]
                 {
@@ -132,7 +132,7 @@ internal static class CatalogAppUpdaters
             {
                 Id = "game-priority-apps", Category = Catalog.CatGaming, Experimental = true, RequiresRestart = false,
                 Name = "Vysoká priorita pro známé hry a streamovací programy",
-                Description = "Nastaví vysokou prioritu procesoru těmto programům: OBS Studio (obs64, obs32), Streamlabs (Desktop i OBS), Fortnite, Roblox, Minecraft (Java i Bedrock), Counter-Strike 2 a Valorant. Ostatní programy se nemění.",
+                Description = "Vysoká priorita pro OBS, Streamlabs, Fortnite, Roblox, Minecraft, CS2 a Valorant.",
                 Note = "Experimentální: u Minecraftu Java se priorita nastaví všem programům javaw.exe. Anti-cheaty (Vanguard, Easy Anti-Cheat) by to neměly blokovat, ale je to zásah do nastavení spouštění, takže při problémech vypni. Projeví se po dalším spuštění programu.",
                 Ops = new TweakOp[]
                 {

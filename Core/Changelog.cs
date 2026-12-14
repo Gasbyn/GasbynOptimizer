@@ -16,6 +16,15 @@ public static class Changelog
 
     public static readonly IReadOnlyList<ChangeEntry> Entries = new List<ChangeEntry>
     {
+        new("2.0.0.226", new DateTime(2026, 12, 14, 12, 0, 0), new[]
+        {
+            Add("Zvuk", "Zvuk: nižší zpoždění a stabilní přehrávání (vyšší priorita zvukového systému) a Zvuk: nesnižovat hlasitost při hovorech."),
+            Add("Gamepad", "Vyšší priorita pro programy herních ovladačů (DS4Windows, DualSenseX, reWASD, JoyToKey, x360ce, Xpadder). Klávesnice a myš se nemění."),
+            Chg("Prohlížeče na jedno tlačítko", "Odstranění balastu a hlášení teď platí pro všechny prohlížeče najednou: Chrome, Chromium, Edge, Brave, Vivaldi a Firefox. Dřívější nastavení pro Chrome, Brave a Edge se automaticky převedou."),
+            Chg("Optimalizace her v okně", "Přidána podpora proměnné obnovovací frekvence (G-Sync, FreeSync) pro hry v okně."),
+            Add("Další aplikace k odinstalování", "Microsoft Store (úplné odinstalování, experimentální), Spotify ze Storu, Netflix, Prime Video, Disney+ a TikTok."),
+            Chg("Kratší popisky", "Dlouhé popisky v Údržbě a Nastavení jsou kratší a přehlednější."),
+        }),
         new("2.0.0.221", new DateTime(2026, 12, 13, 10, 30, 0), new[]
         {
             Add("Ovladače i bez Windows Update", "Aktualizátor ovladačů si Windows Update na dobu hledání nebo instalace dočasně zprovozní, i když ho máš vypnutý, a pak vše vrátí do původního stavu (i po havárii aplikace). U každého ovladače ukáže nainstalovanou a novou verzi, doporučené (grafika, síť) jsou nahoře."),

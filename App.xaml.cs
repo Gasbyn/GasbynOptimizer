@@ -64,6 +64,7 @@ public partial class App : System.Windows.Application
             splash.SetProgress(0, 1);
 
             var service = new TweakService();
+            LegacyMigration.Run(service);
             var tweaks = Catalog.All();
             var progress = new Progress<(int, int)>(p => splash.SetProgress(p.Item1, p.Item2));
 

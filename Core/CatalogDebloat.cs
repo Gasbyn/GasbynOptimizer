@@ -48,7 +48,38 @@ throw ('Odinstalace Edge selhala (kód ' + $p.ExitCode + '). Microsoft ji v tvé
 
     internal static string EdgeUninstallScript => UninstallScript;
 
-    public static IReadOnlyList<Tweak> Create()
+    private static IEnumerable<TweakOp> BrowserOps()
+    {
+        var chromium = new[]
+        {
+            @"SOFTWARE\Policies\Google\Chrome", @"SOFTWARE\Policies\Chromium", @"SOFTWARE\Policies\Microsoft\Edge",
+            @"SOFTWARE\Policies\BraveSoftware\Brave", @"SOFTWARE\Policies\Vivaldi"
+        };
+        foreach (var root in chromium)
+        {
+            foreach (var name in new[] { "MetricsReportingEnabled", "BackgroundModeEnabled", "UserFeedbackAllowed", "UrlKeyedAnonymizedDataCollectionEnabled", "PromotionalTabsEnabled" })
+                yield return Catalog.Hklm(root, name, 0, null);
+        }
+
+        // Chrome a Edge navíc
+        foreach (var root in new[] { chromium[0], chromium[2] })
+            yield return Catalog.Hklm(root, "StartupBoostEnabled", 0, null);
+        yield return Catalog.Hklm(chromium[0], "ShoppingListEnabled", 0, null);
+        foreach (var name in new[] { "EdgeShoppingAssistantEnabled", "HubsSidebarEnabled", "ShowMicrosoftRewards", "PersonalizationReportingEnabled", "DiagnosticData", "ShowRecommendationsEnabled" })
+            yield return Catalog.Hklm(chromium[2], name, 0, null);
+
+        // Brave
+        foreach (var name in new[] { "BraveRewardsDisabled", "BraveWalletDisabled", "BraveVPNDisabled" })
+            yield return Catalog.Hklm(chromium[3], name, 1, null);
+        yield return Catalog.Hklm(chromium[3], "BraveAIChatEnabled", 0, null);
+
+        // Firefox
+        foreach (var name in new[] { "DisableTelemetry", "DisableFirefoxStudies", "DisablePocket", "DisableFeedbackCommands" })
+            yield return Catalog.Hklm(@"SOFTWARE\Policies\Mozilla\Firefox", name, 1, null);
+    }
+
+    /// <summary>Původní optimalizace pro jednotlivé prohlížeče. Používají se jen k vrácení při přechodu na společnou optimalizaci.</summary>
+    internal static IReadOnlyList<Tweak> LegacyBrowserTweaks()
     {
         return new List<Tweak>
         {
@@ -101,6 +132,21 @@ throw ('Odinstalace Edge selhala (kód ' + $p.ExitCode + '). Microsoft ji v tvé
                     Catalog.Hklm(@"SOFTWARE\Policies\Microsoft\Edge", "DiagnosticData", 0, null),
                     Catalog.Hklm(@"SOFTWARE\Policies\Microsoft\Edge", "ShowRecommendationsEnabled", 0, null)
                 }
+            },
+        };
+    }
+
+    public static IReadOnlyList<Tweak> Create()
+    {
+        return new List<Tweak>
+        {
+            new()
+            {
+                Id = "debloat-browsers", Category = CatalogDebloat.CatDebloat, IsNew = true,
+                Name = "Prohlížeče: odstranit balast a hlášení",
+                Description = "Vypne hlášení statistik, reklamy, nákupní asistenty a běh na pozadí v Chrome, Chromium, Edge, Brave, Vivaldi a Firefoxu.",
+                Note = "Prohlížeče v nastavení ukážou „Spravováno vaší organizací“. Vypnutí to vrátí.",
+                Ops = BrowserOps().ToArray()
             },
             new()
             {

@@ -135,6 +135,8 @@ public sealed class TweakService
         return result;
     }
 
+    public bool HasBackup(string id) { lock (_gate) return _store.Ids.Contains(id); }
+
     public ToggleResult Apply(Tweak tweak) => Execute(tweak, true);
 
     public ToggleResult Revert(Tweak tweak) => Execute(tweak, false);

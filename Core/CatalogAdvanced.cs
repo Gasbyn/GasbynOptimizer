@@ -341,7 +341,7 @@ internal static class CatalogAdvanced
             {
                 Id = "adv-wireless-all", Category = CatAdvanced, Experimental = true, RequiresRestart = true,
                 Name = "Vypnout Wi-Fi a další bezdrátové funkce",
-                Description = "Zakáže služby Wi-Fi (WLAN AutoConfig), mobilní data, mobilní hotspot, Wi-Fi Direct a správu rádií. Spolu s optimalizacemi „Vypnout Bluetooth služby“ a „Vypnout senzory a polohové služby“ vypneš všechno bezdrátové i senzory.",
+                Description = "Zakáže Wi-Fi, mobilní data a hotspot. Použij jen na PC s kabelem.",
                 Note = "Experimentální: přijdeš o Wi-Fi a režim Letadlo. Používej jen na PC s kabelem. Vypnutí vrátí původní stav.",
                 Ops = new TweakOp[]
                 {

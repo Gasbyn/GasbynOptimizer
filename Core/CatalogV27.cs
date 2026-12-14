@@ -11,7 +11,7 @@ internal static class CatalogV27
             {
                 Id = "printing-features", Category = CatalogHardware.CatHardware,
                 Name = "Vypnout některé funkce tiskáren (tisk přes web, stahování ovladačů)",
-                Description = "Vypne tisk přes internet (HTTP), automatické stahování ovladačů tiskáren z webu, vzdálený přístup ke sdílené tiskové frontě a instalaci ovladačů bez práv správce. Tisk na lokální tiskárnu dál funguje.",
+                Description = "Vypne tisk přes internet a automatické ovladače tiskáren.",
                 Note = "Zavírá známé cesty útoků na tisk a šetří provoz na pozadí. Úplné vypnutí tisku je v Pokročilých.",
                 Ops = new TweakOp[]
                 {
@@ -61,9 +61,9 @@ internal static class CatalogV27
             }
         };
 
-        void App(string id, string name, string packages, string desc, bool recommended) => list.Add(new Tweak
+        void App(string id, string name, string packages, string desc, bool recommended, bool isNew = false) => list.Add(new Tweak
         {
-            Id = "app-" + id, Category = CatalogDebloat.CatDebloat, ApplyOnly = true, Recommended = recommended,
+            Id = "app-" + id, Category = CatalogDebloat.CatDebloat, ApplyOnly = true, Recommended = recommended, IsNew = isNew,
             DoneText = "Odinstalováno", TodoText = "Nainstalováno",
             Name = name + (recommended ? ": doporučeno odinstalovat" : ": odinstalovat"),
             Description = desc + " Odinstaluje aplikaci pro všechny uživatele.",
@@ -98,6 +98,21 @@ internal static class CatalogV27
         App("stickynotes", "Sticky Notes (Poznámky)", "Microsoft.MicrosoftStickyNotes", "Lepící poznámky. Pokud je používáš, nech je.", false);
         App("todo", "Microsoft To Do", "Microsoft.Todos", "Seznam úkolů. Pokud ho používáš, nech ho.", false);
         App("outlookapp", "Outlook (nový)", "Microsoft.OutlookForWindows", "Nový poštovní klient. Pokud ho používáš, nech ho.", false);
+        App("spotify", "Spotify (z Microsoft Store)", "SpotifyAB.SpotifyMusic", "Verze Spotify z Microsoft Store. Klasický Spotify odinstaluješ v Údržbě.", false, true);
+        App("netflix", "Netflix (předinstalovaná)", "4DF9E0F8.Netflix", "Předinstalovaná aplikace Netflix.", true, true);
+        App("primevideo", "Prime Video", "AmazonVideo.PrimeVideo", "Předinstalovaná aplikace Prime Video.", true, true);
+        App("disneyplus", "Disney+", "Disney.37853FC22B2CE", "Předinstalovaná aplikace Disney+.", true, true);
+        App("tiktok", "TikTok", "BytedancePte.Ltd.TikTok", "Předinstalovaná aplikace TikTok.", true, true);
+        list.Add(new Tweak
+        {
+            Id = "app-store", Category = CatalogDebloat.CatDebloat, ApplyOnly = true, Experimental = true, IsNew = true,
+            DoneText = "Odinstalováno", TodoText = "Nainstalováno",
+            Name = "Microsoft Store: odinstalovat úplně",
+            Description = "Odinstaluje Microsoft Store. Aplikace ze Storu půjde instalovat jen přes winget.",
+            Note = "Experimentální. Zpět: příkaz „wsreset -i“ v příkazovém řádku (Windows 11).",
+            Confirm = "Odinstalovat Microsoft Store?\n\nAplikace ze Storu už nepůjdou instalovat ani aktualizovat. Store jde vrátit příkazem wsreset -i.",
+            Ops = new TweakOp[] { new StoreAppOp("Microsoft.WindowsStore", "Microsoft.StorePurchaseApp") }
+        });
 
         return list;
     }

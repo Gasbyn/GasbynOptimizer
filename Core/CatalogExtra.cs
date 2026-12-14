@@ -237,14 +237,14 @@ internal static class CatalogExtra
             },
             new()
             {
-                Id = "windowed-opt", Category = Catalog.CatGaming,
+                Id = "windowed-opt", Category = Catalog.CatGaming, IsNew = true,
                 Name = "Optimalizace her v okně",
-                Description = "Hry v okně nebo bez rámečku používají modernější způsob vykreslování s nižší latencí.",
+                Description = "Hry v okně nebo bez rámečku mají nižší zpoždění obrazu a podporují proměnnou obnovovací frekvenci (G-Sync, FreeSync).",
                 Note = "Přepíše uživatelské DirectX volby ve Windows. Vyžaduje Windows 10 verze 1903 a novější.",
                 RequiresRestart = false,
                 Ops = new TweakOp[]
                 {
-                    Catalog.HkcuStr(@"Software\Microsoft\DirectX\UserGpuPreferences", "DirectXUserGlobalSettings", "SwapEffectUpgradeEnable=1;", null)
+                    Catalog.HkcuStr(@"Software\Microsoft\DirectX\UserGpuPreferences", "DirectXUserGlobalSettings", "SwapEffectUpgradeEnable=1;VRROptimizeEnable=1;", null)
                 }
             },
             new()

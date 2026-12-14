@@ -1,1 +1,1 @@
-Nejnovější ovladače z katalogu Microsoftu bez Windows Update se stahováním v procentech, procenta při aktualizaci aplikací, nový vzhled zaškrtávacích políček.
+Optimalizace zvuku, gamepadu, jedno nastavení pro všechny prohlížeče, další aplikace k odinstalování a kratší popisky. Podrobnosti najdeš po aktualizaci v Update logu přímo v aplikaci.

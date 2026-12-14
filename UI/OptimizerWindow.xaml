@@ -350,7 +350,7 @@
                                 <StackPanel>
                                     <TextBlock Text="Úklid systému" Style="{StaticResource SectionTitle}"/>
                                     <TextBlock Style="{StaticResource SectionText}"
-                                               Text="Jednorázové akce. Na rozdíl od optimalizací se nedají vrátit zpět (mažou se dočasné soubory, výpisy pádů, protokoly Windows, soubory Windows Update, dočasné soubory Defenderu a internetu, shadery DirectX, soubory Optimalizace doručování, miniatury, koš a mezipaměť DNS)."/>
+                                               Text="Jednorázové čištění dočasných souborů, protokolů, mezipaměti a koše. Nejde vrátit zpět."/>
                                     <StackPanel Orientation="Horizontal">
                                         <Button Style="{StaticResource GhostButton}" Content="Vyčistit dočasné a systémové soubory" Click="CleanTemp_Click" Margin="0,0,8,0"/>
                                         <Button Style="{StaticResource GhostButton}" Content="Vyprázdnit DNS cache" Click="FlushDns_Click"/>
@@ -362,7 +362,7 @@
                                 <StackPanel>
                                     <TextBlock Text="Hloubkové čištění disku" Style="{StaticResource SectionTitle}"/>
                                     <TextBlock Style="{StaticResource SectionText}"
-                                               Text="Totéž co „Vyčištění disku“ ve Windows pro položky, které nejsou jen smazání dočasných souborů. Tlačítko výše navíc maže soubory Windows Update, dočasné soubory Microsoft Defenderu, dočasné internetové soubory, mezipaměť shaderů DirectX, soubory Optimalizace doručování a miniatury."/>
+                                               Text="Hlubší úklid systému jako „Vyčištění disku“ ve Windows. Vyber, co smazat."/>
                                     <CheckBox x:Name="DeepComponents" Content="Soubory Windows Update (úklid součástí systému, může trvat několik minut)" IsChecked="True" Foreground="{StaticResource TextBrush}" Margin="0,0,0,6"/>
                                     <CheckBox x:Name="DeepDrivers" Content="Balíčky ovladačů zařízení (jen starší verze ovladačů, které se nepoužívají)" IsChecked="True" Foreground="{StaticResource TextBrush}" Margin="0,0,0,6"/>
                                     <CheckBox x:Name="DeepLanguages" Content="Soubory jazykových prostředků (jazyky, které nepoužíváš)" Foreground="{StaticResource TextBrush}" Margin="0,0,0,12"/>
@@ -374,7 +374,7 @@
                                 <StackPanel>
                                     <TextBlock Text="Mezipaměť aplikací" Style="{StaticResource SectionTitle}"/>
                                     <TextBlock Style="{StaticResource SectionText}"
-                                               Text="Vyčistí znovu vytvořitelné cache a starší TEMP/log soubory: Discord, Steam, Google Chrome, Epic Games, Fortnite, CapCut, Streamer.bot, Macro Deck, OBS, Streamlabs Desktop, Process Lasso, VS Code a další podporované aplikace. Cache se čistí až po 7 dnech, TEMP po 3 dnech, běžné logy po 14 dnech a crash reporty po 30 dnech. Běžící aplikace se přeskočí. Účty, cookies, nastavení, projekty, světy, hry, stažené soubory a zdrojová média zůstávají."/>
+                                               Text="Smaže logy, cache a TEMP soubory aplikací, které to neovlivní (hry, Discord, OBS a další). Účty, nastavení a data zůstanou."/>
                                     <Button Style="{StaticResource GhostButton}" Content="Vyčistit cache, TEMP a logy aplikací" HorizontalAlignment="Left" Click="CleanAppCaches_Click"/>
                                     <TextBlock x:Name="AppCacheResult" Foreground="{StaticResource GreenBrush}" FontSize="12.5" Margin="0,12,0,0" TextWrapping="Wrap"/>
                                 </StackPanel>
@@ -383,7 +383,7 @@
                                 <StackPanel>
                                     <TextBlock Text="Zbytky odinstalovaných aplikací" Style="{StaticResource SectionTitle}"/>
                                     <TextBlock Style="{StaticResource SectionText}"
-                                               Text="Odstraní záznamy v seznamu programů, jejichž program už neexistuje, a složky s daty odinstalovaných aplikací z Microsoft Store. Seznam programů se předtím zálohuje do souboru .reg v datové složce aplikace. Smaže také instalační soubory (setup, installer) ve složce Stažené soubory starší než 4 dny, instalátor Gasbyn Optimizeru hned. Nejde vrátit zpět tlačítkem."/>
+                                               Text="Odstraní zbytky po odinstalovaných aplikacích a staré instalační soubory ze Stažených souborů (starší než 4 dny). Seznam programů se předtím zazálohuje."/>
                                     <Button Style="{StaticResource GhostButton}" Content="Vyčistit zbytky aplikací" HorizontalAlignment="Left" Click="CleanLeftovers_Click"/>
                                     <TextBlock x:Name="LeftoversResult" Foreground="{StaticResource GreenBrush}" FontSize="12.5" Margin="0,12,0,0" TextWrapping="Wrap"/>
                                 </StackPanel>
@@ -397,7 +397,7 @@
                                         </Border>
                                     </StackPanel>
                                     <TextBlock Style="{StaticResource SectionText}"
-                                               Text="Smaže mezipaměť a cookies v prohlížečích Chrome, Edge, Brave, Opera, Vivaldi a Firefox. Nedoporučujeme to: po vyčištění se budeš muset znovu přihlásit na všech webech. Hesla, historie a záložky zůstanou. Prohlížeče musí být zavřené."/>
+                                               Text="Smaže cache a cookies prohlížečů. Odhlásí tě to ze všech webů, proto to nedoporučujeme. Prohlížeče musí být zavřené."/>
                                     <Button Style="{StaticResource GhostButton}" Content="Vyčistit prohlížeče" HorizontalAlignment="Left" Click="CleanBrowsers_Click"/>
                                     <TextBlock x:Name="BrowserResult" Foreground="{StaticResource GreenBrush}" FontSize="12.5" Margin="0,12,0,0" TextWrapping="Wrap"/>
                                 </StackPanel>
@@ -452,7 +452,7 @@
                                 <StackPanel>
                                     <TextBlock Text="Odinstalace aplikací" Style="{StaticResource SectionTitle}"/>
                                     <TextBlock Style="{StaticResource SectionText}"
-                                               Text="Seznam nainstalovaných programů. Programy, které jsi 31 dní a déle nespustil, mají štítek Doporučeno a jsou nahoře (zjišťuje se ze záznamu Windows, hry spuštěné přes launcher se nezapočítávají). Odinstalace spustí odinstalátor dané aplikace a může zobrazit vlastní okno. Nedá se vrátit zpět."/>
+                                               Text="Nainstalované programy. Ty, které jsi 31 dní a déle nespustil, jsou nahoře s štítkem Doporučeno. Nejde vrátit zpět."/>
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*"/>
@@ -512,7 +512,7 @@
                             <StackPanel>
                                 <TextBlock Text="Pokročilý režim" Style="{StaticResource SectionTitle}"/>
                                 <TextBlock Style="{StaticResource SectionText}"
-                                           Text="Optimalizace, které nejsou určené pro tento počítač (například pro grafiku Intel, když máš NVIDIA), jsou ve výchozím stavu skryté. Zapneš je filtrem „Zobrazit nepodporované“ nad seznamem. Bez pokročilého režimu jsou ztmavené se zámkem a nejdou zapnout, s pokročilým režimem u nich zůstane jen štítek Nepodporované a jdou zapnout po potvrzení. Používej jen, když víš, co děláš."/>
+                                           Text="Ukáže i optimalizace, které nejsou pro tento počítač, a umožní vybírat text k zkopírování. Používej jen, když víš, co děláš."/>
                                 <CheckBox x:Name="AdvancedCheck" Content="Zapnout pokročilý režim" Foreground="{StaticResource TextBrush}" Click="Advanced_Click"/>
                             </StackPanel>
                         </Border>
@@ -521,7 +521,7 @@
                             <StackPanel>
                                 <TextBlock Text="Bod obnovení systému" Style="{StaticResource SectionTitle}"/>
                                 <TextBlock Style="{StaticResource SectionText}"
-                                           Text="Před první změnou v každém spuštění se vytvoří bod obnovení Windows, ke kterému se můžeš kdykoli vrátit. Navíc si aplikace pamatuje původní hodnoty a vypnutím optimalizace je obnoví."/>
+                                           Text="Před první změnou se vytvoří bod obnovení Windows. Vypnutím optimalizace se vrátí původní hodnoty."/>
                                 <CheckBox x:Name="AutoRestoreCheck" Content="Automaticky vytvořit bod obnovení před první změnou" Foreground="{StaticResource TextBrush}"
                                           Margin="0,0,0,12" Click="AutoRestore_Click"/>
                                 <Button Style="{StaticResource GhostButton}" Content="Vytvořit bod obnovení teď" HorizontalAlignment="Left" Click="CreateRestorePoint_Click"/>
@@ -541,7 +541,7 @@
                             <StackPanel>
                                 <TextBlock Text="O aplikaci" Style="{StaticResource SectionTitle}"/>
                                 <TextBlock Style="{StaticResource SectionText}"
-                                           Text="Gasbyn Optimizer upravuje jen nastavení, která jdou vždy vrátit. Vypnuto vrací výchozí nastavení Windows. Záznam změn je v datové složce aplikace. Performance Tester přibude v dalším vydání."/>
+                                           Text="Gasbyn Optimizer mění jen to, co jde vrátit. Vypnutím se vrátí výchozí nastavení Windows."/>
                                 <Button Style="{StaticResource GhostButton}" Content="Otevřít datovou složku" HorizontalAlignment="Left" Click="OpenData_Click"/>
                             </StackPanel>
                         </Border>
@@ -561,7 +561,7 @@
                             <StackPanel>
                                 <TextBlock Text="Podmínky a podpora" Style="{StaticResource SectionTitle}"/>
                                 <TextBlock Style="{StaticResource SectionText}"
-                                           Text="Máš problém nebo nápad? Napiš nám na Discord server. Podmínky použití si můžeš znovu přečíst. Když na Optimalizátor upozorní antivirus (např. AVG), je to falešný poplach, protože mění nastavení systému: přidej složku aplikace do výjimek, případně soubor nahlas výrobci antiviru a napiš nám do Hlášení problémů."/>
+                                           Text="Problém nebo nápad? Napiš nám na Discord. Když antivirus Optimizer blokuje, je to falešný poplach: přidej jeho složku do výjimek a nahlas nám to."/>
                                 <WrapPanel>
                                     <Button Style="{StaticResource GhostButton}" Content="Podmínky použití" Click="ShowTerms_Click" Margin="0,0,8,8"/>
                                     <Button Style="{StaticResource GhostButton}" Content="Discord server" Click="DiscordServer_Click" Margin="0,0,8,8"/>

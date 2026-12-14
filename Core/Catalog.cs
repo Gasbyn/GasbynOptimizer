@@ -94,7 +94,7 @@ public static class Catalog
         return all;
     }
 
-    private static IReadOnlyList<Tweak> AllRaw() => Base().Concat(CatalogExtra.Create()).Concat(CatalogFonts.Create()).Concat(CatalogHardware.Create()).Concat(CatalogPower.Create()).Concat(CatalogAdvanced.Create()).Concat(CatalogMore.Create()).Concat(CatalogDebloat.Create()).Concat(CatalogNetwork.Create()).Concat(CatalogGpu.Create()).Concat(CatalogV27.Create()).Concat(CatalogDisk.Create()).Concat(CatalogWifi.Create()).Concat(CatalogCamera.Create()).Concat(CatalogAppUpdaters.Create()).ToList();
+    private static IReadOnlyList<Tweak> AllRaw() => Base().Concat(CatalogExtra.Create()).Concat(CatalogFonts.Create()).Concat(CatalogHardware.Create()).Concat(CatalogPower.Create()).Concat(CatalogAdvanced.Create()).Concat(CatalogMore.Create()).Concat(CatalogDebloat.Create()).Concat(CatalogNetwork.Create()).Concat(CatalogGpu.Create()).Concat(CatalogV27.Create()).Concat(CatalogDisk.Create()).Concat(CatalogWifi.Create()).Concat(CatalogCamera.Create()).Concat(CatalogAppUpdaters.Create()).Concat(CatalogMedia.Create()).ToList();
 
     private static IReadOnlyList<Tweak> Base()
     {
@@ -468,7 +468,7 @@ public static class Catalog
             {
                 Id = "sleep-off", Category = CatSystem,
                 Name = "Vypnout režim spánku (Sleep)",
-                Description = "Počítač přestane usínat sám a nepůjde ani uspat ručně. Zakáže stavy spánku (S1–S3), časovač usnutí a skryje „Spánek“ v nabídce vypnutí. Hibernace se nemění, má vlastní přepínač.",
+                Description = "PC přestane usínat a nepůjde ani uspat. Hibernace se nemění.",
                 Note = "Hodí se pro stream, stahování a servery, kdy PC nesmí usnout. Na notebooku se nešetří baterie. Vypnutí vrátí původní stav.",
                 Ops = new TweakOp[]
                 {
