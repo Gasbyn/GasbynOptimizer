@@ -77,6 +77,9 @@ public sealed class RegistryOp : TweakOp
         if (_kind == RegistryValueKind.String)
             return current is string s && string.Equals(s, (string)_on, StringComparison.OrdinalIgnoreCase);
 
+        if (_kind == RegistryValueKind.Binary)
+            return current is byte[] b && _on is byte[] e && b.AsSpan().SequenceEqual(e);
+
         return false;
     }
 

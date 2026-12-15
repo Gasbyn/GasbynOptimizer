@@ -105,7 +105,7 @@ internal static class CatalogV27
         App("tiktok", "TikTok", "BytedancePte.Ltd.TikTok", "Předinstalovaná aplikace TikTok.", true, true);
         list.Add(new Tweak
         {
-            Id = "app-store", Category = CatalogDebloat.CatDebloat, ApplyOnly = true, Experimental = true, IsNew = true,
+            Id = "app-store", Category = CatalogDebloat.CatDebloat, ApplyOnly = true, Experimental = true,
             DoneText = "Odinstalováno", TodoText = "Nainstalováno",
             Name = "Microsoft Store: odinstalovat úplně",
             Description = "Odinstaluje Microsoft Store. Aplikace ze Storu půjde instalovat jen přes winget.",

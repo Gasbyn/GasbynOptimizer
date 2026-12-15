@@ -11,6 +11,8 @@ public partial class OptimizerWindow
     private StackPanel _driversPanel = null!;
     private StackPanel _updateAppsPanel = null!;
     private StackPanel _driverList = null!;
+    private UIElement _wuCard = null!;
+    private List<InstalledDriver>? _installedCache;
     private TextBlock _driverStatus = null!;
     private readonly List<(DriverUpdate Driver, CheckBox Check)> _driverRows = new();
 
@@ -43,7 +45,7 @@ public partial class OptimizerWindow
         chips.Children.Add(MakeChip("Drivery", "drivers", "updsub", false, (_, _) => ShowUpdateSub(true)));
 
         var card = MakeCard("Aktualizace přes Windows Update",
-            "Vyhledá ovladače nabídnuté přímo pro tento počítač přes katalog Windows Update. Pokud zásada Windows „Nezahrnovat ovladače do aktualizací kvality“ nebo vypnutá služba blokuje hledání, aplikace se ji během operace pokusí dočasně uvolnit a následně obnovit. Zobrazí verze a před instalací vytvoří bod obnovení. Windows Update ale nemusí nabízet úplně nejnovější balíček každého výrobce.",
+            "Hledá ovladače přes Windows Update. Když ho blokuje zásada nebo vypnutá služba, aplikace ho na chvíli uvolní a pak vrátí. Před instalací se vytvoří bod obnovení.",
             out var body, 0);
         var buttons = new WrapPanel();
         buttons.Children.Add(GhostButton("Vyhledat ovladače", async (_, _) => await SearchDriversAsync()));
@@ -60,7 +62,9 @@ public partial class OptimizerWindow
         _driverStatus = new TextBlock { Foreground = (Brush)FindResource("GreenBrush"), FontSize = 12.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0) };
         body.Children.Add(_driverStatus);
 
-        _driverList = new StackPanel { Margin = new Thickness(0, 12, 0, 0) };
+        _wuCard = card;
+        card.Visibility = Visibility.Collapsed;
+        _driverList = new StackPanel { Margin = new Thickness(0, 12, 0, 0), Visibility = Visibility.Collapsed };
         _driversPanel = new StackPanel { Visibility = Visibility.Collapsed };
         _driversPanel.Children.Add(BuildCatalogDriversCard());
         _driversPanel.Children.Add(card);
@@ -170,7 +174,7 @@ public partial class OptimizerWindow
     private UIElement BuildInstalledDriversCard()
     {
         var card = MakeCard("Nainstalované ovladače",
-            "Přehled ovladačů, které jsou právě nainstalované ve Windows. Důležité položky (grafika, síť, zvuk a systémová zařízení) jsou nahoře; starší ovladače jsou pouze orientačně označené.",
+            "Všechny ovladače nainstalované ve Windows: aktuální, starší i ty s novější verzí. Důležité (grafika, síť, zvuk) jsou nahoře.",
             out var body, 12);
 
 
@@ -199,25 +203,33 @@ public partial class OptimizerWindow
         List<InstalledDriver> list;
         try { list = await Task.Run(DriverInventory.List); }
         finally { HideBusy(); }
+        _installedCache = list;
+        RenderInstalled(list);
+    }
 
+    private void RenderInstalled(List<InstalledDriver> list)
+    {
         _installedList.Children.Clear();
-        var shown = list.OrderBy(d => d.Priority).ThenBy(d => d.Name).Take(120).ToList();
+        var shown = list.OrderBy(d => d.Priority).ThenBy(d => d.Name).Take(250).ToList();
         var old = list.Count(d => d.AgeYears >= 3 && d.Priority < 9);
         _installedStatus.Text = "Nainstalovaných ovladačů: " + list.Count + (old > 0 ? "  ·  starších než 3 roky mezi důležitými: " + old : "") +
+                                (_newerByName.Count > 0 ? "  ·  s novější verzí: " + _newerByName.Count : "") +
                                 (list.Count > shown.Count ? "  ·  zobrazeno prvních " + shown.Count : "");
 
         foreach (var d in shown)
         {
-            var warn = d.AgeYears >= 3 && d.Priority < 9;
-            var text = new TextBlock
-            {
-                Text = d.Name + "\n" + (d.Manufacturer.Length > 0 ? d.Manufacturer + "  ·  " : "") + (d.Class.Length > 0 ? d.Class + "  ·  " : "") +
-                       "verze " + d.Version + (d.Date.Length > 0 ? "  ·  " + d.Date : "") + (warn ? "  ·  starší než " + d.AgeYears + " roky" : ""),
-                FontSize = 12,
-                Foreground = (Brush)FindResource(warn ? "AmberBrush" : "MutedBrush"),
-                TextWrapping = TextWrapping.Wrap,
-                Margin = new Thickness(0, 0, 0, 7)
-            };
+            string status;
+            string brush;
+            if (_newerByName.TryGetValue(d.Name, out var newer)) { status = "novější verze: " + newer; brush = "OrangeBrush"; }
+            else if (d.AgeYears >= 3 && d.Priority < 9) { status = "starší než " + d.AgeYears + " roky"; brush = "AmberBrush"; }
+            else { status = "aktuální"; brush = "GreenBrush"; }
+
+            var text = new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8), Foreground = (Brush)FindResource("MutedBrush") };
+            text.Inlines.Add(new System.Windows.Documents.Run(d.Name) { Foreground = (Brush)FindResource("TextBrush"), FontWeight = FontWeights.SemiBold });
+            text.Inlines.Add(new System.Windows.Documents.LineBreak());
+            text.Inlines.Add(new System.Windows.Documents.Run((d.Manufacturer.Length > 0 ? d.Manufacturer + "  ·  " : "") + (d.Class.Length > 0 ? d.Class + "  ·  " : "") +
+                                                              "verze " + d.Version + (d.Date.Length > 0 ? "  ·  " + d.Date : "") + "  ·  "));
+            text.Inlines.Add(new System.Windows.Documents.Run(status) { Foreground = (Brush)FindResource(brush), FontWeight = FontWeights.SemiBold });
             _installedList.Children.Add(text);
         }
         L.Apply(_installedList);

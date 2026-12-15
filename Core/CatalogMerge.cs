@@ -7,7 +7,7 @@ namespace GasbynOptimizer.Core;
 internal static class CatalogMerge
 {
     private sealed record Group(string NewId, string[] Members, string Name, string Description, string Note,
-        string? Category = null, bool Recommended = false, bool Experimental = false);
+        string? Category = null, bool Recommended = false, bool Experimental = false, bool IsNew = false);
 
     private static readonly Group[] Groups =
     {
@@ -48,10 +48,10 @@ internal static class CatalogMerge
             "Na notebooku na baterii může mírně zvýšit spotřebu. Nastavení existuje jen u karet, které ho podporují, ostatní se přeskočí."),
 
         new("effects-all",
-            new[] { "disable-effects", "listview-effects", "aero-peek", "first-logon-animation" },
+            new[] { "disable-effects", "listview-effects", "aero-peek", "first-logon-animation", "visual-effects-perf" },
             "Vypnout průhlednost, animace a efekty",
-            "Vypne průhlednost a animace oken, stíny a průhledný výběr v seznamech, náhled plochy (Aero Peek) a úvodní animaci po přihlášení. Systém působí svižněji.",
-            "Windows vypadají jednodušeji, bez plynulých přechodů."),
+            "Nastaví vizuální efekty na výkon (jako Vlastnosti systému › Možnosti výkonu): vypne průhlednost, animace, stíny, plynulé posouvání, náhledy a úvodní animaci. Písmo zůstane vyhlazené.",
+            "Windows vypadají jednodušeji, bez plynulých přechodů. Část změn se projeví po odhlášení.", IsNew: true),
 
         new("adv-remote-all",
             new[] { "adv-remote-all", "adv-remote-desktop", "remote-assistance" },
@@ -97,6 +97,7 @@ internal static class CatalogMerge
                 Ops = ops,
                 Recommended = g.Recommended,
                 Experimental = g.Experimental,
+                IsNew = g.IsNew,
                 RequiresRestart = members.Any(m => m.RequiresRestart),
                 MinBuild = members.Max(m => m.MinBuild)
             };

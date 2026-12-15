@@ -16,6 +16,14 @@ public static class Changelog
 
     public static readonly IReadOnlyList<ChangeEntry> Entries = new List<ChangeEntry>
     {
+        new("2.0.0.227", new DateTime(2026, 12, 14, 18, 0, 0), new[]
+        {
+            Add("Oznámení a lišta", "Nové optimalizace: Vypnout oznámení (vyskakovací bubliny) a Vypnout tlačítko Zobrazit plochu na liště (Windows 11)."),
+            Add("Chytrá virtuální paměť", "Nastaví velikost stránkovacího souboru podle tvé RAM a volného místa na disku (experimentální, vyžaduje restart)."),
+            Chg("Vizuální efekty na výkon", "Optimalizace průhlednosti a animací teď nastaví efekty jako Možnosti výkonu ve Vlastnostech systému."),
+            Chg("Ovladače", "Hledání nejdřív zkusí web výrobce (NVIDIA), potom katalog Microsoftu. Když nic nenajde, nabídne hledání přes Windows Update. Nainstalované ovladače ukazují, které jsou aktuální a které mají novější verzi."),
+            Chg("Odinstalace Edge", "Opravena chyba 532: odinstalace zkusí tři postupy včetně dočasné změny regionu a ručního odstranění souborů."),
+        }),
         new("2.0.0.226", new DateTime(2026, 12, 14, 12, 0, 0), new[]
         {
             Add("Zvuk", "Zvuk: nižší zpoždění a stabilní přehrávání (vyšší priorita zvukového systému) a Zvuk: nesnižovat hlasitost při hovorech."),

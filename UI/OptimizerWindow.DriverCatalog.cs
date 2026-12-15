@@ -10,16 +10,29 @@ public partial class OptimizerWindow
 {
     private StackPanel _catalogList = null!;
     private TextBlock _catalogStatus = null!;
+    private StackPanel _wuOffer = null!;
+    private Dictionary<string, string> _newerByName = new();
 
     private UIElement BuildCatalogDriversCard()
     {
         var card = MakeCard("Nejnovější ovladače",
-            "Najde novější ovladače pro grafiku, síť, zvuk, Bluetooth a čipovou sadu podle ID tvých zařízení. Stahuje z katalogu Microsoftu, takže to funguje i s vypnutým Windows Update. Po kliknutí na Stáhnout se ovladač stáhne (s ukazatelem v procentech), ověří a nainstaluje. Před instalací se vytvoří bod obnovení.",
+            "Hledá novější ovladače nejdřív na webu výrobce (NVIDIA), pak v katalogu Microsoftu, kam svoje ovladače nahrávají AMD, Intel, Realtek a další. Funguje i s vypnutým Windows Update. Před instalací se vytvoří bod obnovení.",
             out var body, 0);
 
         var buttons = new WrapPanel();
         buttons.Children.Add(GhostButton("Vyhledat nejnovější ovladače", async (_, _) => await SearchCatalogDriversAsync()));
         body.Children.Add(buttons);
+
+        _wuOffer = new StackPanel { Visibility = Visibility.Collapsed, Margin = new Thickness(0, 10, 0, 0) };
+        _wuOffer.Children.Add(new TextBlock { Text = "Chcete zkusit najít ovladače přes Windows Update?", FontSize = 12.5, Foreground = (Brush)FindResource("TextBrush"), Margin = new Thickness(0, 0, 0, 8) });
+        _wuOffer.Children.Add(GhostButton("Zkusit přes Windows Update", async (_, _) =>
+        {
+            _wuOffer.Visibility = Visibility.Collapsed;
+            _wuCard.Visibility = Visibility.Visible;
+            _driverList.Visibility = Visibility.Visible;
+            await SearchDriversAsync();
+        }));
+        body.Children.Add(_wuOffer);
 
         _catalogStatus = new TextBlock { Foreground = (Brush)FindResource("GreenBrush"), FontSize = 12.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) };
         body.Children.Add(_catalogStatus);
@@ -37,6 +50,7 @@ public partial class OptimizerWindow
         try
         {
             var installed = await Task.Run(DriverInventory.List);
+            _installedCache = installed;
             var status = new Progress<string>(t => BusyText.Text = t);
             found = await DriverCatalog.FindUpdatesAsync(installed, status, CancellationToken.None);
         }
@@ -45,7 +59,9 @@ public partial class OptimizerWindow
             HideBusy();
             Log.Write("Hledání ovladačů v katalogu selhalo: " + ex.Message);
             _catalogStatus.Foreground = (Brush)FindResource("AmberBrush");
-            _catalogStatus.Text = "Katalog ovladačů se nepodařilo načíst (zkontroluj připojení k internetu).";
+            _catalogStatus.Text = "Ovladače se nepodařilo vyhledat (zkontroluj připojení k internetu).";
+            _wuOffer.Visibility = Visibility.Visible;
+            L.Apply(_wuOffer);
             return;
         }
         HideBusy();
@@ -53,8 +69,12 @@ public partial class OptimizerWindow
         _catalogList.Children.Clear();
         _catalogStatus.Foreground = (Brush)FindResource("GreenBrush");
         _catalogStatus.Text = found.Count == 0
-            ? "Všechny prověřené ovladače jsou aktuální."
+            ? "U výrobců ani v katalogu Microsoftu jsem nenašel žádné novější ovladače."
             : "Nalezeno novějších ovladačů: " + found.Count + ". Doporučené (grafika a síť) jsou nahoře.";
+        _wuOffer.Visibility = found.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        _newerByName = found.GroupBy(f => f.DeviceName).ToDictionary(g => g.Key, g => g.First().NewVersion);
+        if (_installedCache != null) RenderInstalled(_installedCache);
+        L.Apply(_wuOffer);
 
         foreach (var driver in found) _catalogList.Children.Add(BuildCatalogRow(driver));
         L.Apply(_catalogList);
@@ -101,11 +121,11 @@ public partial class OptimizerWindow
         try
         {
             state.Text = "Získávám odkaz ke stažení…";
-            var url = await DriverCatalog.GetDownloadUrlAsync(driver.UpdateId, CancellationToken.None);
+            var url = driver.DirectUrl.Length > 0 ? driver.DirectUrl : await DriverCatalog.GetDownloadUrlAsync(driver.UpdateId, CancellationToken.None);
             if (url == null) throw new InvalidOperationException("Katalog nevrátil odkaz ke stažení.");
 
             System.IO.Directory.CreateDirectory(dir);
-            var cab = System.IO.Path.Combine(dir, "driver" + (System.IO.Path.GetExtension(new Uri(url).AbsolutePath) is { Length: > 0 } ext ? ext : ".cab"));
+            var cab = System.IO.Path.Combine(dir, "driver" + (driver.DirectUrl.Length > 0 ? ".exe" : System.IO.Path.GetExtension(new Uri(url).AbsolutePath) is { Length: > 0 } ext ? ext : ".cab"));
             var progress = new Progress<double>(f =>
             {
                 bar.Value = f * 100;
@@ -115,7 +135,9 @@ public partial class OptimizerWindow
 
             bar.Value = 100;
             state.Text = "Ověřuji a instaluji ovladač… nevypínej počítač.";
-            var outcome = await Task.Run(() => DriverCatalog.Install(cab, System.IO.Path.Combine(dir, "x")));
+            var outcome = await Task.Run(() => driver.DirectUrl.Length > 0
+                ? DriverCatalog.InstallExe(cab, driver.Signer, driver.SilentArgs)
+                : DriverCatalog.Install(cab, System.IO.Path.Combine(dir, "x")));
 
             if (outcome.Ok)
             {

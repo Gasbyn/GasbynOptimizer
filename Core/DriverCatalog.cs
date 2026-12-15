@@ -20,7 +20,13 @@ public sealed class CatalogDriver
     public string NewDate { get; init; } = "";
     public string Size { get; init; } = "";
 
-    public string Source => "Microsoft Update Catalog (catalog.update.microsoft.com)";
+    /// <summary>Přímý odkaz od výrobce (např. NVIDIA). Prázdný = balíček z katalogu Microsoftu.</summary>
+    public string DirectUrl { get; init; } = "";
+    public string SourceText { get; init; } = "";
+    public string Signer { get; init; } = "";
+    public string SilentArgs { get; init; } = "";
+
+    public string Source => SourceText.Length > 0 ? SourceText : "Microsoft Update Catalog (catalog.update.microsoft.com)";
 
     public bool IsRecommended => DeviceClass.Equals("DISPLAY", StringComparison.OrdinalIgnoreCase) ||
                                  DeviceClass.Equals("NET", StringComparison.OrdinalIgnoreCase);
@@ -70,9 +76,30 @@ public static class DriverCatalog
     /// <summary>Projde důležité nainstalované ovladače (grafika, síť, zvuk, Bluetooth, čipová sada) a najde novější verze.</summary>
     public static async Task<List<CatalogDriver>> FindUpdatesAsync(List<InstalledDriver> installed, IProgress<string>? status, CancellationToken ct)
     {
+        var vendor = new List<CatalogDriver>();
+        var covered = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var gpu in installed.Where(VendorDrivers.IsNvidiaGpu).GroupBy(d => d.Name).Select(g => g.First()))
+        {
+            status?.Report("Hledám ovladač na webu výrobce (NVIDIA)…");
+            try
+            {
+                var (handled, update) = await VendorDrivers.FindNvidiaAsync(gpu, ct);
+                if (handled)
+                {
+                    if (Query(gpu.HardwareId) is { } q) covered.Add(q);
+                    if (update != null) vendor.Add(update);
+                }
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                Log.Write("Web výrobce (NVIDIA): " + ex.Message);
+            }
+        }
+
         var targets = installed
             .Where(d => d.Priority <= 4 && Query(d.HardwareId) != null)
             .Where(d => !d.Manufacturer.Contains("Microsoft", StringComparison.OrdinalIgnoreCase))
+            .Where(d => !covered.Contains(Query(d.HardwareId)!))
             .GroupBy(d => Query(d.HardwareId)!, StringComparer.OrdinalIgnoreCase)
             .Select(g => (Query: g.Key, Device: g.OrderBy(d => d.Priority).First()))
             .OrderBy(t => t.Device.Priority)
@@ -104,7 +131,7 @@ public static class DriverCatalog
         }).ToList();
 
         await Task.WhenAll(tasks);
-        return found.OrderByDescending(d => d.IsRecommended).ThenBy(d => d.DeviceClass).ThenBy(d => d.DeviceName).ToList();
+        return vendor.Concat(found).OrderByDescending(d => d.IsRecommended).ThenBy(d => d.DeviceClass).ThenBy(d => d.DeviceName).ToList();
     }
 
     private static readonly Regex RowRegex = new(@"<tr[^>]*id=""([0-9a-fA-F-]{36})_R\d+""[^>]*>(.*?)</tr>", RegexOptions.Singleline | RegexOptions.Compiled);
@@ -211,6 +238,23 @@ public static class DriverCatalog
             progress.Report(done / (double)total);
         }
         progress.Report(1);
+    }
+
+    /// <summary>Ověří podpis instalátoru výrobce a spustí ho potichu.</summary>
+    public static DriverInstallOutcome InstallExe(string exePath, string signer, string args)
+    {
+        var sig = Shell.RunPowerShell(
+            "$s = Get-AuthenticodeSignature -LiteralPath '" + exePath.Replace("'", "''") + "'; " +
+            "Write-Output ('SIG|' + $s.Status + '|' + $s.SignerCertificate.Subject)", 120000);
+        var line = sig.Output.Replace("\r", "").Split('\n').FirstOrDefault(l => l.StartsWith("SIG|", StringComparison.Ordinal)) ?? "";
+        var parts = line.Split('|');
+        if (parts.Length < 3 || parts[1] != "Valid" || !parts[2].Contains(signer, StringComparison.OrdinalIgnoreCase))
+            return new DriverInstallOutcome(false, false, "Instalátor nemá platný podpis výrobce, instalace byla z bezpečnostních důvodů zrušena.");
+
+        var run = Shell.Run(exePath, args, 1800000);
+        Log.Write("Instalátor ovladače (kód " + run.ExitCode + ")");
+        var ok = run.ExitCode == 0 || run.ExitCode == 1 || run.ExitCode == 3010;
+        return new DriverInstallOutcome(ok, ok, ok ? "" : "Instalace ovladače selhala (kód " + run.ExitCode + ").");
     }
 
     /// <summary>Ověří podpis balíčku, rozbalí ho a nainstaluje všechny ovladače v něm přes pnputil.</summary>

@@ -16,13 +16,24 @@ internal static class CatalogDebloat
     private const string UninstallScript = @"
 $ErrorActionPreference = 'Stop'
 $base = Join-Path ${env:ProgramFiles(x86)} 'Microsoft\Edge\Application'
-$setup = Get-ChildItem (Join-Path $base '*\Installer\setup.exe') -ErrorAction SilentlyContinue | Sort-Object FullName -Descending | Select-Object -First 1
+$exe = Join-Path $base 'msedge.exe'
+
+# Instalátor najdeme přes záznam o odinstalaci (správná verze), jinak podle nejvyšší složky s verzí.
+$setup = $null
+$us = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Microsoft Edge' -ErrorAction SilentlyContinue).UninstallString
+if ($us) { $cand = ($us -split ' --')[0].Trim([char]34); if (Test-Path $cand) { $setup = $cand } }
+if (-not $setup) {
+    $c = Get-ChildItem (Join-Path $base '*\Installer\setup.exe') -ErrorAction SilentlyContinue |
+        Sort-Object { try { [version]$_.Directory.Parent.Name } catch { [version]'0.0' } } -Descending | Select-Object -First 1
+    if ($c) { $setup = $c.FullName }
+}
+if (-not (Test-Path $exe)) { exit 0 }
 if (-not $setup) { throw 'Instalátor Edge nebyl nalezen.' }
+
 New-Item -Path 'HKLM:\SOFTWARE\Microsoft\EdgeUpdate' -Force | Out-Null
 Set-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\EdgeUpdate' -Name 'DoNotUpdateToEdgeWithChromium' -Value 1 -Type DWord
 
-# Mimo EU Windows odinstalaci Edge blokuje (setup končí kódem 532 nebo 93). Povolíme ji oficiálním přepínačem
-# EdgeUpdateDev\AllowUninstall a na dobu odinstalace vytvoříme atrapu starého Edge, kterou instalátor hledá.
+# Mimo EU Windows odinstalaci blokuje (kód 93 nebo 532). Pokus 1: oficiální přepínač AllowUninstall a atrapa starého Edge.
 New-Item -Path 'HKLM:\SOFTWARE\Microsoft\EdgeUpdateDev' -Force | Out-Null
 Set-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\EdgeUpdateDev' -Name 'AllowUninstall' -Value '' -Type String
 $dummyDir = Join-Path $env:SystemRoot 'SystemApps\Microsoft.MicrosoftEdge_8wekyb3d8bbwe'
@@ -32,18 +43,45 @@ $createdFile = $false
 if (-not (Test-Path $dummyDir)) { New-Item -ItemType Directory -Path $dummyDir -Force | Out-Null; $createdDir = $true }
 if (-not (Test-Path $dummy)) { New-Item -ItemType File -Path $dummy -Force | Out-Null; $createdFile = $true }
 
+function Stop-Edge { Get-Process msedge, msedgewebview2, MicrosoftEdgeUpdate -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 800 }
+$code = -1
+$geoKey = 'HKCU:\Control Panel\International\Geo'
+$oldNation = $null; $oldName = $null
 try {
-    Stop-Process -Name msedge -Force -ErrorAction SilentlyContinue
-    Stop-Process -Name msedgewebview2 -Force -ErrorAction SilentlyContinue
-    $p = Start-Process -FilePath $setup.FullName -ArgumentList '--uninstall --system-level --verbose-logging --force-uninstall' -Wait -PassThru
+    Stop-Edge
+    $code = (Start-Process -FilePath $setup -ArgumentList '--uninstall --system-level --verbose-logging --force-uninstall' -Wait -PassThru).ExitCode
+
+    # Pokus 2: instalátor se na dobu odinstalace tváří, že je region v EU (Irsko). Region se potom vrátí.
+    if (Test-Path $exe) {
+        $g = Get-ItemProperty $geoKey -ErrorAction SilentlyContinue
+        $oldNation = $g.Nation; $oldName = $g.Name
+        Set-ItemProperty $geoKey -Name Nation -Value '68'
+        Set-ItemProperty $geoKey -Name Name -Value 'IE'
+        Stop-Edge
+        $code = (Start-Process -FilePath $setup -ArgumentList '--uninstall --system-level --verbose-logging --force-uninstall' -Wait -PassThru).ExitCode
+    }
 }
 finally {
+    if ($oldNation) { Set-ItemProperty $geoKey -Name Nation -Value $oldNation -ErrorAction SilentlyContinue }
+    if ($oldName) { Set-ItemProperty $geoKey -Name Name -Value $oldName -ErrorAction SilentlyContinue }
     if ($createdFile) { Remove-Item $dummy -Force -ErrorAction SilentlyContinue }
     if ($createdDir) { Remove-Item $dummyDir -Force -Recurse -ErrorAction SilentlyContinue }
 }
 
-if (-not (Test-Path (Join-Path $base 'msedge.exe'))) { exit 0 }
-throw ('Odinstalace Edge selhala (kód ' + $p.ExitCode + '). Microsoft ji v tvé oblasti nejspíš blokuje.')
+# Pokus 3: ruční odstranění souborů Edge (WebView2 a aktualizační služba zůstávají).
+if (Test-Path $exe) {
+    Stop-Edge
+    & takeown.exe /f $base /r /d y 2>&1 | Out-Null
+    & icacls.exe $base /grant 'Administrators:F' /t /c /q 2>&1 | Out-Null
+    Remove-Item $base -Recurse -Force -ErrorAction SilentlyContinue
+    Remove-Item 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Microsoft Edge' -Recurse -Force -ErrorAction SilentlyContinue
+    foreach ($lnk in @((Join-Path $env:PUBLIC 'Desktop\Microsoft Edge.lnk'), (Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\Microsoft Edge.lnk'))) {
+        Remove-Item $lnk -Force -ErrorAction SilentlyContinue
+    }
+}
+
+if (-not (Test-Path $exe)) { exit 0 }
+throw ('Odinstalace Edge selhala (kód ' + $code + '). Soubory Edge se nepodařilo odstranit, zkus je zavřít a spustit znovu.')
 ";
 
     internal static string EdgeUninstallScript => UninstallScript;
@@ -142,7 +180,7 @@ throw ('Odinstalace Edge selhala (kód ' + $p.ExitCode + '). Microsoft ji v tvé
         {
             new()
             {
-                Id = "debloat-browsers", Category = CatalogDebloat.CatDebloat, IsNew = true,
+                Id = "debloat-browsers", Category = CatalogDebloat.CatDebloat,
                 Name = "Prohlížeče: odstranit balast a hlášení",
                 Description = "Vypne hlášení statistik, reklamy, nákupní asistenty a běh na pozadí v Chrome, Chromium, Edge, Brave, Vivaldi a Firefoxu.",
                 Note = "Prohlížeče v nastavení ukážou „Spravováno vaší organizací“. Vypnutí to vrátí.",
@@ -166,7 +204,7 @@ throw ('Odinstalace Edge selhala (kód ' + $p.ExitCode + '). Microsoft ji v tvé
             },
             new()
             {
-                Id = "debloat-edge-uninstall", Category = CatalogDebloat.CatDebloat, Experimental = true, ApplyOnly = true, Recommended = true, DoneText = "Odinstalováno", TodoText = "Nainstalováno",
+                Id = "debloat-edge-uninstall", Category = CatalogDebloat.CatDebloat, IsNew = true, Experimental = true, ApplyOnly = true, Recommended = true, DoneText = "Odinstalováno", TodoText = "Nainstalováno",
                 Name = "Edge: odinstalovat úplně",
                 Description = "Odinstaluje Microsoft Edge z počítače a zablokuje jeho automatickou přeinstalaci. WebView2 zůstává, aby fungovaly aplikace, které ho potřebují.",
                 Note = "Experimentální a nevratné: zpět se Edge dostane jen novou instalací z webu Microsoftu. Zajisti si jiný prohlížeč.",

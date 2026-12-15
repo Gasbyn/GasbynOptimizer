@@ -147,7 +147,7 @@ internal static class Details
             "Méně zatížení disku a procesoru na pozadí.", "Na klasickém HDD mohou aplikace naskočit pomaleji."),
         ["net-power-all"] = D("Síťová karta má úsporné režimy, které ji při nečinnosti uspí nebo zpomalí.",
             "Žádné výpadky a stabilnější odezva (ping)."),
-        ["effects-all"] = D("Vypne průhlednost, animace okének, stíny a další efekty ve Windows.",
+        ["effects-all"] = D("Nastaví vizuální efekty na výkon, stejně jako Možnosti výkonu ve Vlastnostech systému: vypne průhlednost, animace, stíny a plynulé posouvání.",
             "Systém působí rychleji, hlavně na slabším počítači.", "Windows budou vypadat jednodušeji."),
         ["usb-power-saving"] = D("Vypne USB úsporný režim, kdy Windows uspává USB zařízení.",
             "Myš, klávesnice nebo sluchátka se nepřerušují.", "Vyšší spotřeba na notebooku."),

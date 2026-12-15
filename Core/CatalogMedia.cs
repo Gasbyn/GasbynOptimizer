@@ -12,7 +12,7 @@ internal static class CatalogMedia
         {
             new()
             {
-                Id = "audio-latency", Category = Catalog.CatGaming, IsNew = true, RequiresRestart = false,
+                Id = "audio-latency", Category = Catalog.CatGaming, RequiresRestart = false,
                 Name = "Zvuk: nižší zpoždění a stabilní přehrávání",
                 Description = "Zvukový systém Windows dostane vyšší prioritu. Menší zpoždění zvuku a méně lupanců při zátěži.",
                 Note = "Změna se projeví po dalším spuštění zvukové služby nebo restartu. Vypnutí vrátí původní priority.",
@@ -25,7 +25,7 @@ internal static class CatalogMedia
             },
             new()
             {
-                Id = "audio-no-ducking", Category = Catalog.CatGaming, IsNew = true, RequiresRestart = false,
+                Id = "audio-no-ducking", Category = Catalog.CatGaming, RequiresRestart = false,
                 Name = "Zvuk: nesnižovat hlasitost při hovorech",
                 Description = "Windows nebude ztlumovat hry a hudbu, když Discord nebo jiný program zachytí hovor. Zvuk zůstane stejně hlasitý.",
                 Ops = new TweakOp[]
@@ -35,7 +35,7 @@ internal static class CatalogMedia
             },
             new()
             {
-                Id = "gamepad-priority", Category = Catalog.CatGaming, IsNew = true, RequiresRestart = false,
+                Id = "gamepad-priority", Category = Catalog.CatGaming, RequiresRestart = false,
                 Name = "Gamepad: vyšší priorita pro herní ovladače",
                 Description = "Vysoká priorita pro programy gamepadu: DS4Windows, DualSenseX, reWASD, JoyToKey, x360ce a Xpadder. Klávesnice a myš se nemění.",
                 Note = "Projeví se po dalším spuštění programu. Pokud žádný z těchto programů nepoužíváš, nic se nezmění.",

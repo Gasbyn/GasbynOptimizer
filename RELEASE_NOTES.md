@@ -1,1 +1,1 @@
-Optimalizace zvuku, gamepadu, jedno nastavení pro všechny prohlížeče, další aplikace k odinstalování a kratší popisky. Podrobnosti najdeš po aktualizaci v Update logu přímo v aplikaci.
+Verze 2.0.0.227: oznámení, Show desktop, virtuální paměť, vizuální efekty, ovladače od výrobce, oprava Edge.
