@@ -49,7 +49,7 @@ public partial class OptimizerWindow
     private async void CleanAppCaches_Click(object sender, RoutedEventArgs e)
     {
         if (GuardBusy()) return;
-        var answer = MessageBox.Show(this,
+        var answer = AppDialog.Show(this,
             "Vyčistit znovu vytvořitelné cache a starší TEMP/log soubory podporovaných aplikací?\n\n" +
             "Cache starší než 7 dní, dočasné soubory starší než 3 dny, běžné logy starší než 14 dní a crash reporty starší než 30 dní.\n\n" +
             "Pokud aplikace právě běží, její soubory se přeskočí. Nastavení, účty, cookies, hesla, projekty, světy, hry, stažené soubory a zdrojová média se nemažou.\n\nPokračovat?",
@@ -176,7 +176,7 @@ public partial class OptimizerWindow
     private async void UpdateAll_Click(object sender, RoutedEventArgs e)
     {
         if (GuardBusy()) return;
-        var answer = MessageBox.Show(this,
+        var answer = AppDialog.Show(this,
             "Aktualizovat všechny aplikace, které winget zná?\n\nAktualizace běží na pozadí a může trvat několik minut. Některé aplikace se při tom zavřou nebo restartují.",
             "Aktualizace aplikací", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No);
         if (answer != MessageBoxResult.Yes) return;
@@ -252,7 +252,7 @@ public partial class OptimizerWindow
         // Dvě odinstalace naráz si překáží (Windows Installer dovolí jen jednu), proto se další klik ignoruje.
         if (GuardBusy()) return;
 
-        var answer = MessageBox.Show(this,
+        var answer = AppDialog.Show(this,
             "Odinstalovat „" + app.Name + "“?\n\nSpustí se odinstalátor této aplikace. Odinstalaci nejde vrátit zpět.",
             "Odinstalace aplikace", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
         if (answer != MessageBoxResult.Yes) return;
@@ -286,13 +286,13 @@ public partial class OptimizerWindow
         var running = await Task.Run(() => BrowserCleaner.RunningBrowsers());
         if (running.Count > 0)
         {
-            MessageBox.Show(this,
+            AppDialog.Show(this,
                 "Nejdřív zavři tyto prohlížeče: " + string.Join(", ", running) + ".\n\nBěžící prohlížeče mají soubory zamčené a nešly by vyčistit.",
                 "Vyčistit prohlížeče", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
-        var answer = MessageBox.Show(this,
+        var answer = AppDialog.Show(this,
             "Smazat mezipaměť a cookies všech prohlížečů?\n\nPo vyčištění se budeš muset znovu přihlásit na všech webech. Hesla, historie a záložky zůstanou.\n\nTuto akci nejde vrátit zpět a nedoporučujeme ji.",
             "Vyčistit prohlížeče (nedoporučeno)", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
         if (answer != MessageBoxResult.Yes) return;

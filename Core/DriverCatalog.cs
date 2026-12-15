@@ -25,6 +25,8 @@ public sealed class CatalogDriver
     public string SourceText { get; init; } = "";
     public string Signer { get; init; } = "";
     public string SilentArgs { get; init; } = "";
+    /// <summary>Balíček ZIP od výrobce desky: rozbalí se a spustí se jeho instalátor.</summary>
+    public bool IsZipPackage { get; init; }
 
     public string Source => SourceText.Length > 0 ? SourceText : "Microsoft Update Catalog (catalog.update.microsoft.com)";
 
@@ -96,14 +98,24 @@ public static class DriverCatalog
             }
         }
 
+        try
+        {
+            status?.Report("Hledám ovladače pro základní desku na webu výrobce…");
+            vendor.AddRange(await BoardDrivers.FindAsync(installed, ct));
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            Log.Write("Web výrobce desky: " + ex.Message);
+        }
+
         var targets = installed
-            .Where(d => d.Priority <= 4 && Query(d.HardwareId) != null)
+            .Where(d => Query(d.HardwareId) != null)
             .Where(d => !d.Manufacturer.Contains("Microsoft", StringComparison.OrdinalIgnoreCase))
             .Where(d => !covered.Contains(Query(d.HardwareId)!))
             .GroupBy(d => Query(d.HardwareId)!, StringComparer.OrdinalIgnoreCase)
             .Select(g => (Query: g.Key, Device: g.OrderBy(d => d.Priority).First()))
             .OrderBy(t => t.Device.Priority)
-            .Take(30)
+            .Take(60)
             .ToList();
 
         var found = new ConcurrentBag<CatalogDriver>();
@@ -238,6 +250,32 @@ public static class DriverCatalog
             progress.Report(done / (double)total);
         }
         progress.Report(1);
+    }
+
+    /// <summary>Rozbalí balíček ZIP od výrobce desky a spustí jeho instalátor (pokud má platný digitální podpis).</summary>
+    public static DriverInstallOutcome ExtractAndLaunch(string zipPath, string destDir)
+    {
+        if (Directory.Exists(destDir)) Directory.Delete(destDir, true);
+        System.IO.Compression.ZipFile.ExtractToDirectory(zipPath, destDir);
+
+        var exes = Directory.EnumerateFiles(destDir, "*.exe", SearchOption.TopDirectoryOnly).ToList();
+        var installer = exes.FirstOrDefault(f => Path.GetFileName(f).Equals("Setup.exe", StringComparison.OrdinalIgnoreCase))
+                        ?? exes.FirstOrDefault(f => Path.GetFileName(f).Contains("install", StringComparison.OrdinalIgnoreCase))
+                        ?? exes.FirstOrDefault()
+                        ?? Directory.EnumerateFiles(destDir, "Setup.exe", SearchOption.AllDirectories).FirstOrDefault();
+
+        if (installer == null)
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo { FileName = destDir, UseShellExecute = true });
+            return new DriverInstallOutcome(true, false, "Balíček neobsahuje instalátor, otevřel jsem jeho složku. Ovladač nainstaluješ ručně přes Správce zařízení.");
+        }
+
+        var sig = Shell.RunPowerShell("(Get-AuthenticodeSignature -LiteralPath '" + installer.Replace("'", "''") + "').Status", 120000);
+        if (!sig.Output.Contains("Valid", StringComparison.OrdinalIgnoreCase))
+            return new DriverInstallOutcome(false, false, "Instalátor v balíčku nemá platný digitální podpis, nespustil jsem ho. Složka: " + destDir);
+
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo { FileName = installer, WorkingDirectory = Path.GetDirectoryName(installer)!, UseShellExecute = true });
+        return new DriverInstallOutcome(true, false, "Instalátor od výrobce je spuštěný. Dokonči instalaci v jeho okně, případně restartuj počítač.");
     }
 
     /// <summary>Ověří podpis instalátoru výrobce a spustí ho potichu.</summary>

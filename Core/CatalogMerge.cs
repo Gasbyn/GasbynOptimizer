@@ -51,7 +51,7 @@ internal static class CatalogMerge
             new[] { "disable-effects", "listview-effects", "aero-peek", "first-logon-animation", "visual-effects-perf" },
             "Vypnout průhlednost, animace a efekty",
             "Nastaví vizuální efekty na výkon (jako Vlastnosti systému › Možnosti výkonu): vypne průhlednost, animace, stíny, plynulé posouvání, náhledy a úvodní animaci. Písmo zůstane vyhlazené.",
-            "Windows vypadají jednodušeji, bez plynulých přechodů. Část změn se projeví po odhlášení.", IsNew: true),
+            "Windows vypadají jednodušeji, bez plynulých přechodů. Část změn se projeví po odhlášení."),
 
         new("adv-remote-all",
             new[] { "adv-remote-all", "adv-remote-desktop", "remote-assistance" },

@@ -123,7 +123,7 @@ public partial class OptimizerWindow
                        (notes.Length > 0 ? "Nové funkce:\n" + notes + "\n\n" : "") +
                        "Aktualizovat teď?\n\nANO = teď (aplikace se restartuje)\nNE = později (aktualizuje se sama při příštím spuštění)";
             await Task.Yield();
-            return MessageBox.Show(this, text, "Nová verze " + info.Label, MessageBoxButton.YesNo, MessageBoxImage.Information, MessageBoxResult.Yes) == MessageBoxResult.Yes;
+            return AppDialog.Show(this, text, "Nová verze " + info.Label, MessageBoxButton.YesNo, MessageBoxImage.Information, MessageBoxResult.Yes) == MessageBoxResult.Yes;
         }
         finally
         {

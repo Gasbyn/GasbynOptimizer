@@ -415,7 +415,7 @@ public partial class OptimizerWindow : Window
     private bool GuardBusy()
     {
         if (!IsBusyNow()) return false;
-        MessageBox.Show(this,
+        AppDialog.Show(this,
             L.English ? "Please wait until the previous action finishes." : "Počkej, až doběhne předchozí akce (optimalizace, odinstalace nebo úklid). Pak to můžeš spustit.",
             "Gasbyn Optimizer", MessageBoxButton.OK, MessageBoxImage.Information);
         return true;
@@ -468,7 +468,7 @@ public partial class OptimizerWindow : Window
             return true;
         }
 
-        var answer = MessageBox.Show(this,
+        var answer = AppDialog.Show(this,
             "Bod obnovení se nepodařilo vytvořit:\n" + message + "\n\nChceš přesto pokračovat bez něj?",
             "Gasbyn Optimizer", MessageBoxButton.YesNo, MessageBoxImage.Warning);
 
@@ -534,6 +534,16 @@ public partial class OptimizerWindow : Window
             var enable = !item.IsOn;
             PopCard(item);
 
+            // Částečně zapnutá optimalizace: zeptáme se, jestli ji dokončit (zapnout), nebo vypnout.
+            if (item.IsPartial && item.IsAvailable)
+            {
+                var pick = AppDialog.Choose(this,
+                    "Tahle optimalizace je zapnutá jen částečně (část změn Windows nebo jiný program vrátil).\n\nChceš ji zapnout celou, nebo vypnout?",
+                    item.Name, "Zapnout", "Vypnout");
+                if (pick == MessageBoxResult.Cancel) return;
+                enable = pick == MessageBoxResult.Yes;
+            }
+
             // Pokročilý režim dovolí kliknout i na optimalizaci, která na tomto PC nemá co měnit. Není co provést.
             if (!item.IsAvailable)
             {
@@ -543,7 +553,7 @@ public partial class OptimizerWindow : Window
 
             if (enable && !item.IsSupported)
             {
-                var answer = MessageBox.Show(this,
+                var answer = AppDialog.Show(this,
                     "Optimalizace „" + item.Name + "“ není podporovaná na tomto počítači.\n\n" + item.UnsupportedReason +
                     "\n\nZapnutí může být zbytečné nebo způsobit potíže. Chceš ji přesto zapnout?",
                     "Nepodporovaná optimalizace", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
@@ -552,7 +562,7 @@ public partial class OptimizerWindow : Window
 
             if (enable && item.Tweak.Confirm is { } confirm)
             {
-                var sure = MessageBox.Show(this, confirm, item.Name, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
+                var sure = AppDialog.Show(this, confirm, item.Name, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
                 if (sure != MessageBoxResult.Yes) return;
             }
 
@@ -571,12 +581,12 @@ public partial class OptimizerWindow : Window
             var targets = _items.Where(i => i.Category != Catalog.NewApps && i.IsRecommended && i.IsSupported && i.IsAvailable && !i.IsOn && !i.IsApplyOnly).ToList();
             if (targets.Count == 0)
             {
-                MessageBox.Show(this, "Všechny doporučené optimalizace jsou už zapnuté.", "Gasbyn Optimizer",
+                AppDialog.Show(this, "Všechny doporučené optimalizace jsou už zapnuté.", "Gasbyn Optimizer",
                     MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
-            var confirm = MessageBox.Show(this,
+            var confirm = AppDialog.Show(this,
                 "Zapnout " + targets.Count + " doporučených optimalizací?\nKaždou z nich můžeš později vypnout a vrátit původní stav.",
                 "Gasbyn Optimizer", MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (confirm != MessageBoxResult.Yes) return;
@@ -594,7 +604,7 @@ public partial class OptimizerWindow : Window
 
             if (failed > 0)
             {
-                MessageBox.Show(this,
+                AppDialog.Show(this,
                     failed + " optimalizací se nepodařilo zapnout celé. Podrobnosti jsou u jednotlivých položek.",
                     "Gasbyn Optimizer", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
@@ -611,12 +621,12 @@ public partial class OptimizerWindow : Window
             var targets = _items.Where(i => i.Category != Catalog.NewApps && (i.IsOn || i.IsPartial) && !i.IsApplyOnly).ToList();
             if (targets.Count == 0)
             {
-                MessageBox.Show(this, "Žádná optimalizace není zapnutá.", "Gasbyn Optimizer",
+                AppDialog.Show(this, "Žádná optimalizace není zapnutá.", "Gasbyn Optimizer",
                     MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
-            var confirm = MessageBox.Show(this,
+            var confirm = AppDialog.Show(this,
                 "Vrátit " + targets.Count + " optimalizací do původního stavu?",
                 "Gasbyn Optimizer", MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (confirm != MessageBoxResult.Yes) return;
@@ -634,7 +644,7 @@ public partial class OptimizerWindow : Window
 
     private void Restart_Click(object sender, RoutedEventArgs e)
     {
-        var confirm = MessageBox.Show(this,
+        var confirm = AppDialog.Show(this,
             "Počítač se restartuje za 10 sekund. Ulož si práci.\n\nRestartovat?",
             "Gasbyn Optimizer", MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (confirm != MessageBoxResult.Yes) return;
@@ -651,7 +661,7 @@ public partial class OptimizerWindow : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, "Restart se nepodařilo spustit: " + ex.Message, "Gasbyn Optimizer",
+            AppDialog.Show(this, "Restart se nepodařilo spustit: " + ex.Message, "Gasbyn Optimizer",
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
@@ -706,7 +716,7 @@ public partial class OptimizerWindow : Window
 
         if (ok) _restorePointDone = true;
 
-        MessageBox.Show(this, message, "Gasbyn Optimizer", MessageBoxButton.OK,
+        AppDialog.Show(this, message, "Gasbyn Optimizer", MessageBoxButton.OK,
             ok ? MessageBoxImage.Information : MessageBoxImage.Warning);
     }
 
@@ -744,7 +754,7 @@ public partial class OptimizerWindow : Window
 
         if (languages)
         {
-            var answer = MessageBox.Show(this,
+            var answer = AppDialog.Show(this,
                 "Odebrat jazykové balíčky, které nepoužíváš?\n\nOdeberou se jen jazyky mimo tvůj seznam jazyků a jazyka systému. Vrátit je jde jen znovu přidáním v nastavení Windows.",
                 "Jazykové prostředky", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
             if (answer != MessageBoxResult.Yes) return;
@@ -779,7 +789,7 @@ public partial class OptimizerWindow : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, "Složku se nepodařilo otevřít: " + ex.Message, "Gasbyn Optimizer",
+            AppDialog.Show(this, "Složku se nepodařilo otevřít: " + ex.Message, "Gasbyn Optimizer",
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }

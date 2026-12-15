@@ -16,7 +16,7 @@ public partial class App : System.Windows.Application
         _singleInstance = new Mutex(true, @"Local\GasbynOptimizer.SingleInstance", out var isFirst);
         if (!isFirst)
         {
-            MessageBox.Show("Gasbyn Optimizer už běží.", "Gasbyn Optimizer", MessageBoxButton.OK, MessageBoxImage.Information);
+            AppDialog.Show("Gasbyn Optimizer už běží.", "Gasbyn Optimizer", MessageBoxButton.OK, MessageBoxImage.Information);
             Shutdown();
             return;
         }
@@ -24,7 +24,7 @@ public partial class App : System.Windows.Application
         DispatcherUnhandledException += (_, args) =>
         {
             Log.Write("Neočekávaná chyba: " + args.Exception);
-            MessageBox.Show("Došlo k neočekávané chybě:\n" + args.Exception.Message + "\n\nPodrobnosti jsou v souboru log.txt.",
+            AppDialog.Show("Došlo k neočekávané chybě:\n" + args.Exception.Message + "\n\nPodrobnosti jsou v souboru log.txt.",
                 "Gasbyn Optimizer", MessageBoxButton.OK, MessageBoxImage.Error);
             args.Handled = true;
         };
@@ -89,7 +89,7 @@ public partial class App : System.Windows.Application
         catch (Exception ex)
         {
             Log.Write("Spuštění selhalo: " + ex);
-            MessageBox.Show("Aplikaci se nepodařilo spustit:\n" + ex.Message, "Gasbyn Optimizer",
+            AppDialog.Show("Aplikaci se nepodařilo spustit:\n" + ex.Message, "Gasbyn Optimizer",
                 MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown(1);
         }

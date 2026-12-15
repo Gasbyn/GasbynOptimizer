@@ -137,7 +137,7 @@ public partial class OptimizerWindow
             return;
         }
 
-        var answer = MessageBox.Show(this,
+        var answer = AppDialog.Show(this,
             "Nainstalovat " + selected.Count + " ovladačů přes Windows Update?\n\nPřed instalací se vytvoří bod obnovení. Instalace může trvat několik minut, obrazovka může na chvíli zablikat a někdy je potřeba restart.",
             "Aktualizace ovladačů", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No);
         if (answer != MessageBoxResult.Yes) return;

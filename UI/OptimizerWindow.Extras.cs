@@ -185,7 +185,7 @@ public partial class OptimizerWindow
     {
         _settings.Language = code;
         _settings.Save();
-        MessageBox.Show(this, code == "en"
+        AppDialog.Show(this, code == "en"
             ? "The language changes after you restart the app."
             : "Jazyk se změní po restartu aplikace.", "Gasbyn Optimizer", MessageBoxButton.OK, MessageBoxImage.Information);
     }
@@ -194,7 +194,7 @@ public partial class OptimizerWindow
     {
         _settings.Theme = code;
         _settings.Save();
-        MessageBox.Show(this, L.T("Změna se projeví po restartu aplikace."), "Gasbyn Optimizer", MessageBoxButton.OK, MessageBoxImage.Information);
+        AppDialog.Show(this, L.T("Změna se projeví po restartu aplikace."), "Gasbyn Optimizer", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
     // --- samokontrola ---------------------------------------------------------------------------
@@ -247,7 +247,7 @@ public partial class OptimizerWindow
             {
                 var names = string.Join("\n• ", result.Drifted.Take(12).Select(d => d.Tweak.Name));
                 var more = result.Drifted.Count > 12 ? "\n… a další (" + (result.Drifted.Count - 12) + ")" : "";
-                var answer = MessageBox.Show(this,
+                var answer = AppDialog.Show(this,
                     "Samokontrola zjistila, že Windows nebo jiný program vrátil tyto optimalizace, které jsi dříve zapnul(a):\n\n• " + names + more +
                     "\n\nZapnout je znovu?",
                     "Samokontrola", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.Yes);
@@ -270,7 +270,7 @@ public partial class OptimizerWindow
             }
             else if (manual)
             {
-                MessageBox.Show(this, result.AllOk
+                AppDialog.Show(this, result.AllOk
                         ? (L.English ? "Everything is in order." : "Vše je v pořádku. Zapnuté optimalizace platí.")
                         : string.Join("\n", result.Problems),
                     "Samokontrola", MessageBoxButton.OK, result.AllOk ? MessageBoxImage.Information : MessageBoxImage.Warning);
@@ -279,7 +279,7 @@ public partial class OptimizerWindow
         catch (Exception ex)
         {
             Log.Write("Samokontrola selhala: " + ex);
-            if (manual) MessageBox.Show(this, "Samokontrola se nepodařila: " + ex.Message, "Samokontrola", MessageBoxButton.OK, MessageBoxImage.Warning);
+            if (manual) AppDialog.Show(this, "Samokontrola se nepodařila: " + ex.Message, "Samokontrola", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         finally
         {
@@ -330,7 +330,7 @@ public partial class OptimizerWindow
                 if (!ok)
                 {
                     check.IsChecked = !want;
-                    MessageBox.Show(this, "Změna se nepodařila: " + message, "Spouštěné aplikace", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    AppDialog.Show(this, "Změna se nepodařila: " + message, "Spouštěné aplikace", MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
                 UpdateStartupInfo(list);
             };
@@ -374,13 +374,13 @@ public partial class OptimizerWindow
             };
             File.WriteAllText(dialog.FileName, JsonSerializer.Serialize(export, new JsonSerializerOptions { WriteIndented = true }),
                 new System.Text.UTF8Encoding(false));
-            MessageBox.Show(this, "Nastavení uloženo (" + export.Enabled.Count + " zapnutých optimalizací):\n" + dialog.FileName,
+            AppDialog.Show(this, "Nastavení uloženo (" + export.Enabled.Count + " zapnutých optimalizací):\n" + dialog.FileName,
                 "Export nastavení", MessageBoxButton.OK, MessageBoxImage.Information);
         }
         catch (Exception ex)
         {
             Log.Write("Export selhal: " + ex);
-            MessageBox.Show(this, "Export se nepodařil: " + ex.Message, "Export nastavení", MessageBoxButton.OK, MessageBoxImage.Warning);
+            AppDialog.Show(this, "Export se nepodařil: " + ex.Message, "Export nastavení", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 
@@ -406,13 +406,13 @@ public partial class OptimizerWindow
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, "Soubor se nepodařilo přečíst: " + ex.Message, "Import nastavení", MessageBoxButton.OK, MessageBoxImage.Warning);
+                AppDialog.Show(this, "Soubor se nepodařilo přečíst: " + ex.Message, "Import nastavení", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
             if (import == null || import.App != "GasbynOptimizer")
             {
-                MessageBox.Show(this, "Tohle není soubor nastavení z Gasbyn Optimizeru.", "Import nastavení", MessageBoxButton.OK, MessageBoxImage.Warning);
+                AppDialog.Show(this, "Tohle není soubor nastavení z Gasbyn Optimizeru.", "Import nastavení", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
@@ -420,7 +420,7 @@ public partial class OptimizerWindow
             var toEnable = _items.Where(i => wanted.Contains(i.Tweak.Id) && !i.IsOn && i.IsAvailable && i.IsSupported && !i.IsApplyOnly).ToList();
             var toRevert = _items.Where(i => !wanted.Contains(i.Tweak.Id) && (i.IsOn || i.IsPartial) && !i.IsApplyOnly).ToList();
 
-            var answer = MessageBox.Show(this,
+            var answer = AppDialog.Show(this,
                 "Soubor obsahuje " + wanted.Count + " zapnutých optimalizací.\n\n" +
                 "Zapnout se jich musí " + toEnable.Count + ", jiných zapnutých máš teď " + toRevert.Count + ".\n\n" +
                 "ANO = nastavit přesně podle souboru (ostatní zapnuté se vrátí do původního stavu)\n" +
@@ -456,7 +456,7 @@ public partial class OptimizerWindow
                 HideBusy();
             }
 
-            MessageBox.Show(this, "Import dokončen. Jazyk a vzhled se změní po restartu aplikace.", "Import nastavení",
+            AppDialog.Show(this, "Import dokončen. Jazyk a vzhled se změní po restartu aplikace.", "Import nastavení",
                 MessageBoxButton.OK, MessageBoxImage.Information);
         }
         finally { _toggling = false; }

@@ -17,7 +17,7 @@ internal static class CatalogPerf
         {
             new()
             {
-                Id = "notifications-off", Category = Catalog.CatUi, IsNew = true, RequiresRestart = false,
+                Id = "notifications-off", Category = Catalog.CatUi, RequiresRestart = false,
                 Name = "Vypnout oznámení (vyskakovací bubliny)",
                 Description = "Ve Windows se přestanou zobrazovat vyskakovací oznámení a přehrávat jejich zvuky. Nic tě nevyruší ve hře ani při práci.",
                 Note = "Platí pro tvůj účet. Mohou zmizet i upozornění např. z kalendáře nebo e-mailu. Vypnutím se vše vrátí.",
@@ -31,7 +31,7 @@ internal static class CatalogPerf
             },
             new()
             {
-                Id = "show-desktop-off", Category = Catalog.CatUi, IsNew = true, RequiresRestart = false, MinBuild = 22000,
+                Id = "show-desktop-off", Category = Catalog.CatUi, RequiresRestart = false, MinBuild = 22000,
                 Name = "Vypnout tlačítko Zobrazit plochu na liště",
                 Description = "Skryje malé tlačítko v pravém rohu hlavního panelu, na které se omylem kliká a skryje tím všechna okna.",
                 Note = "Jen Windows 11. Projeví se po odhlášení nebo restartu Průzkumníka. Zkratka Win+D funguje dál.",
@@ -61,7 +61,7 @@ internal static class CatalogPerf
             },
             new()
             {
-                Id = "smart-pagefile", Category = Catalog.CatSystem, IsNew = true, Experimental = true, RequiresRestart = true,
+                Id = "smart-pagefile", Category = Catalog.CatSystem, Experimental = true, RequiresRestart = true,
                 Name = "Chytrá virtuální paměť podle RAM",
                 Description = "Nastaví pevnou velikost stránkovacího souboru podle tvé paměti RAM a volného místa na disku. Méně sekání při jeho zvětšování a méně chyb „nedostatek paměti“ ve hrách.",
                 Note = "FPS výrazně nezvýší, hlavně přidává stabilitu. Vyžaduje restart a volné místo na systémovém disku. Vypnutí vrátí automatickou správu.",

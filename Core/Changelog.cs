@@ -16,6 +16,12 @@ public static class Changelog
 
     public static readonly IReadOnlyList<ChangeEntry> Entries = new List<ChangeEntry>
     {
+        new("2.0.0.228", new DateTime(2026, 12, 15, 17, 0, 0), new[]
+        {
+            Chg("Okna ve stylu Optimizeru", "Všechna dotazovací a informační okna (Ano/Ne, OK) mají vzhled Gasbyn Optimizeru a tlačítka v jazyce aplikace, včetně samokontroly."),
+            Chg("Částečně zapnuté optimalizace", "Po kliknutí na částečně zapnutou optimalizaci se okno zeptá, jestli ji Zapnout celou, nebo Vypnout."),
+            Chg("Ovladače", "Kategorie Windows Update se zobrazí až po souhlasu v okně „Chcete zkusit najít ovladače přes Windows Update?“. Hledání teď zahrnuje i oficiální stránku podpory základní desky Gigabyte (čipová sada, zvuk, síť, Wi-Fi, Bluetooth, grafika APU) a všechna další zařízení v katalogu Microsoftu."),
+        }),
         new("2.0.0.227", new DateTime(2026, 12, 14, 18, 0, 0), new[]
         {
             Add("Oznámení a lišta", "Nové optimalizace: Vypnout oznámení (vyskakovací bubliny) a Vypnout tlačítko Zobrazit plochu na liště (Windows 11)."),
