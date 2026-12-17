@@ -16,6 +16,10 @@ public static class Changelog
 
     public static readonly IReadOnlyList<ChangeEntry> Entries = new List<ChangeEntry>
     {
+        new("2.0.0.231", new DateTime(2026, 12, 17, 17, 0, 0), new[]
+        {
+            Chg("Ovladače", "Karta Windows Update je úplně pryč. Hledání, výsledky i instalace přes Windows Update probíhají jen v oknech Ano/Ne."),
+        }),
         new("2.0.0.230", new DateTime(2026, 12, 17, 16, 0, 0), new[]
         {
             Chg("Ovladače", "Karta Windows Update se zobrazí jen když jsou nalezené ovladače k instalaci. Chyby a prázdné výsledky se ukážou v okně."),

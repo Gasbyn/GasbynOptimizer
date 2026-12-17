@@ -10,11 +10,7 @@ public partial class OptimizerWindow
 {
     private StackPanel _driversPanel = null!;
     private StackPanel _updateAppsPanel = null!;
-    private StackPanel _driverList = null!;
-    private UIElement _wuCard = null!;
     private List<InstalledDriver>? _installedCache;
-    private TextBlock _driverStatus = null!;
-    private readonly List<(DriverUpdate Driver, CheckBox Check)> _driverRows = new();
 
     private static readonly Dictionary<string, string> DriverEn = new()
     {
@@ -44,30 +40,8 @@ public partial class OptimizerWindow
         chips.Children.Add(MakeChip("Aplikace", "apps", "updsub", true, (_, _) => ShowUpdateSub(false)));
         chips.Children.Add(MakeChip("Drivery", "drivers", "updsub", false, (_, _) => ShowUpdateSub(true)));
 
-        var card = MakeCard("Ovladače z Windows Update",
-            "Ovladače nabízené Windows Update pro tento počítač. Před instalací se vytvoří bod obnovení.",
-            out var body, 0);
-        var buttons = new WrapPanel();
-        var installButton = new Button
-        {
-            Style = (Style)FindResource("PrimaryButton"),
-            Content = "Nainstalovat vybrané",
-            HorizontalAlignment = HorizontalAlignment.Left,
-            Margin = new Thickness(0, 0, 0, 8)
-        };
-        installButton.Click += async (_, _) => await InstallDriversAsync();
-        buttons.Children.Add(installButton);
-        body.Children.Add(buttons);
-        _driverStatus = new TextBlock { Foreground = (Brush)FindResource("GreenBrush"), FontSize = 12.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0) };
-        body.Children.Add(_driverStatus);
-
-        _wuCard = card;
-        card.Visibility = Visibility.Collapsed;
-        _driverList = new StackPanel { Margin = new Thickness(0, 12, 0, 0), Visibility = Visibility.Collapsed };
         _driversPanel = new StackPanel { Visibility = Visibility.Collapsed };
         _driversPanel.Children.Add(BuildCatalogDriversCard());
-        _driversPanel.Children.Add(card);
-        _driversPanel.Children.Add(_driverList);
         _driversPanel.Children.Add(BuildInstalledDriversCard());
 
         MaintUpdate.Children.Add(chips);
@@ -81,6 +55,7 @@ public partial class OptimizerWindow
         _driversPanel.Visibility = drivers ? Visibility.Visible : Visibility.Collapsed;
     }
 
+    /// <summary>Hledání přes Windows Update. Výsledky a instalace jsou jen v oknech Ano/Ne, žádná karta v aplikaci.</summary>
     private async Task SearchDriversAsync()
     {
         if (GuardBusy()) return;
@@ -89,18 +64,12 @@ public partial class OptimizerWindow
         try { result = await Task.Run(DriverUpdater.Search); }
         finally { HideBusy(); }
 
-        _driverList.Children.Clear();
-        _driverRows.Clear();
-        _wuCard.Visibility = Visibility.Collapsed;
-        _driverList.Visibility = Visibility.Collapsed;
-
         if (!result.Ok)
         {
             AppDialog.Show(this, result.Message, "Windows Update", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
-        _driverStatus.Foreground = (Brush)FindResource("GreenBrush");
         if (result.Updates.Count == 0)
         {
             AppDialog.Show(this, "Windows Update nenabízí žádné nové ovladače." +
@@ -111,40 +80,22 @@ public partial class OptimizerWindow
             return;
         }
 
-        _wuCard.Visibility = Visibility.Visible;
-        _driverList.Visibility = Visibility.Visible;
-
-        _driverStatus.Text = "Nalezeno ovladačů: " + result.Updates.Count + ". Doporučené (grafika a síť) jsou nahoře. Zaškrtni, které chceš nainstalovat.";
-        foreach (var driver in result.Updates.OrderByDescending(d => d.IsRecommended).ThenBy(d => d.Class).ThenBy(d => d.Title))
-        {
-            var row = MakeCard((driver.IsRecommended ? "Doporučeno · " : "") + driver.Title, "", out var rowBody, 6);
-            if (driver.Subtitle.Length > 0)
-                rowBody.Children.Add(new TextBlock { Text = driver.Subtitle, FontSize = 12, Foreground = (Brush)FindResource("MutedBrush"), Margin = new Thickness(0, 0, 0, 4), TextWrapping = TextWrapping.Wrap });
-            if (driver.VersionChange.Length > 0)
-                rowBody.Children.Add(new TextBlock { Text = driver.VersionChange, FontSize = 12.5, FontWeight = FontWeights.SemiBold, Foreground = (Brush)FindResource("OrangeBrush"), Margin = new Thickness(0, 0, 0, 8), TextWrapping = TextWrapping.Wrap });
-            var check = new CheckBox { Content = "Nainstalovat", IsChecked = true, Foreground = (Brush)FindResource("TextBrush") };
-            rowBody.Children.Add(check);
-            _driverRows.Add((driver, check));
-            _driverList.Children.Add(row);
-        }
-        L.Apply(_driverList);
-    }
-
-    private async Task InstallDriversAsync()
-    {
-        if (GuardBusy()) return;
-        var selected = _driverRows.Where(r => r.Check.IsChecked == true).Select(r => r.Driver).ToList();
-        if (selected.Count == 0)
-        {
-            _driverStatus.Foreground = (Brush)FindResource("AmberBrush");
-            _driverStatus.Text = "Nejdřív ovladače vyhledej a zaškrtni, které chceš nainstalovat.";
-            return;
-        }
+        var ordered = result.Updates.OrderByDescending(d => d.IsRecommended).ThenBy(d => d.Class).ThenBy(d => d.Title).ToList();
+        var list = string.Join("\n", ordered.Take(12).Select(d => "• " + d.Title + (d.VersionChange.Length > 0 ? " (" + d.VersionChange + ")" : "")));
+        if (ordered.Count > 12) list += "\n… a další (" + (ordered.Count - 12) + ")";
 
         var answer = AppDialog.Show(this,
-            "Nainstalovat " + selected.Count + " ovladačů přes Windows Update?\n\nPřed instalací se vytvoří bod obnovení. Instalace může trvat několik minut, obrazovka může na chvíli zablikat a někdy je potřeba restart.",
-            "Aktualizace ovladačů", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No);
+            "Windows Update nabízí ovladačů: " + ordered.Count + ".\n\n" + list +
+            "\n\nNainstalovat je všechny? Před instalací se vytvoří bod obnovení, může to trvat několik minut a někdy je potřeba restart.",
+            "Ovladače z Windows Update", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No);
         if (answer != MessageBoxResult.Yes) return;
+
+        await InstallDriversAsync(ordered);
+    }
+
+    private async Task InstallDriversAsync(List<DriverUpdate> selected)
+    {
+        if (GuardBusy()) return;
         if (!await EnsureRestorePointAsync()) return;
 
         ShowBusy("Instaluji ovladače… nevypínej počítač, může to trvat několik minut.");
@@ -152,22 +103,11 @@ public partial class OptimizerWindow
         try { result = await Task.Run(() => DriverUpdater.Install(selected)); }
         finally { HideBusy(); }
 
-        _driverStatus.Foreground = (Brush)FindResource(result.Ok ? "GreenBrush" : "AmberBrush");
-        _driverStatus.Text = result.Message.Length > 0
+        var message = result.Message.Length > 0
             ? result.Message
             : "Nainstalováno: " + result.Succeeded + (result.Failed > 0 ? ", selhalo: " + result.Failed : "") + "." +
               (result.RebootRequired ? " Pro dokončení restartuj počítač." : "");
-
-        if (result.Succeeded > 0) await SearchDriversAfterInstallAsync();
-    }
-
-    private async Task SearchDriversAfterInstallAsync()
-    {
-        var keep = _driverStatus.Text;
-        var keepBrush = _driverStatus.Foreground;
-        await SearchDriversAsync();
-        _driverStatus.Text = keep + (_driverRows.Count > 0 ? "  Zbývá ovladačů: " + _driverRows.Count + "." : "");
-        _driverStatus.Foreground = keepBrush;
+        AppDialog.Show(this, message, "Ovladače z Windows Update", MessageBoxButton.OK, result.Ok ? MessageBoxImage.Information : MessageBoxImage.Warning);
     }
 
     // --- přehled nainstalovaných ovladačů (funguje bez Windows Update) ---------------------------
