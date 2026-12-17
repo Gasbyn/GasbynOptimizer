@@ -1,1 +1,1 @@
-Verze 2.0.0.229: chytrá síťová karta, zákaz vypínání zařízení, TCP/UDP, gamepad pro hry, oprava karty Windows Update.
+Verze 2.0.0.230: oprava karty Windows Update u ovladačů, priorita pro známé aplikace.

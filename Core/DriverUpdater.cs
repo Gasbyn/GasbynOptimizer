@@ -111,7 +111,7 @@ foreach ($u in $found.Updates) {
         }
 
         if (error != null) return new DriverSearchResult(false, updates, "Windows Update ovladače nenašel: " + error);
-        if (!ended) return new DriverSearchResult(false, updates, "Hledání ovladačů neskončilo (Windows Update neodpovídá). Zkus to znovu tlačítkem „Vyhledat nejnovější ovladače“.");
+        if (!ended) return new DriverSearchResult(false, updates, "Hledání ovladačů neskončilo (Windows Update neodpovídá). Zkus to později znovu.");
         return new DriverSearchResult(true, updates, "");
     }
 

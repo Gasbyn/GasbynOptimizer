@@ -16,13 +16,18 @@ public static class Changelog
 
     public static readonly IReadOnlyList<ChangeEntry> Entries = new List<ChangeEntry>
     {
+        new("2.0.0.230", new DateTime(2026, 12, 17, 16, 0, 0), new[]
+        {
+            Chg("Ovladače", "Karta Windows Update se zobrazí jen když jsou nalezené ovladače k instalaci. Chyby a prázdné výsledky se ukážou v okně."),
+            Chg("Priorita pro známé aplikace", "Zase jedna optimalizace, rozšířená o další hry. Optimalizace jen pro programy gamepadu byla odebrána."),
+        }),
         new("2.0.0.229", new DateTime(2026, 12, 17, 15, 0, 0), new[]
         {
             Add("Chytrá optimalizace síťové karty", "Projde pokročilé vlastnosti tvé karty (kabel i Wi-Fi) a změní jen to, co pomůže: úsporné režimy, řízení toku, Large Send Offload, moderace přerušení a vyrovnávací paměť. Nahrazuje tři dřívější síťové optimalizace."),
             Chg("Zákaz vypínání zařízení", "Nová jednotná optimalizace odškrtne „Povolit počítači vypnout toto zařízení“ u sítě, USB, Bluetooth, myši, klávesnice a ovladačů."),
             Chg("TCP/UDP", "Optimalizace TCP/IP je rozšířená a přibyla Optimalizace UDP pro hry a hovory (experimentální)."),
-            Chg("Gamepad a hry", "Priorita pro hry, streamování a herní ovladače je jedna optimalizace a zahrnuje i známé hry (Fortnite, Minecraft, CS2, GTA V, Rocket League, EA FC a další)."),
-            Chg("Ovladače", "Windows Update se u ovladačů hledá jen přes okno „Chcete zkusit najít ovladače přes Windows Update?“. Samostatná karta s tlačítkem Vyhledat zmizela."),
+            Chg("Priorita pro známé aplikace", "Rozšířená o další hry (GTA V, Rocket League, EA FC, Elden Ring, Apex, Call of Duty a další). Optimalizace jen pro programy gamepadu byla odebrána."),
+            Chg("Ovladače", "Windows Update se u ovladačů hledá jen přes okno „Chcete zkusit najít ovladače přes Windows Update?“. Karta se zobrazí jen když jsou nalezené ovladače, chyby a prázdné výsledky se ukážou v okně."),
         }),
         new("2.0.0.228", new DateTime(2026, 12, 15, 17, 0, 0), new[]
         {

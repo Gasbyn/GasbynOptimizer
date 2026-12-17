@@ -16,14 +16,7 @@ internal static class CatalogMerge
             "Zakázat vypínání zařízení kvůli úspoře energie (síť, USB, Bluetooth, myš, klávesnice)",
             "Odškrtne „Povolit počítači vypnout toto zařízení kvůli úspoře energie“ u síťových karet, USB, Bluetooth, myši, klávesnice a herních ovladačů a vypne úsporu USB. Žádné výpadky a zpoždění po nečinnosti.",
             "Na notebooku na baterii může mírně zvýšit spotřebu. Úložiště a grafika se nemění. Část změn se projeví po restartu.",
-            Recommended: true, IsNew: true),
-
-        new("game-priority-all",
-            new[] { "game-priority-apps", "gamepad-priority" },
-            "Vyšší priorita pro hry, streamování a herní ovladače",
-            "Vysoká priorita pro OBS, Streamlabs a známé hry (Fortnite, Minecraft, Roblox, CS2, Valorant, GTA V, Rocket League, EA FC, Elden Ring, Apex, Call of Duty a další) i pro programy gamepadu (DS4Windows, reWASD, x360ce…). Ovladač v hrách reaguje plynuleji.",
-            "Experimentální: u anticheatů a Minecraftu Java při potížích vypni. Projeví se po dalším spuštění programu.",
-            Experimental: true, IsNew: true),
+            Recommended: true),
 
         new("telemetry-all",
             new[] { "telemetry", "telemetry-services", "telemetry-tasks", "error-reporting", "input-personalization" },

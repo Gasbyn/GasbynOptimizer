@@ -70,8 +70,6 @@ public partial class OptimizerWindow
     {
         var answer = AppDialog.Show(this, "Chcete zkusit najít ovladače přes Windows Update?", "Ovladače", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.Yes);
         if (answer != MessageBoxResult.Yes) return;
-        _wuCard.Visibility = Visibility.Visible;
-        _driverList.Visibility = Visibility.Visible;
         await SearchDriversAsync();
     }
 

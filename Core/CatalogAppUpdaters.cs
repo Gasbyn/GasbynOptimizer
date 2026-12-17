@@ -130,9 +130,9 @@ internal static class CatalogAppUpdaters
             },
             new()
             {
-                Id = "game-priority-apps", Category = Catalog.CatGaming, Experimental = true, RequiresRestart = false,
-                Name = "Vysoká priorita pro známé hry a streamovací programy",
-                Description = "Vysoká priorita pro OBS, Streamlabs, Fortnite, Roblox, Minecraft, CS2 a Valorant.",
+                Id = "game-priority-apps", Category = Catalog.CatGaming, Experimental = true, RequiresRestart = false, IsNew = true,
+                Name = "Priorita pro známé aplikace",
+                Description = "Vysoká priorita pro OBS, Streamlabs a známé hry: Fortnite, Roblox, Minecraft, CS2, Valorant, GTA V, Rocket League, EA FC, Elden Ring, Apex, Call of Duty a další.",
                 Note = "Experimentální: u Minecraftu Java se priorita nastaví všem programům javaw.exe. Anti-cheaty (Vanguard, Easy Anti-Cheat) by to neměly blokovat, ale je to zásah do nastavení spouštění, takže při problémech vypni. Projeví se po dalším spuštění programu.",
                 Ops = new TweakOp[]
                 {
@@ -145,7 +145,22 @@ internal static class CatalogAppUpdaters
                     Catalog.Hklm(Ifeo + @"\Minecraft.Windows.exe\PerfOptions", "CpuPriorityClass", 3, null),
                     Catalog.Hklm(Ifeo + @"\javaw.exe\PerfOptions", "CpuPriorityClass", 3, null),
                     Catalog.Hklm(Ifeo + @"\cs2.exe\PerfOptions", "CpuPriorityClass", 3, null),
-                    Catalog.Hklm(Ifeo + @"\VALORANT-Win64-Shipping.exe\PerfOptions", "CpuPriorityClass", 3, null)
+                    Catalog.Hklm(Ifeo + @"\VALORANT-Win64-Shipping.exe\PerfOptions", "CpuPriorityClass", 3, null),
+                    Catalog.Hklm(Ifeo + @"\RocketLeague.exe\PerfOptions", "CpuPriorityClass", 3, null),
+                    Catalog.Hklm(Ifeo + @"\FC26.exe\PerfOptions", "CpuPriorityClass", 3, null),
+                    Catalog.Hklm(Ifeo + @"\FC25.exe\PerfOptions", "CpuPriorityClass", 3, null),
+                    Catalog.Hklm(Ifeo + @"\FC24.exe\PerfOptions", "CpuPriorityClass", 3, null),
+                    Catalog.Hklm(Ifeo + @"\GTA5.exe\PerfOptions", "CpuPriorityClass", 3, null),
+                    Catalog.Hklm(Ifeo + @"\RDR2.exe\PerfOptions", "CpuPriorityClass", 3, null),
+                    Catalog.Hklm(Ifeo + @"\eldenring.exe\PerfOptions", "CpuPriorityClass", 3, null),
+                    Catalog.Hklm(Ifeo + @"\ForzaHorizon5.exe\PerfOptions", "CpuPriorityClass", 3, null),
+                    Catalog.Hklm(Ifeo + @"\r5apex.exe\PerfOptions", "CpuPriorityClass", 3, null),
+                    Catalog.Hklm(Ifeo + @"\cod.exe\PerfOptions", "CpuPriorityClass", 3, null),
+                    Catalog.Hklm(Ifeo + @"\HaloInfinite.exe\PerfOptions", "CpuPriorityClass", 3, null),
+                    Catalog.Hklm(Ifeo + @"\Cyberpunk2077.exe\PerfOptions", "CpuPriorityClass", 3, null),
+                    Catalog.Hklm(Ifeo + @"\FallGuys_client_game.exe\PerfOptions", "CpuPriorityClass", 3, null),
+                    Catalog.Hklm(Ifeo + @"\Overwatch.exe\PerfOptions", "CpuPriorityClass", 3, null),
+                    Catalog.Hklm(Ifeo + @"\Brawlhalla.exe\PerfOptions", "CpuPriorityClass", 3, null)
                 }
             }
         };

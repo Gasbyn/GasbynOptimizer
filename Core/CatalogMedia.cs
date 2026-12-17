@@ -32,37 +32,6 @@ internal static class CatalogMedia
                 {
                     Catalog.Hkcu(@"Software\Microsoft\Multimedia\Audio", "UserDuckingPreference", 3, null)
                 }
-            },
-            new()
-            {
-                Id = "gamepad-priority", Category = Catalog.CatGaming, RequiresRestart = false,
-                Name = "Gamepad: vyšší priorita pro herní ovladače",
-                Description = "Vysoká priorita pro programy gamepadu: DS4Windows, DualSenseX, reWASD, JoyToKey, x360ce a Xpadder. Klávesnice a myš se nemění.",
-                Note = "Projeví se po dalším spuštění programu. Pokud žádný z těchto programů nepoužíváš, nic se nezmění.",
-                Ops = new TweakOp[]
-                {
-                    Catalog.Hklm(Ifeo + @"\DS4Windows.exe\PerfOptions", "CpuPriorityClass", 3, null),
-                    Catalog.Hklm(Ifeo + @"\DualSenseX.exe\PerfOptions", "CpuPriorityClass", 3, null),
-                    Catalog.Hklm(Ifeo + @"\reWASD.exe\PerfOptions", "CpuPriorityClass", 3, null),
-                    Catalog.Hklm(Ifeo + @"\JoyToKey.exe\PerfOptions", "CpuPriorityClass", 3, null),
-                    Catalog.Hklm(Ifeo + @"\x360ce.exe\PerfOptions", "CpuPriorityClass", 3, null),
-                    Catalog.Hklm(Ifeo + @"\Xpadder.exe\PerfOptions", "CpuPriorityClass", 3, null),
-                    Catalog.Hklm(Ifeo + @"\RocketLeague.exe\PerfOptions", "CpuPriorityClass", 3, null),
-                    Catalog.Hklm(Ifeo + @"\FC26.exe\PerfOptions", "CpuPriorityClass", 3, null),
-                    Catalog.Hklm(Ifeo + @"\FC25.exe\PerfOptions", "CpuPriorityClass", 3, null),
-                    Catalog.Hklm(Ifeo + @"\FC24.exe\PerfOptions", "CpuPriorityClass", 3, null),
-                    Catalog.Hklm(Ifeo + @"\GTA5.exe\PerfOptions", "CpuPriorityClass", 3, null),
-                    Catalog.Hklm(Ifeo + @"\RDR2.exe\PerfOptions", "CpuPriorityClass", 3, null),
-                    Catalog.Hklm(Ifeo + @"\eldenring.exe\PerfOptions", "CpuPriorityClass", 3, null),
-                    Catalog.Hklm(Ifeo + @"\ForzaHorizon5.exe\PerfOptions", "CpuPriorityClass", 3, null),
-                    Catalog.Hklm(Ifeo + @"\r5apex.exe\PerfOptions", "CpuPriorityClass", 3, null),
-                    Catalog.Hklm(Ifeo + @"\cod.exe\PerfOptions", "CpuPriorityClass", 3, null),
-                    Catalog.Hklm(Ifeo + @"\HaloInfinite.exe\PerfOptions", "CpuPriorityClass", 3, null),
-                    Catalog.Hklm(Ifeo + @"\Cyberpunk2077.exe\PerfOptions", "CpuPriorityClass", 3, null),
-                    Catalog.Hklm(Ifeo + @"\FallGuys_client_game.exe\PerfOptions", "CpuPriorityClass", 3, null),
-                    Catalog.Hklm(Ifeo + @"\Overwatch.exe\PerfOptions", "CpuPriorityClass", 3, null),
-                    Catalog.Hklm(Ifeo + @"\Brawlhalla.exe\PerfOptions", "CpuPriorityClass", 3, null)
-                }
             }
         };
     }

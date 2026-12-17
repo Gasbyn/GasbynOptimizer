@@ -91,23 +91,28 @@ public partial class OptimizerWindow
 
         _driverList.Children.Clear();
         _driverRows.Clear();
+        _wuCard.Visibility = Visibility.Collapsed;
+        _driverList.Visibility = Visibility.Collapsed;
 
         if (!result.Ok)
         {
-            _driverStatus.Foreground = (Brush)FindResource("AmberBrush");
-            _driverStatus.Text = result.Message;
+            AppDialog.Show(this, result.Message, "Windows Update", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
         _driverStatus.Foreground = (Brush)FindResource("GreenBrush");
         if (result.Updates.Count == 0)
         {
-            _driverStatus.Text = "Windows Update nenabízí žádné nové ovladače." +
+            AppDialog.Show(this, "Windows Update nenabízí žádné nové ovladače." +
                                  (DriverUpdater.BlockedByPolicy()
                                      ? " Máš zapnuté „Nestahovat ovladače přes Windows Update“ v kategorii Aktualizace, proto se žádné nenabízí."
-                                     : " Všechny ovladače, které výrobce zveřejnil, jsou aktuální.");
+                                     : " Všechny ovladače, které výrobce zveřejnil, jsou aktuální."),
+                "Windows Update", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
+
+        _wuCard.Visibility = Visibility.Visible;
+        _driverList.Visibility = Visibility.Visible;
 
         _driverStatus.Text = "Nalezeno ovladačů: " + result.Updates.Count + ". Doporučené (grafika a síť) jsou nahoře. Zaškrtni, které chceš nainstalovat.";
         foreach (var driver in result.Updates.OrderByDescending(d => d.IsRecommended).ThenBy(d => d.Class).ThenBy(d => d.Title))

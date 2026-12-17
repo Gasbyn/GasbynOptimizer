@@ -37,7 +37,7 @@ internal static class CatalogNetwork
             },
             new()
             {
-                Id = "net-tcp-tuning", Category = Catalog.CatInternet, RequiresRestart = true, Recommended = true, IsNew = true,
+                Id = "net-tcp-tuning", Category = Catalog.CatInternet, RequiresRestart = true, Recommended = true,
                 Name = "Optimalizace TCP/IP",
                 Description = "Zkrátí čekání na uvolnění spojení, zvýší počet portů, zapne zjišťování MTU a rozšiřování okna TCP bez zbytečných časových razítek. Bezpečné nastavení.",
                 Note = "Vyžaduje restart.",
@@ -53,7 +53,7 @@ internal static class CatalogNetwork
             },
             new()
             {
-                Id = "net-udp-tuning", Category = Catalog.CatInternet, Experimental = true, RequiresRestart = true, IsNew = true,
+                Id = "net-udp-tuning", Category = Catalog.CatInternet, Experimental = true, RequiresRestart = true,
                 Name = "Optimalizace UDP (hry a hovory)",
                 Description = "Zvětší vyrovnávací paměti soketů a rychlou cestu pro UDP pakety, které používají hry, Discord a hlasové hovory. Méně zahozených paketů při špičkách.",
                 Note = "Experimentální: u některých her a VPN se může chování změnit, při potížích vypni. Vyžaduje restart.",
@@ -109,7 +109,7 @@ internal static class CatalogNetwork
             },
             new()
             {
-                Id = "net-nic-smart", Category = Catalog.CatInternet, IsNew = true,
+                Id = "net-nic-smart", Category = Catalog.CatInternet,
                 Name = "Chytrá optimalizace síťové karty",
                 Description = "Projde nastavení tvé karty (kabel i Wi-Fi) a změní jen to, co tomuhle PC pomůže: vypne úsporné režimy (EEE, Green Ethernet), řízení toku, Large Send Offload, u silnějšího procesoru i moderaci přerušení a zvětší přijímací vyrovnávací paměť.",
                 Note = "Notebook nechá úsporu energie být, na slabém procesoru nechá moderaci přerušení a kontrolní součty zůstanou zapnuté. Při použití se síť na chvíli odpojí. Vypnutí vrátí původní hodnoty.",
