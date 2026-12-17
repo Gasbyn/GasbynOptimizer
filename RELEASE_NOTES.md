@@ -1,1 +1,1 @@
-Verze 2.0.0.228: okna ve stylu Optimizeru, dotaz u částečných optimalizací, ovladače z webu Gigabyte.
+Verze 2.0.0.229: chytrá síťová karta, zákaz vypínání zařízení, TCP/UDP, gamepad pro hry, oprava karty Windows Update.

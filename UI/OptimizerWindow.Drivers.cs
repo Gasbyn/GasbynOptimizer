@@ -44,11 +44,10 @@ public partial class OptimizerWindow
         chips.Children.Add(MakeChip("Aplikace", "apps", "updsub", true, (_, _) => ShowUpdateSub(false)));
         chips.Children.Add(MakeChip("Drivery", "drivers", "updsub", false, (_, _) => ShowUpdateSub(true)));
 
-        var card = MakeCard("Aktualizace přes Windows Update",
-            "Hledá ovladače přes Windows Update. Když ho blokuje zásada nebo vypnutá služba, aplikace ho na chvíli uvolní a pak vrátí. Před instalací se vytvoří bod obnovení.",
+        var card = MakeCard("Ovladače z Windows Update",
+            "Ovladače nabízené Windows Update pro tento počítač. Před instalací se vytvoří bod obnovení.",
             out var body, 0);
         var buttons = new WrapPanel();
-        buttons.Children.Add(GhostButton("Vyhledat ovladače", async (_, _) => await SearchDriversAsync()));
         var installButton = new Button
         {
             Style = (Style)FindResource("PrimaryButton"),

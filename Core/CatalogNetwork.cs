@@ -31,37 +31,37 @@ internal static class CatalogNetwork
                 Note = "Na notebooku na baterii může mírně zvýšit spotřebu. Projeví se po restartu nebo po novém připojení k síti.",
                 Ops = new TweakOp[]
                 {
-                    new MultiKeyOp("netpower", MultiKeyOp.NetworkAdapters, "PnPCapabilities", RegistryValueKind.DWord, 24, null, false)
+                    new MultiKeyOp("netpower", MultiKeyOp.NetworkAdapters, "PnPCapabilities", RegistryValueKind.DWord, 24, null, false),
+                    new DevicePowerOp("Net")
                 }
             },
             new()
             {
-                Id = "net-eee", Category = Catalog.CatInternet, Recommended = true,
-                Name = "Vypnout Energy-Efficient Ethernet a úsporu karet",
-                Description = "Vypne úsporné režimy síťových karet (Energy-Efficient Ethernet, Green Ethernet, úsporný režim). Stabilnější odezva.",
-                Note = "Nastavení existuje jen u karet, které ho podporují. Ostatní se přeskočí.",
-                Ops = new TweakOp[]
-                {
-                    new MultiKeyOp("eee", MultiKeyOp.NetworkAdapters, "*EEE", RegistryValueKind.String, "0", "1", true),
-                    new MultiKeyOp("eee", MultiKeyOp.NetworkAdapters, "EEELinkAdvertisement", RegistryValueKind.String, "0", "1", true),
-                    new MultiKeyOp("eee", MultiKeyOp.NetworkAdapters, "AdvancedEEE", RegistryValueKind.String, "0", "1", true),
-                    new MultiKeyOp("eee", MultiKeyOp.NetworkAdapters, "GreenEthernet", RegistryValueKind.String, "0", "1", true),
-                    new MultiKeyOp("eee", MultiKeyOp.NetworkAdapters, "PowerSavingMode", RegistryValueKind.String, "0", "1", true),
-                    new MultiKeyOp("eee", MultiKeyOp.NetworkAdapters, "ULPMode", RegistryValueKind.String, "0", "1", true)
-                }
-            },
-            new()
-            {
-                Id = "net-tcp-tuning", Category = Catalog.CatInternet, RequiresRestart = true, Recommended = true,
+                Id = "net-tcp-tuning", Category = Catalog.CatInternet, RequiresRestart = true, Recommended = true, IsNew = true,
                 Name = "Optimalizace TCP/IP",
-                Description = "Zkrátí čekání na uvolnění spojení, zvýší počet dostupných portů a zapne zjišťování MTU. Bezpečné nastavení bez nevýhod.",
+                Description = "Zkrátí čekání na uvolnění spojení, zvýší počet portů, zapne zjišťování MTU a rozšiřování okna TCP bez zbytečných časových razítek. Bezpečné nastavení.",
                 Note = "Vyžaduje restart.",
                 Ops = new TweakOp[]
                 {
                     Catalog.Hklm(@"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters", "TcpTimedWaitDelay", 30, null),
                     Catalog.Hklm(@"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters", "MaxUserPort", 65534, null),
                     Catalog.Hklm(@"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters", "EnablePMTUDiscovery", 1, null),
-                    Catalog.Hklm(@"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters", "DefaultTTL", 64, null)
+                    Catalog.Hklm(@"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters", "DefaultTTL", 64, null),
+                    Catalog.Hklm(@"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters", "Tcp1323Opts", 1, null),
+                    Catalog.Hklm(@"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters", "TcpMaxDupAcks", 2, null)
+                }
+            },
+            new()
+            {
+                Id = "net-udp-tuning", Category = Catalog.CatInternet, Experimental = true, RequiresRestart = true, IsNew = true,
+                Name = "Optimalizace UDP (hry a hovory)",
+                Description = "Zvětší vyrovnávací paměti soketů a rychlou cestu pro UDP pakety, které používají hry, Discord a hlasové hovory. Méně zahozených paketů při špičkách.",
+                Note = "Experimentální: u některých her a VPN se může chování změnit, při potížích vypni. Vyžaduje restart.",
+                Ops = new TweakOp[]
+                {
+                    Catalog.Hklm(@"SYSTEM\CurrentControlSet\Services\AFD\Parameters", "FastSendDatagramThreshold", 1500, null),
+                    Catalog.Hklm(@"SYSTEM\CurrentControlSet\Services\AFD\Parameters", "DefaultReceiveWindow", 65536, null),
+                    Catalog.Hklm(@"SYSTEM\CurrentControlSet\Services\AFD\Parameters", "DefaultSendWindow", 65536, null)
                 }
             },
             new()
@@ -109,29 +109,11 @@ internal static class CatalogNetwork
             },
             new()
             {
-                Id = "net-offload-off", Category = Catalog.CatInternet, Experimental = true,
-                Name = "Vypnout Large Send Offload a RSC",
-                Description = "Vypne dělení a slučování paketů na síťové kartě. Může snížit skoky odezvy (ping) ve hrách.",
-                Note = "Experimentální: u některých karet sníží rychlost stahování nebo zvýší zátěž procesoru.",
-                Ops = new TweakOp[]
-                {
-                    new MultiKeyOp("lso", MultiKeyOp.NetworkAdapters, "*LsoV2IPv4", RegistryValueKind.String, "0", "1", true),
-                    new MultiKeyOp("lso", MultiKeyOp.NetworkAdapters, "*LsoV2IPv6", RegistryValueKind.String, "0", "1", true),
-                    new MultiKeyOp("lso", MultiKeyOp.NetworkAdapters, "*RscIPv4", RegistryValueKind.String, "0", "1", true),
-                    new MultiKeyOp("lso", MultiKeyOp.NetworkAdapters, "*RscIPv6", RegistryValueKind.String, "0", "1", true)
-                }
-            },
-            new()
-            {
-                Id = "net-moderation-off", Category = Catalog.CatInternet, Experimental = true,
-                Name = "Vypnout moderaci přerušení a řízení toku",
-                Description = "Síťová karta zpracovává pakety okamžitě. Nižší zpoždění, vyšší zátěž procesoru.",
-                Note = "Experimentální: vyšší zátěž procesoru, u slabších PC to může zpomalit.",
-                Ops = new TweakOp[]
-                {
-                    new MultiKeyOp("moderation", MultiKeyOp.NetworkAdapters, "*InterruptModeration", RegistryValueKind.String, "0", "1", true),
-                    new MultiKeyOp("moderation", MultiKeyOp.NetworkAdapters, "*FlowControl", RegistryValueKind.String, "0", "1", true)
-                }
+                Id = "net-nic-smart", Category = Catalog.CatInternet, IsNew = true,
+                Name = "Chytrá optimalizace síťové karty",
+                Description = "Projde nastavení tvé karty (kabel i Wi-Fi) a změní jen to, co tomuhle PC pomůže: vypne úsporné režimy (EEE, Green Ethernet), řízení toku, Large Send Offload, u silnějšího procesoru i moderaci přerušení a zvětší přijímací vyrovnávací paměť.",
+                Note = "Notebook nechá úsporu energie být, na slabém procesoru nechá moderaci přerušení a kontrolní součty zůstanou zapnuté. Při použití se síť na chvíli odpojí. Vypnutí vrátí původní hodnoty.",
+                Ops = new TweakOp[] { new NicSmartOp() }
             },
             new()
             {
@@ -144,7 +126,8 @@ internal static class CatalogNetwork
                 {
                     new CommandOp("usb-suspend", CatalogNetwork.UsbSuspendState, Shell.System32("cmd.exe"), "/c powercfg /setacvalueindex SCHEME_CURRENT 2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226 0 && powercfg /setdcvalueindex SCHEME_CURRENT 2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226 0 && powercfg /setactive SCHEME_CURRENT", Shell.System32("cmd.exe"), "/c powercfg /setacvalueindex SCHEME_CURRENT 2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226 1 && powercfg /setdcvalueindex SCHEME_CURRENT 2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226 1 && powercfg /setactive SCHEME_CURRENT"),
                     new MultiKeyOp("usbdev", MultiKeyOp.UsbDeviceParameters, "EnhancedPowerManagementEnabled", RegistryValueKind.DWord, 0, 1, true),
-                    new MultiKeyOp("usbsel", MultiKeyOp.UsbDeviceParameters, "SelectiveSuspendEnabled", RegistryValueKind.DWord, 0, 1, true)
+                    new MultiKeyOp("usbsel", MultiKeyOp.UsbDeviceParameters, "SelectiveSuspendEnabled", RegistryValueKind.DWord, 0, 1, true),
+                    new DevicePowerOp("USB,HIDClass,Keyboard,Mouse")
                 }
             },
             new()
@@ -156,7 +139,8 @@ internal static class CatalogNetwork
                 Note = "Dostupné jen s Bluetooth adaptérem. Když je Bluetooth úplně vypnutý nebo chybí, optimalizace se nezobrazí a stačí „USB: vypnout úsporu energie“. Vyžaduje restart.",
                 Ops = new TweakOp[]
                 {
-                    new MultiKeyOp("btpower", MultiKeyOp.BluetoothAdapters, "PnPCapabilities", RegistryValueKind.DWord, 24, null, false, MultiKeyOp.BluetoothUsable)
+                    new MultiKeyOp("btpower", MultiKeyOp.BluetoothAdapters, "PnPCapabilities", RegistryValueKind.DWord, 24, null, false, MultiKeyOp.BluetoothUsable),
+                    new DevicePowerOp("Bluetooth")
                 }
             }
         };
