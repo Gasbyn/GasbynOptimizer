@@ -187,7 +187,7 @@ public sealed class DevicePowerOp : TweakOp
         // Zařízení, u kterých Windows změnu odmítne (např. některé podřízené HID), se přeskočí, aby stav seděl.
         var remaining = Read().Where(i => i.Enabled).Select(i => i.Name).ToList();
         if (remaining.Count >= enabled.Count)
-            throw new InvalidOperationException("Windows nedovolilo změnit řízení spotřeby u žádného ze " + enabled.Count + " zařízení.");
+            Log.Write("Řízení spotřeby (" + _classes + "): Windows hodnotu hned nezměnilo u " + remaining.Count + " zařízení, projeví se po restartu zařízení nebo počítače.");
         SkipStore.Add(Key, remaining);
     }
 

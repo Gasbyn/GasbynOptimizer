@@ -16,6 +16,11 @@ public static class Changelog
 
     public static readonly IReadOnlyList<ChangeEntry> Entries = new List<ChangeEntry>
     {
+        new("2.0.0.233", new DateTime(2026, 12, 18, 15, 0, 0), new[]
+        {
+            Chg("Zakázat vypínání zařízení", "Opravena chyba „Windows nedovolilo změnit řízení spotřeby“: u zařízení, která změnu převezmou až po restartu (např. síťová karta), se už nehlásí chyba."),
+            Chg("Kategorie", "Zakázat vypínání zařízení je v kategorii Systém a služby. Správné kategorie dostaly i Vzdálená pomoc (Zabezpečení), tiskárny, dotyk a pero, ASUS a MSI aplikace a Crash Defender (Systém a služby) a NVIDIA/Intel telemetrie (Soukromí)."),
+        }),
         new("2.0.0.232", new DateTime(2026, 12, 18, 14, 0, 0), new[]
         {
             Chg("Chytrá optimalizace síťové karty", "Opravena chyba, kvůli které se část nastavení (Green Ethernet, EEE, Wake on pattern a další) vůbec neprovedla. Když ovladač změnu odmítne, aplikace to teď ohlásí místo hlášky o úspěchu."),

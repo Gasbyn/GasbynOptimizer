@@ -1,1 +1,1 @@
-Verze 2.0.0.232: oprava chytré optimalizace síťové karty a zákazu vypínání zařízení.
+Verze 2.0.0.233: oprava zákazu vypínání zařízení, přesun optimalizací do správných kategorií.

@@ -90,9 +90,27 @@ public static class Catalog
             // V Údržbě (Předinstalované aplikace) zůstává jen odinstalace. Úpravy prohlížečů a spouštění aplikací jsou optimalizace.
             if (tweak.Category == NewApps && !tweak.ApplyOnly && !tweak.Ops.Any(o => o is StoreAppOp))
                 tweak.Category = tweak.Id is "debloat-chrome" or "debloat-brave" or "debloat-edge" ? NewPrivacy : NewSystem;
+
+            // Optimalizace, které původně skončily v kategorii, do které věcně nepatří.
+            if (CategoryFixes.TryGetValue(tweak.Id, out var fixedCategory))
+                tweak.Category = fixedCategory;
         }
         return all;
     }
+
+    private static readonly Dictionary<string, string> CategoryFixes = new()
+    {
+        ["remote-assistance"] = NewSecurity,
+        ["printing-features"] = NewSystem,
+        ["touch-off"] = NewSystem,
+        ["pen-ink-off"] = NewSystem,
+        ["asus-armoury"] = NewSystem,
+        ["msi-center"] = NewSystem,
+        ["amd-crash-defender"] = NewSystem,
+        ["nvidia-telemetry"] = NewPrivacy,
+        ["intel-usage-report"] = NewPrivacy,
+        ["power-devices-all"] = NewSystem
+    };
 
     private static IReadOnlyList<Tweak> AllRaw() => Base().Concat(CatalogExtra.Create()).Concat(CatalogFonts.Create()).Concat(CatalogHardware.Create()).Concat(CatalogPower.Create()).Concat(CatalogAdvanced.Create()).Concat(CatalogMore.Create()).Concat(CatalogDebloat.Create()).Concat(CatalogNetwork.Create()).Concat(CatalogGpu.Create()).Concat(CatalogV27.Create()).Concat(CatalogDisk.Create()).Concat(CatalogWifi.Create()).Concat(CatalogCamera.Create()).Concat(CatalogAppUpdaters.Create()).Concat(CatalogMedia.Create()).Concat(CatalogPerf.Create()).ToList();
 
