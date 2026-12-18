@@ -61,7 +61,7 @@ jobs:
           } else {
             $tags = @(gh api "repos/$env:GITHUB_REPOSITORY/releases?per_page=100" --paginate --jq '.[].tag_name')
             # Stabilní vydání jsou v2.0.0.N (v2.0.0 byl základ, další vydání začínají na v2.0.0.6, aktuálně 2.0.0.225). Betaverze v2.0.b1.N se nepočítají.
-            $max = 233
+            $max = 234
             foreach ($t in $tags) {
               $m = [regex]::Match([string]$t, '^v2\.0\.0\.(\d+)$')
               if ($m.Success -and [int]$m.Groups[1].Value -gt $max) { $max = [int]$m.Groups[1].Value }
@@ -157,6 +157,7 @@ jobs:
 
       - name: Oznámit na Discordu
         if: steps.ver.outputs.release == 'true'
+        continue-on-error: true
         shell: pwsh
         env:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
@@ -164,15 +165,61 @@ jobs:
           TAG: ${{ steps.ver.outputs.tag }}
         run: |
           if (-not $env:DISCORD_WEBHOOK) { Write-Host 'Webhook není nastavený, přeskakuji.'; exit 0 }
+          $ver = $env:VERSION_LABEL
+          $releaseUrl = "https://github.com/$env:GITHUB_REPOSITORY/releases/tag/$env:TAG"
+          $months = 'ledna','února','března','dubna','května','června','července','srpna','září','října','listopadu','prosince'
+          $date = Get-Date
+          $fields = @()
           $notes = (Get-Content RELEASE_NOTES.md -Raw).Trim()
+          $description = "**Nová verze je venku.** Aplikace se aktualizuje sama, nebo si ji můžeš stáhnout ručně.`n`n[📥 Stáhnout instalátor]($releaseUrl)"
+
+          try {
+            # Seznam změn se čte z Core/Changelog.cs, takže text na Discordu je stejný jako v Update logu v aplikaci.
+            $src = Get-Content Core/Changelog.cs -Raw -Encoding UTF8
+            $entry = [regex]::Match($src, 'new\("' + [regex]::Escape($ver) + '",(.*?)\n        \}\),', 'Singleline')
+            if ($entry.Success) {
+              $body = $entry.Groups[1].Value
+              $d = [regex]::Match($body, 'new DateTime\((\d+),\s*(\d+),\s*(\d+)')
+              if ($d.Success) { $date = Get-Date -Year ([int]$d.Groups[1].Value) -Month ([int]$d.Groups[2].Value) -Day ([int]$d.Groups[3].Value) }
+              $items = [regex]::Matches($body, '(Add|Chg)\("((?:[^"\\]|\\.)*)"(?:,\s*"((?:[^"\\]|\\.)*)")?\)')
+              $groups = [ordered]@{ 'Add' = '✨ Nové'; 'Chg' = '🔧 Vylepšeno a opraveno' }
+              foreach ($kind in $groups.Keys) {
+                $lines = @()
+                foreach ($i in $items) {
+                  if ($i.Groups[1].Value -ne $kind) { continue }
+                  $title = $i.Groups[2].Value.Replace('\"', '"')
+                  $detail = $i.Groups[3].Value.Replace('\"', '"')
+                  if ($detail.Length -gt 220) { $detail = $detail.Substring(0, 217).TrimEnd() + '…' }
+                  $line = "• **$title**"
+                  if ($detail) { $line += "`n   $detail" }
+                  $lines += $line
+                }
+                if ($lines.Count -eq 0) { continue }
+                $value = ''
+                foreach ($l in $lines) {
+                  if (($value.Length + $l.Length + 2) -gt 1000) { $value += "`n… a další změny najdeš v aplikaci v Update logu."; break }
+                  $value += $(if ($value) { "`n`n" } else { '' }) + $l
+                }
+                $fields += @{ name = $groups[$kind]; value = $value; inline = $false }
+              }
+            }
+          } catch { Write-Host "Seznam změn se nepodařilo načíst: $($_.Exception.Message)" }
+
+          if ($fields.Count -eq 0) { $fields += @{ name = '📝 Poznámka'; value = $notes; inline = $false } }
+
+          $dateText = "$($date.Day). $($months[$date.Month - 1]) $($date.Year)"
           $payload = @{
             username = 'Gasbyn Optimizer'
+            allowed_mentions = @{ parse = @() }
             embeds = @(@{
-              title = "Gasbyn Optimizer $env:VERSION_LABEL"
-              description = $notes
-              url = "https://github.com/$env:GITHUB_REPOSITORY/releases/tag/$env:TAG"
+              title = "Gasbyn Optimizer $ver"
+              url = $releaseUrl
+              description = $description
               color = 16744448
+              fields = @($fields)
+              footer = @{ text = "Gasbyn Optimizer • Poslední aktualizace: $dateText" }
+              timestamp = (Get-Date).ToUniversalTime().ToString('o')
             })
-          } | ConvertTo-Json -Depth 5
+          } | ConvertTo-Json -Depth 8
           Invoke-RestMethod -Uri $env:DISCORD_WEBHOOK -Method Post -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($payload))
           Write-Host 'Oznámení odesláno na Discord.'
