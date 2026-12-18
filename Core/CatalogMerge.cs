@@ -16,7 +16,7 @@ internal static class CatalogMerge
             "Zakázat vypínání zařízení kvůli úspoře energie (síť, USB, Bluetooth, myš, klávesnice)",
             "Odškrtne „Povolit počítači vypnout toto zařízení kvůli úspoře energie“ u síťových karet, USB, Bluetooth, myši, klávesnice a herních ovladačů a vypne úsporu USB. Žádné výpadky a zpoždění po nečinnosti.",
             "Na notebooku na baterii může mírně zvýšit spotřebu. Úložiště a grafika se nemění. Část změn se projeví po restartu.",
-            Recommended: true),
+            Recommended: true, IsNew: true),
 
         new("telemetry-all",
             new[] { "telemetry", "telemetry-services", "telemetry-tasks", "error-reporting", "input-personalization" },

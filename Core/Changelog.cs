@@ -16,6 +16,11 @@ public static class Changelog
 
     public static readonly IReadOnlyList<ChangeEntry> Entries = new List<ChangeEntry>
     {
+        new("2.0.0.232", new DateTime(2026, 12, 18, 14, 0, 0), new[]
+        {
+            Chg("Chytrá optimalizace síťové karty", "Opravena chyba, kvůli které se část nastavení (Green Ethernet, EEE, Wake on pattern a další) vůbec neprovedla. Když ovladač změnu odmítne, aplikace to teď ohlásí místo hlášky o úspěchu."),
+            Chg("Zakázat vypínání zařízení", "Aplikace teď správně pozná, že je optimalizace zapnutá, i když Windows u některých zařízení změnu nedovolí."),
+        }),
         new("2.0.0.231", new DateTime(2026, 12, 17, 17, 0, 0), new[]
         {
             Chg("Ovladače", "Karta Windows Update je úplně pryč. Hledání, výsledky i instalace přes Windows Update probíhají jen v oknech Ano/Ne."),

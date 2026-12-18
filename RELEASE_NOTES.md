@@ -1,1 +1,1 @@
-Verze 2.0.0.231: karta Windows Update u ovladačů odstraněna, jen okna Ano/Ne.
+Verze 2.0.0.232: oprava chytré optimalizace síťové karty a zákazu vypínání zařízení.
