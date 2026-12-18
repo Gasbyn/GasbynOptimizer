@@ -1,1 +1,1 @@
-Verze 2.0.0.233: oprava zákazu vypínání zařízení, přesun optimalizací do správných kategorií.
+Nová verze 2.0.0.234: technická změna, oznámení o verzích se nově posílají i na Discord.

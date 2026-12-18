@@ -61,7 +61,7 @@ jobs:
           } else {
             $tags = @(gh api "repos/$env:GITHUB_REPOSITORY/releases?per_page=100" --paginate --jq '.[].tag_name')
             # Stabilní vydání jsou v2.0.0.N (v2.0.0 byl základ, další vydání začínají na v2.0.0.6, aktuálně 2.0.0.225). Betaverze v2.0.b1.N se nepočítají.
-            $max = 232
+            $max = 233
             foreach ($t in $tags) {
               $m = [regex]::Match([string]$t, '^v2\.0\.0\.(\d+)$')
               if ($m.Success -and [int]$m.Groups[1].Value -gt $max) { $max = [int]$m.Groups[1].Value }
@@ -154,3 +154,25 @@ jobs:
             dist/SHA256SUMS.txt
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Oznámit na Discordu
+        if: steps.ver.outputs.release == 'true'
+        shell: pwsh
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          VERSION_LABEL: ${{ steps.ver.outputs.label }}
+          TAG: ${{ steps.ver.outputs.tag }}
+        run: |
+          if (-not $env:DISCORD_WEBHOOK) { Write-Host 'Webhook není nastavený, přeskakuji.'; exit 0 }
+          $notes = (Get-Content RELEASE_NOTES.md -Raw).Trim()
+          $payload = @{
+            username = 'Gasbyn Optimizer'
+            embeds = @(@{
+              title = "Gasbyn Optimizer $env:VERSION_LABEL"
+              description = $notes
+              url = "https://github.com/$env:GITHUB_REPOSITORY/releases/tag/$env:TAG"
+              color = 16744448
+            })
+          } | ConvertTo-Json -Depth 5
+          Invoke-RestMethod -Uri $env:DISCORD_WEBHOOK -Method Post -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($payload))
+          Write-Host 'Oznámení odesláno na Discord.'
