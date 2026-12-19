@@ -41,6 +41,10 @@ internal static class SkipStore
 /// </summary>
 public sealed class NicSmartOp : TweakOp
 {
+    public override string Preview(bool enable) => enable
+        ? "Síťové karty: vypnout zbytečné úsporné funkce a funkce zvyšující zpoždění (Flow Control, LSO, RSC, EEE, Green Ethernet…), jen kde je ovladač nabízí"
+        : "Síťové karty: vrátit původní hodnoty vlastností ovladače";
+
     public override string Key => "NICSMART";
 
     private const string PlanScript = @"
@@ -139,6 +143,10 @@ if ($cur -ne $want) { Write-Output ('P|' + $d + '|' + $k + '|' + $cur + '|' + $w
 /// </summary>
 public sealed class DevicePowerOp : TweakOp
 {
+    public override string Preview(bool enable) => enable
+        ? "Zařízení (síť, USB, Bluetooth, myš, klávesnice): odškrtnout „Povolit počítači vypnout zařízení kvůli úspoře energie“"
+        : "Zařízení: vrátit původní nastavení úspory energie";
+
     private readonly string _classes;
 
     public DevicePowerOp(string classes) { _classes = classes; }

@@ -290,6 +290,8 @@
                                       ToolTip="Zobrazí optimalizace, které tento počítač nepodporuje. Použít jdou jen s pokročilým režimem v Nastavení." Click="ShowUnsupported_Click"/>
                             <CheckBox x:Name="ShowUnavailableCheck" Visibility="Collapsed" Content="Zobrazit nedostupné" Foreground="{StaticResource MutedBrush}" Margin="10,4,6,6" VerticalAlignment="Center"
                                       ToolTip="Zobrazí optimalizace, které na tomto počítači nemají co měnit (chybí aplikace nebo součást)." Click="ShowUnavailable_Click"/>
+                            <CheckBox x:Name="PreviewChangesCheck" Visibility="Collapsed" Content="Náhled změn" Foreground="{StaticResource MutedBrush}" Margin="10,4,6,6" VerticalAlignment="Center"
+                                      ToolTip="Před zapnutím nebo vypnutím optimalizace ukáže, co přesně se změní (klíče registru, služby, úlohy)." Click="PreviewChanges_Click"/>
                         </WrapPanel>
                     </StackPanel>
 

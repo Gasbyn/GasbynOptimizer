@@ -109,7 +109,7 @@ internal static class CatalogNetwork
             },
             new()
             {
-                Id = "net-nic-smart", Category = Catalog.CatInternet, IsNew = true,
+                Id = "net-nic-smart", Category = Catalog.CatInternet,
                 Name = "Chytrá optimalizace síťové karty",
                 Description = "Projde nastavení tvé karty (kabel i Wi-Fi) a změní jen to, co tomuhle PC pomůže: vypne úsporné režimy (EEE, Green Ethernet), řízení toku, Large Send Offload, u silnějšího procesoru i moderaci přerušení a zvětší přijímací vyrovnávací paměť.",
                 Note = "Notebook nechá úsporu energie být, na slabém procesoru nechá moderaci přerušení a kontrolní součty zůstanou zapnuté. Při použití se síť na chvíli odpojí. Vypnutí vrátí původní hodnoty.",

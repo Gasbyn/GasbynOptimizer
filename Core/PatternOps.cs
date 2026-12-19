@@ -14,6 +14,12 @@ public sealed class ServicePatternOp : TweakOp
 
     public override string Key => "SVCPAT:" + _prefix;
 
+    public override string Preview(bool enable)
+    {
+        var list = Current();
+        return list.Count == 0 ? "Služby " + _prefix + "*: nic nenalezeno" : string.Join("\n", list.Select(o => o.Preview(enable)));
+    }
+
     private List<ServiceOp> Current()
     {
         var list = new List<ServiceOp>();

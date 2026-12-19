@@ -209,6 +209,10 @@ internal static class CatalogPerf
 /// </summary>
 public sealed class SmartPagefileOp : TweakOp
 {
+    public override string Preview(bool enable) => enable
+        ? "Virtuální paměť: nastavit pevnou velikost stránkovacího souboru podle RAM a volného místa"
+        : "Virtuální paměť: vrátit automatickou správu Windows";
+
     private const string Sub = @"SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management";
 
     public override string Key => "PAGEFILE";

@@ -16,6 +16,10 @@ public static class Changelog
 
     public static readonly IReadOnlyList<ChangeEntry> Entries = new List<ChangeEntry>
     {
+        new("2.0.0.238", new DateTime(2026, 12, 19, 15, 30, 0), new[]
+        {
+            Add("Náhled změn před použitím", "V pokročilém režimu se před zapnutím nebo vypnutím optimalizace ukáže, co přesně se změní (klíče registru, služby, úlohy, příkazy) a můžeš to potvrdit. Jde vypnout přepínačem „Náhled změn“ nad seznamem.")
+        }),
         new("2.0.0.233", new DateTime(2026, 12, 18, 15, 0, 0), new[]
         {
             Chg("Zakázat vypínání zařízení", "Opravena chyba „Windows nedovolilo změnit řízení spotřeby“: u zařízení, která změnu převezmou až po restartu (např. síťová karta), se už nehlásí chyba."),

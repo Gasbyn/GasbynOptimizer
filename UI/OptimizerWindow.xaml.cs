@@ -201,6 +201,12 @@ public partial class OptimizerWindow : Window
         RefreshList();
     }
 
+    private void PreviewChanges_Click(object sender, RoutedEventArgs e)
+    {
+        _settings.PreviewChanges = PreviewChangesCheck.IsChecked == true;
+        _settings.Save();
+    }
+
     private void ShowUnavailable_Click(object sender, RoutedEventArgs e)
     {
         _showUnavailable = ShowUnavailableCheck.IsChecked == true;
@@ -213,6 +219,8 @@ public partial class OptimizerWindow : Window
         var advanced = _settings.AdvancedMode;
         ShowUnsupportedCheck.Visibility = advanced ? Visibility.Visible : Visibility.Collapsed;
         ShowUnavailableCheck.Visibility = advanced ? Visibility.Visible : Visibility.Collapsed;
+        PreviewChangesCheck.Visibility = advanced ? Visibility.Visible : Visibility.Collapsed;
+        PreviewChangesCheck.IsChecked = _settings.PreviewChanges;
         if (!advanced)
         {
             _showUnsupported = false;
@@ -566,10 +574,41 @@ public partial class OptimizerWindow : Window
                 if (sure != MessageBoxResult.Yes) return;
             }
 
+            // Pokročilý režim: ukázat, co přesně se změní, a nechat potvrdit.
+            if (_settings.AdvancedMode && _settings.PreviewChanges && !ConfirmPreview(item, enable)) return;
+
             // Zapnuto -> vrátit původní stav. Vypnuto nebo částečně -> zapnout celé.
             await RunToggleAsync(item, enable);
         }
         finally { _toggling = false; }
+    }
+
+    /// <summary>Náhled změn před použitím. Když se náhled nepodaří sestavit, nic nebrání a pokračuje se bez něj.</summary>
+    private bool ConfirmPreview(TweakItem item, bool enable)
+    {
+        try
+        {
+            var lines = new List<string>();
+            foreach (var op in item.Tweak.Ops)
+            {
+                try
+                {
+                    foreach (var line in op.Preview(enable).Split('\n', StringSplitOptions.RemoveEmptyEntries))
+                        if (!lines.Contains(line)) lines.Add(line);
+                }
+                catch { /* jedna operace bez náhledu nevadí */ }
+            }
+            if (lines.Count == 0) return true;
+
+            const int max = 12;
+            var shown = lines.Take(max).Select(l => "• " + l).ToList();
+            if (lines.Count > max) shown.Add("… a dalších " + (lines.Count - max) + " změn");
+
+            var text = (enable ? "Zapnutím se provedou tyto změny:" : "Vypnutím se vrátí tyto změny:") + "\n\n" +
+                       string.Join("\n", shown) + "\n\nChceš pokračovat?";
+            return AppDialog.Show(this, text, item.Name, MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.Yes) == MessageBoxResult.Yes;
+        }
+        catch { return true; }
     }
 
     private async void ApplyRecommended_Click(object sender, RoutedEventArgs e)

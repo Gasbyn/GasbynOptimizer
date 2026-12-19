@@ -110,6 +110,9 @@ public sealed class AppSettings
     /// <summary>Pokročilý režim: dovolí zapnout i optimalizace, které nejsou určené pro tento počítač.</summary>
     public bool AdvancedMode { get; set; }
 
+    /// <summary>V pokročilém režimu ukáže před zapnutím nebo vypnutím optimalizace, co přesně se změní.</summary>
+    public bool PreviewChanges { get; set; } = true;
+
     /// <summary>Poslední pokus o aktualizaci (verze|čas UTC). Brání nekonečné smyčce, kdyby instalace selhala.</summary>
     public string LastUpdateAttempt { get; set; } = "";
 

@@ -18,6 +18,9 @@ public abstract class TweakOp
     public abstract void Apply(TweakBackup backup);
 
     public abstract void Revert(TweakBackup backup);
+
+    /// <summary>Lidsky čitelný popis změny pro náhled před použitím (pokročilý režim). Nic nemění.</summary>
+    public virtual string Preview(bool enable) => Key;
 }
 
 internal static class Reg
@@ -84,6 +87,25 @@ public sealed class RegistryOp : TweakOp
     }
 
     public override OpState Detect() => Matches(ReadCurrent(out _)) ? OpState.On : OpState.Off;
+
+    private static string Show(object? value) => value switch
+    {
+        null => "(neexistuje)",
+        byte[] b => BitConverter.ToString(b).Replace('-', ' '),
+        int i => unchecked((uint)i).ToString(CultureInfo.InvariantCulture),
+        uint u => u.ToString(CultureInfo.InvariantCulture),
+        _ => "„" + Convert.ToString(value, CultureInfo.InvariantCulture) + "“"
+    };
+
+    public override string Preview(bool enable)
+    {
+        var where = (_hklm ? "Registr HKLM\\" : "Registr HKCU\\") + _subKey + "\\" + _name;
+        object? current = null;
+        try { current = ReadCurrent(out _); } catch { /* jen náhled */ }
+        if (enable) return where + ": " + Show(current) + " → " + Show(_on);
+        if (_deleteTreeOnRevert != null) return "Registr: smazat klíč " + _deleteTreeOnRevert;
+        return where + ": " + Show(current) + " → " + (_off == null ? "smazat hodnotu (výchozí Windows)" : Show(_off));
+    }
 
     public override void Apply(TweakBackup backup)
     {
@@ -190,6 +212,25 @@ public sealed class ServiceOp : TweakOp
         return start == _targetStart ? OpState.On : OpState.Off;
     }
 
+    private static string StartName(int start, bool delayed) => start switch
+    {
+        0 => "při startu systému (boot)",
+        1 => "systém",
+        2 => delayed ? "automaticky (zpožděně)" : "automaticky",
+        3 => "ručně",
+        4 => "zakázáno",
+        _ => start.ToString(CultureInfo.InvariantCulture)
+    };
+
+    public override string Preview(bool enable)
+    {
+        string now = "?";
+        try { var st = ReadStart(out var d); now = st == null ? "(neexistuje)" : StartName(st.Value, d); } catch { /* jen náhled */ }
+        return enable
+            ? "Služba " + _name + ": " + now + " → " + StartName(_targetStart, false) + (_targetStart == 4 ? " (a zastavit)" : "")
+            : "Služba " + _name + ": " + now + " → původní nastavení (" + _defaultWord + ")";
+    }
+
     public override void Apply(TweakBackup backup)
     {
         var start = ReadStart(out var delayed);
@@ -277,6 +318,8 @@ public sealed class TaskOp : TweakOp
 
     public override string Key => "TASK:" + _path;
 
+    public override string Preview(bool enable) => "Naplánovaná úloha " + _path + ": " + (enable ? "zakázat" : "vrátit původní stav");
+
     public override OpState Detect()
     {
         // Rychlá cesta: definice úlohy je soubor v System32\Tasks (bez spouštění schtasks).
@@ -359,6 +402,8 @@ public sealed class PowerPlanImportOp : TweakOp
     private static string PowerCfg => Shell.System32("powercfg.exe");
 
     public override string Key => "POWERPLAN:" + _guid;
+
+    public override string Preview(bool enable) => enable ? "Napájení: importovat a aktivovat plán Gasbyn" : "Napájení: vrátit vyvážený plán";
 
     private static string? ActivePlan()
     {
@@ -447,6 +492,15 @@ public sealed class CommandOp : TweakOp
 
     public override string Key => "CMD:" + _key;
 
+    public override string Preview(bool enable) =>
+        "Příkaz: " + Path.GetFileName(enable ? _applyExe : _revertExe) + " " + Shorten(enable ? _applyArgs : _revertArgs);
+
+    private static string Shorten(string text)
+    {
+        text = Regex.Replace(text, @"\s+", " ").Trim();
+        return text.Length > 140 ? text.Substring(0, 137) + "…" : text;
+    }
+
     public override OpState Detect() => _detect();
 
     public override void Apply(TweakBackup backup)
@@ -491,6 +545,8 @@ public sealed class StartupEntryOp : TweakOp
     public StartupEntryOp(string valueName) => _name = valueName;
 
     public override string Key => "RUN:" + _name;
+
+    public override string Preview(bool enable) => "Položka spouštění " + _name + ": " + (enable ? "zakázat" : "vrátit původní stav");
 
     /// <summary>Najde položku Run a vrátí, zda je v HKLM.</summary>
     private bool? FindEntry()
@@ -592,6 +648,9 @@ public sealed class MultiKeyOp : TweakOp
     }
 
     public override string Key => "MULTI:" + _id + ":" + _valueName;
+
+    public override string Preview(bool enable) =>
+        "Registr (více zařízení): hodnota " + _valueName + " → " + (enable ? Text(_on) : (_offDefault == null ? "smazat (výchozí)" : Text(_offDefault)));
 
     private static string Text(object? value) => value is null ? "" : Convert.ToString(value, CultureInfo.InvariantCulture) ?? "";
 
@@ -801,6 +860,9 @@ public sealed class StoreAppOp : TweakOp
     public StoreAppOp(params string[] packageNames) => _packages = packageNames;
 
     public override string Key => "APPX:" + string.Join("+", _packages);
+
+    public override string Preview(bool enable) =>
+        (enable ? "Odinstalovat aplikaci: " : "Aplikace (nelze vrátit odsud): ") + string.Join(", ", _packages);
 
     private static bool HasPackage(string name)
     {
