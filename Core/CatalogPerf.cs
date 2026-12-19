@@ -6,6 +6,44 @@ namespace GasbynOptimizer.Core;
 internal static class CatalogPerf
 {
     private const string Mm = @"SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management";
+    private const string Ifeo = @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options";
+    private const string SearchPolicy = @"SOFTWARE\Policies\Microsoft\Windows\Windows Search";
+
+    private static double RamGb => GC.GetGCMemoryInfo().TotalAvailableMemoryBytes / 1073741824d;
+
+    /// <summary>Hodnota nastavení v aktivním plánu napájení pro síť i baterii (výstup powercfg je lokalizovaný, čtou se jen šestnáctkové hodnoty).</summary>
+    private static OpState PowerCfgIs(string subgroup, string setting, uint value)
+    {
+        var result = Shell.Run(Shell.System32("powercfg.exe"), "/query SCHEME_CURRENT " + subgroup + " " + setting, 15000);
+        if (result.ExitCode != 0) return OpState.Missing;
+        var values = System.Text.RegularExpressions.Regex.Matches(result.Output, "0x[0-9a-fA-F]{8}").Select(m => Convert.ToUInt32(m.Value, 16)).ToList();
+        if (values.Count < 2) return OpState.Off;
+        return values[^1] == value && values[^2] == value ? OpState.On : OpState.Off;
+    }
+
+    private static OpState MemoryCompressionState()
+    {
+        if (RamGb < 15.5) return OpState.Missing;
+        var r = Shell.RunPowerShell("(Get-MMAgent).MemoryCompression", 60000);
+        if (r.Output.Contains("False", StringComparison.OrdinalIgnoreCase)) return OpState.On;
+        return r.Output.Contains("True", StringComparison.OrdinalIgnoreCase) ? OpState.Off : OpState.Missing;
+    }
+
+    private static OpState ReservedStorageState()
+    {
+        var r = Shell.RunPowerShell("(Get-WindowsReservedStorageState).ToString()", 90000);
+        if (r.Output.Contains("Disabled", StringComparison.OrdinalIgnoreCase)) return OpState.On;
+        return r.Output.Contains("Enabled", StringComparison.OrdinalIgnoreCase) ? OpState.Off : OpState.Missing;
+    }
+
+    private static OpState TrimState()
+    {
+        var r = Shell.Run(Shell.System32("fsutil.exe"), "behavior query DisableDeleteNotify", 15000);
+        var m = System.Text.RegularExpressions.Regex.Match(r.Output, @"NTFS\s+DisableDeleteNotify\s*=\s*(\d)");
+        if (!m.Success) m = System.Text.RegularExpressions.Regex.Match(r.Output, @"=\s*(\d)");
+        if (!m.Success) return OpState.Missing;
+        return m.Groups[1].Value == "0" ? OpState.On : OpState.Off;
+    }
 
     public static IReadOnlyList<Tweak> Create()
     {
@@ -13,7 +51,7 @@ internal static class CatalogPerf
         const string push = @"Software\Microsoft\Windows\CurrentVersion\PushNotifications";
         const string notif = @"Software\Microsoft\Windows\CurrentVersion\Notifications\Settings";
 
-        return new List<Tweak>
+        var list = new List<Tweak>
         {
             new()
             {
@@ -61,6 +99,86 @@ internal static class CatalogPerf
             },
             new()
             {
+                Id = "search-index-light", Category = CatalogDisk.CatDisk, IsNew = true, RequiresRestart = false,
+                Name = "Vyhledávací index: šetrný k výkonu",
+                Description = "Indexování souborů poběží s nejnižší prioritou procesoru i disku, nebude se spouštět na baterii a nebude procházet e-maily v Outlooku. Hledání dál funguje a hra ani práce se nezpomalí.",
+                Note = "Je to mírnější varianta než úplné vypnutí indexování (to je samostatná optimalizace). Projeví se po dalším spuštění indexování.",
+                Ops = new TweakOp[]
+                {
+                    Catalog.Hklm(Ifeo + @"\SearchIndexer.exe\PerfOptions", "CpuPriorityClass", 1, null),
+                    Catalog.Hklm(Ifeo + @"\SearchIndexer.exe\PerfOptions", "IoPriority", 0, null),
+                    Catalog.Hklm(SearchPolicy, "PreventIndexOnBattery", 1, null),
+                    Catalog.Hklm(SearchPolicy, "PreventIndexingOutlook", 1, null)
+                }
+            },
+            new()
+            {
+                Id = "cpu-timer-resolution", Category = Catalog.CatGaming, IsNew = true, Experimental = true, RequiresRestart = true, MinBuild = 22000,
+                Name = "Přesný časovač pro hry a nižší zpoždění",
+                Description = "Povolí programům a hrám žádat o přesný systémový časovač pro celý systém. Plynulejší snímky a nižší zpoždění vstupu u her, které si o něj řeknou.",
+                Note = "Jen Windows 11. Procesor se může o něco víc probouzet, takže spotřeba mírně stoupne. Vyžaduje restart.",
+                Ops = new TweakOp[] { Catalog.Hklm(@"SYSTEM\CurrentControlSet\Control\Session Manager\kernel", "GlobalTimerResolutionRequests", 1, null) }
+            },
+            new()
+            {
+                Id = "cpu-cooler", Category = CatalogPower.CatPower, IsNew = true, Experimental = true,
+                Name = "Nižší teploty CPU (omezí Turbo Boost)",
+                Description = "Omezí maximální výkon procesoru na 99 %, čímž se vypne Turbo Boost. Procesor je chladnější, tišší a méně se přehřívá, za cenu nižšího špičkového výkonu.",
+                Note = "Teplota klesne obvykle o 5 až 15 °C. Platí jen pro aktuální plán napájení. U některých procesorů nemusí mít efekt. Pro hry s vysokým FPS nedoporučujeme.",
+                Ops = new TweakOp[]
+                {
+                    new CommandOp("cpu-cooler", () => PowerCfgIs("54533251-82be-4824-96c1-47b60b740d00", "bc5038f7-23e0-4960-96da-33abaf5935ec", 99),
+                        Shell.System32("cmd.exe"), "/c powercfg /setacvalueindex SCHEME_CURRENT 54533251-82be-4824-96c1-47b60b740d00 bc5038f7-23e0-4960-96da-33abaf5935ec 99 && powercfg /setdcvalueindex SCHEME_CURRENT 54533251-82be-4824-96c1-47b60b740d00 bc5038f7-23e0-4960-96da-33abaf5935ec 99 && powercfg /setactive SCHEME_CURRENT",
+                        Shell.System32("cmd.exe"), "/c powercfg /setacvalueindex SCHEME_CURRENT 54533251-82be-4824-96c1-47b60b740d00 bc5038f7-23e0-4960-96da-33abaf5935ec 100 && powercfg /setdcvalueindex SCHEME_CURRENT 54533251-82be-4824-96c1-47b60b740d00 bc5038f7-23e0-4960-96da-33abaf5935ec 100 && powercfg /setactive SCHEME_CURRENT")
+                }
+            },
+            new()
+            {
+                Id = "ram-memory-compression", Category = CatalogPower.CatPower, IsNew = true, Experimental = true, RequiresRestart = true,
+                Name = "RAM: vypnout kompresi paměti (od 16 GB)",
+                Description = "Windows přestane komprimovat obsah paměti. Na PC s dost RAM ušetří procesor a zkrátí zpoždění, paměť se jen víc zaplní.",
+                Note = "Zobrazí se jen na počítačích s 16 GB RAM a více. Vyžaduje restart.",
+                Ops = new TweakOp[]
+                {
+                    new CommandOp("ram-compression", MemoryCompressionState,
+                        Shell.System32("cmd.exe"), "/c powershell -NoProfile -Command \"Disable-MMAgent -mc\"",
+                        Shell.System32("cmd.exe"), "/c powershell -NoProfile -Command \"Enable-MMAgent -mc\"")
+                }
+            },
+            new()
+            {
+                Id = "disk-ntfs-8dot3", Category = CatalogDisk.CatDisk, IsNew = true, Experimental = true, RequiresRestart = true,
+                Name = "Disk: nevytvářet krátké názvy souborů (8.3)",
+                Description = "Windows přestane u každého souboru vytvářet druhý, zastaralý krátký název. Méně zápisů na disk a rychlejší práce se složkami s mnoha soubory.",
+                Note = "Vadí jen velmi starým instalátorům. Už existující krátké názvy zůstanou. Vyžaduje restart.",
+                Ops = new TweakOp[] { Catalog.Hklm(@"SYSTEM\CurrentControlSet\Control\FileSystem", "NtfsDisable8dot3NameCreation", 1, 2) }
+            },
+            new()
+            {
+                Id = "disk-trim", Category = CatalogDisk.CatDisk, IsNew = true, Recommended = true, ApplyOnly = true,
+                Name = "SSD: zapnout TRIM",
+                Description = "Zajistí, že Windows dává SSD vědět o smazaných datech. Disk si udrží rychlost a delší životnost.",
+                Note = "Na většině počítačů je TRIM zapnutý už od instalace, pak se zde zobrazí jako zapnuto.",
+                Ops = new TweakOp[]
+                {
+                    new CommandOp("disk-trim", TrimState, Shell.System32("fsutil.exe"), "behavior set DisableDeleteNotify 0", Shell.System32("fsutil.exe"), "behavior set DisableDeleteNotify 0")
+                }
+            },
+            new()
+            {
+                Id = "disk-reserved-storage", Category = CatalogDisk.CatDisk, IsNew = true, Experimental = true, MinBuild = 19041,
+                Name = "Disk: uvolnit rezervované úložiště Windows (asi 7 GB)",
+                Description = "Windows si na systémovém disku nechává kolem 7 GB pro aktualizace. Vypnutím místo uvolníš.",
+                Note = "Aktualizace Windows pak potřebují při instalaci víc volného místa. Při nedostatku místa může selhat.",
+                Ops = new TweakOp[]
+                {
+                    new CommandOp("reserved-storage", ReservedStorageState,
+                        Shell.System32("cmd.exe"), "/c powershell -NoProfile -Command \"Set-WindowsReservedStorageState -State Disabled\"",
+                        Shell.System32("cmd.exe"), "/c powershell -NoProfile -Command \"Set-WindowsReservedStorageState -State Enabled\"")
+                }
+            },
+            new()
+            {
                 Id = "smart-pagefile", Category = Catalog.CatSystem, Experimental = true, RequiresRestart = true,
                 Name = "Chytrá virtuální paměť podle RAM",
                 Description = "Nastaví pevnou velikost stránkovacího souboru podle tvé paměti RAM a volného místa na disku. Méně sekání při jeho zvětšování a méně chyb „nedostatek paměti“ ve hrách.",
@@ -68,6 +186,20 @@ internal static class CatalogPerf
                 Ops = new TweakOp[] { new SmartPagefileOp() }
             }
         };
+
+        if (RamGb >= 4)
+        {
+            list.Add(new Tweak
+            {
+                Id = "ram-svchost-split", Category = Catalog.CatSystem, IsNew = true, Experimental = true, RequiresRestart = true,
+                Name = "Méně procesů služeb (svchost)",
+                Description = "Windows sloučí služby do menšího počtu procesů svchost. Menší spotřeba RAM a přehlednější Správce úloh.",
+                Note = "Když jedna služba spadne, může s sebou stáhnout i ty, se kterými sdílí proces. Vyžaduje restart.",
+                Ops = new TweakOp[] { Catalog.Hklm(@"SYSTEM\CurrentControlSet\Control", "SvcHostSplitThresholdInKB", (uint)Math.Min(Math.Round(RamGb * 1048576d), uint.MaxValue), null) }
+            });
+        }
+
+        return list;
     }
 }
 
