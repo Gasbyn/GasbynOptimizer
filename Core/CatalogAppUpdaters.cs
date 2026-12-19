@@ -130,7 +130,7 @@ internal static class CatalogAppUpdaters
             },
             new()
             {
-                Id = "game-priority-apps", Category = Catalog.CatGaming, Experimental = true, RequiresRestart = false,
+                Id = "game-priority-apps", Category = Catalog.CatGaming, Experimental = true, RequiresRestart = false, IsNew = true,
                 Name = "Priorita pro známé aplikace",
                 Description = "Vysoká priorita pro OBS, Streamlabs a známé hry: Fortnite, Roblox, Minecraft, CS2, Valorant, GTA V, Rocket League, EA FC, Elden Ring, Apex, Call of Duty a další.",
                 Note = "Experimentální: u Minecraftu Java se priorita nastaví všem programům javaw.exe. Anti-cheaty (Vanguard, Easy Anti-Cheat) by to neměly blokovat, ale je to zásah do nastavení spouštění, takže při problémech vypni. Projeví se po dalším spuštění programu.",

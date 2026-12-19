@@ -61,7 +61,7 @@ jobs:
           } else {
             $tags = @(gh api "repos/$env:GITHUB_REPOSITORY/releases?per_page=100" --paginate --jq '.[].tag_name')
             # Stabilní vydání jsou v2.0.0.N (v2.0.0 byl základ, další vydání začínají na v2.0.0.6, aktuálně 2.0.0.225). Betaverze v2.0.b1.N se nepočítají.
-            $max = 235
+            $max = 236
             foreach ($t in $tags) {
               $m = [regex]::Match([string]$t, '^v2\.0\.0\.(\d+)$')
               if ($m.Success -and [int]$m.Groups[1].Value -gt $max) { $max = [int]$m.Groups[1].Value }
@@ -172,6 +172,9 @@ jobs:
           $fields = @()
           $notes = (Get-Content RELEASE_NOTES.md -Raw).Trim()
           $description = "**Nová verze je venku.** Aplikace se aktualizuje sama, nebo si ji můžeš stáhnout ručně.`n`n[📥 Stáhnout instalátor]($releaseUrl)"
+
+          $srcCheck = Get-Content Core/Changelog.cs -Raw -Encoding UTF8
+          if (-not [regex]::IsMatch($srcCheck, 'new\("' + [regex]::Escape($ver) + '",')) { Write-Host 'Tichá verze bez záznamu v Update logu, na Discord se neposílá.'; exit 0 }
 
           try {
             # Seznam změn se čte z Core/Changelog.cs, takže text na Discordu je stejný jako v Update logu v aplikaci.

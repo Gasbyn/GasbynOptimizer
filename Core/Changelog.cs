@@ -16,17 +16,6 @@ public static class Changelog
 
     public static readonly IReadOnlyList<ChangeEntry> Entries = new List<ChangeEntry>
     {
-        new("2.0.0.236", new DateTime(2026, 12, 19, 15, 0, 0), new[]
-        {
-            Add("Vyhledávací index: šetrný k výkonu", "Indexování souborů poběží s nejnižší prioritou procesoru i disku a nebude zatěžovat baterii. Hledání funguje dál."),
-            Add("Přesný časovač pro hry", "Hry si mohou vyžádat přesný systémový časovač – plynulejší snímky a nižší zpoždění (Windows 11)."),
-            Add("Nižší teploty CPU", "Omezí Turbo Boost na 99 % výkonu – chladnější a tišší procesor."),
-            Add("RAM: vypnout kompresi paměti", "Na PC s 16 GB RAM a více ušetří procesor a zkrátí zpoždění."),
-            Add("Méně procesů svchost", "Služby se sloučí do menšího počtu procesů podle velikosti RAM."),
-            Add("Disk: vypnout krátké názvy 8.3", "Méně zápisů na disk a rychlejší práce s mnoha soubory."),
-            Add("SSD: zapnout TRIM", "Zajistí správné uvolňování smazaných dat na SSD."),
-            Add("Disk: uvolnit rezervované úložiště", "Uvolní asi 7 GB vyhrazených pro aktualizace Windows.")
-        }),
         new("2.0.0.233", new DateTime(2026, 12, 18, 15, 0, 0), new[]
         {
             Chg("Zakázat vypínání zařízení", "Opravena chyba „Windows nedovolilo změnit řízení spotřeby“: u zařízení, která změnu převezmou až po restartu (např. síťová karta), se už nehlásí chyba."),

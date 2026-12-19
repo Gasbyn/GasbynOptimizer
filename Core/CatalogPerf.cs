@@ -99,7 +99,7 @@ internal static class CatalogPerf
             },
             new()
             {
-                Id = "search-index-light", Category = CatalogDisk.CatDisk, IsNew = true, RequiresRestart = false,
+                Id = "search-index-light", Category = CatalogDisk.CatDisk, RequiresRestart = false,
                 Name = "Vyhledávací index: šetrný k výkonu",
                 Description = "Indexování souborů poběží s nejnižší prioritou procesoru i disku, nebude se spouštět na baterii a nebude procházet e-maily v Outlooku. Hledání dál funguje a hra ani práce se nezpomalí.",
                 Note = "Je to mírnější varianta než úplné vypnutí indexování (to je samostatná optimalizace). Projeví se po dalším spuštění indexování.",
@@ -113,7 +113,7 @@ internal static class CatalogPerf
             },
             new()
             {
-                Id = "cpu-timer-resolution", Category = Catalog.CatGaming, IsNew = true, Experimental = true, RequiresRestart = true, MinBuild = 22000,
+                Id = "cpu-timer-resolution", Category = Catalog.CatGaming, Experimental = true, RequiresRestart = true, MinBuild = 22000,
                 Name = "Přesný časovač pro hry a nižší zpoždění",
                 Description = "Povolí programům a hrám žádat o přesný systémový časovač pro celý systém. Plynulejší snímky a nižší zpoždění vstupu u her, které si o něj řeknou.",
                 Note = "Jen Windows 11. Procesor se může o něco víc probouzet, takže spotřeba mírně stoupne. Vyžaduje restart.",
@@ -121,7 +121,7 @@ internal static class CatalogPerf
             },
             new()
             {
-                Id = "cpu-cooler", Category = CatalogPower.CatPower, IsNew = true, Experimental = true,
+                Id = "cpu-cooler", Category = CatalogPower.CatPower, Experimental = true,
                 Name = "Nižší teploty CPU (omezí Turbo Boost)",
                 Description = "Omezí maximální výkon procesoru na 99 %, čímž se vypne Turbo Boost. Procesor je chladnější, tišší a méně se přehřívá, za cenu nižšího špičkového výkonu.",
                 Note = "Teplota klesne obvykle o 5 až 15 °C. Platí jen pro aktuální plán napájení. U některých procesorů nemusí mít efekt. Pro hry s vysokým FPS nedoporučujeme.",
@@ -134,7 +134,7 @@ internal static class CatalogPerf
             },
             new()
             {
-                Id = "ram-memory-compression", Category = CatalogPower.CatPower, IsNew = true, Experimental = true, RequiresRestart = true,
+                Id = "ram-memory-compression", Category = CatalogPower.CatPower, Experimental = true, RequiresRestart = true,
                 Name = "RAM: vypnout kompresi paměti (od 16 GB)",
                 Description = "Windows přestane komprimovat obsah paměti. Na PC s dost RAM ušetří procesor a zkrátí zpoždění, paměť se jen víc zaplní.",
                 Note = "Zobrazí se jen na počítačích s 16 GB RAM a více. Vyžaduje restart.",
@@ -147,7 +147,7 @@ internal static class CatalogPerf
             },
             new()
             {
-                Id = "disk-ntfs-8dot3", Category = CatalogDisk.CatDisk, IsNew = true, Experimental = true, RequiresRestart = true,
+                Id = "disk-ntfs-8dot3", Category = CatalogDisk.CatDisk, Experimental = true, RequiresRestart = true,
                 Name = "Disk: nevytvářet krátké názvy souborů (8.3)",
                 Description = "Windows přestane u každého souboru vytvářet druhý, zastaralý krátký název. Méně zápisů na disk a rychlejší práce se složkami s mnoha soubory.",
                 Note = "Vadí jen velmi starým instalátorům. Už existující krátké názvy zůstanou. Vyžaduje restart.",
@@ -155,7 +155,7 @@ internal static class CatalogPerf
             },
             new()
             {
-                Id = "disk-trim", Category = CatalogDisk.CatDisk, IsNew = true, Recommended = true, ApplyOnly = true,
+                Id = "disk-trim", Category = CatalogDisk.CatDisk, Recommended = true, ApplyOnly = true,
                 Name = "SSD: zapnout TRIM",
                 Description = "Zajistí, že Windows dává SSD vědět o smazaných datech. Disk si udrží rychlost a delší životnost.",
                 Note = "Na většině počítačů je TRIM zapnutý už od instalace, pak se zde zobrazí jako zapnuto.",
@@ -166,7 +166,7 @@ internal static class CatalogPerf
             },
             new()
             {
-                Id = "disk-reserved-storage", Category = CatalogDisk.CatDisk, IsNew = true, Experimental = true, MinBuild = 19041,
+                Id = "disk-reserved-storage", Category = CatalogDisk.CatDisk, Experimental = true, MinBuild = 19041,
                 Name = "Disk: uvolnit rezervované úložiště Windows (asi 7 GB)",
                 Description = "Windows si na systémovém disku nechává kolem 7 GB pro aktualizace. Vypnutím místo uvolníš.",
                 Note = "Aktualizace Windows pak potřebují při instalaci víc volného místa. Při nedostatku místa může selhat.",
@@ -191,7 +191,7 @@ internal static class CatalogPerf
         {
             list.Add(new Tweak
             {
-                Id = "ram-svchost-split", Category = Catalog.CatSystem, IsNew = true, Experimental = true, RequiresRestart = true,
+                Id = "ram-svchost-split", Category = Catalog.CatSystem, Experimental = true, RequiresRestart = true,
                 Name = "Méně procesů služeb (svchost)",
                 Description = "Windows sloučí služby do menšího počtu procesů svchost. Menší spotřeba RAM a přehlednější Správce úloh.",
                 Note = "Když jedna služba spadne, může s sebou stáhnout i ty, se kterými sdílí proces. Vyžaduje restart.",

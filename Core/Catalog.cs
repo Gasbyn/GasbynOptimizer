@@ -109,7 +109,8 @@ public static class Catalog
         ["amd-crash-defender"] = NewSystem,
         ["nvidia-telemetry"] = NewPrivacy,
         ["intel-usage-report"] = NewPrivacy,
-        ["power-devices-all"] = NewSystem
+        ["power-devices-all"] = NewSystem,
+        ["wsearch"] = NewDisk
     };
 
     private static IReadOnlyList<Tweak> AllRaw() => Base().Concat(CatalogExtra.Create()).Concat(CatalogFonts.Create()).Concat(CatalogHardware.Create()).Concat(CatalogPower.Create()).Concat(CatalogAdvanced.Create()).Concat(CatalogMore.Create()).Concat(CatalogDebloat.Create()).Concat(CatalogNetwork.Create()).Concat(CatalogGpu.Create()).Concat(CatalogV27.Create()).Concat(CatalogDisk.Create()).Concat(CatalogWifi.Create()).Concat(CatalogCamera.Create()).Concat(CatalogAppUpdaters.Create()).Concat(CatalogMedia.Create()).Concat(CatalogPerf.Create()).ToList();
