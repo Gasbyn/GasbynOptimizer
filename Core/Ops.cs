@@ -492,10 +492,14 @@ public sealed class CommandOp : TweakOp
 
     public override string Key => "CMD:" + _key;
 
-    public override string Preview(bool enable) =>
-        "Příkaz: " + Path.GetFileName(enable ? _applyExe : _revertExe) + " " + Shorten(enable ? _applyArgs : _revertArgs);
+    public override string Preview(bool enable)
+    {
+        var args = enable ? _applyArgs : _revertArgs;
+        if (args.StartsWith("@@PS@@", StringComparison.Ordinal)) return "Příkaz: skript PowerShellu (" + _key + ")";
+        return "Příkaz: " + Path.GetFileName(enable ? _applyExe : _revertExe) + " " + ShortArgs(args);
+    }
 
-    private static string Shorten(string text)
+    private static string ShortArgs(string text)
     {
         text = Regex.Replace(text, @"\s+", " ").Trim();
         return text.Length > 140 ? text.Substring(0, 137) + "…" : text;
