@@ -206,7 +206,15 @@ public partial class OptimizerWindow
         HideBusy();
 
         _apps.Clear();
-        foreach (var app in list) _apps.Add(app);
+        NewTracker.Begin("apps");
+        foreach (var app in list)
+        {
+            app.IsNewInstall = NewTracker.Check("apps", app.Name, "") == Badge.New;
+            _apps.Add(app);
+        }
+        NewTracker.Commit("apps");
+        _maintFresh = _apps.Count(a => a.IsNewInstall) + _startupFresh;
+        UpdateNavBadges();
 
         if (_appsView == null)
         {

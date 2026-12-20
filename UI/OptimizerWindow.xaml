@@ -56,6 +56,10 @@
                                     CornerRadius="4" Padding="6,1" Margin="6,0,0,0" VerticalAlignment="Center">
                                 <TextBlock Text="NOVÉ" FontSize="10" FontWeight="Bold" Foreground="#5AB0FF"/>
                             </Border>
+                            <Border x:Name="UpdatedBadge" Visibility="Collapsed" Background="#0F2B2B"
+                                    CornerRadius="4" Padding="6,1" Margin="6,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="UPRAVENO" FontSize="10" FontWeight="Bold" Foreground="#3DD6C6"/>
+                            </Border>
                             <Border x:Name="ExperimentalBadge" Visibility="Collapsed" Background="#231A33"
                                     CornerRadius="4" Padding="6,1" Margin="6,0,0,0" VerticalAlignment="Center">
                                 <TextBlock Text="EXPERIMENTÁLNÍ" FontSize="10" FontWeight="Bold" Foreground="#B88CFF"/>
@@ -106,6 +110,9 @@
                 </DataTrigger>
                 <DataTrigger Binding="{Binding IsNew}" Value="True">
                     <Setter TargetName="NewBadge" Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsUpdated}" Value="True">
+                    <Setter TargetName="UpdatedBadge" Property="Visibility" Value="Visible"/>
                 </DataTrigger>
                 <DataTrigger Binding="{Binding IsExperimental}" Value="True">
                     <Setter TargetName="ExperimentalBadge" Property="Visibility" Value="Visible"/>
@@ -487,6 +494,9 @@
                                                 <StackPanel Grid.Column="1" Margin="0,0,16,0" VerticalAlignment="Center">
                                                     <StackPanel Orientation="Horizontal">
                                                         <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" TextTrimming="CharacterEllipsis"/>
+                                                        <Border Visibility="{Binding NewVisibility}" Background="#0F2236" CornerRadius="4" Padding="6,1" Margin="10,0,0,0" VerticalAlignment="Center">
+                                                            <TextBlock Text="NOVÉ" FontSize="10" FontWeight="Bold" Foreground="#5AB0FF"/>
+                                                        </Border>
                                                         <Border Visibility="{Binding UnusedVisibility}" Background="#10281E" CornerRadius="4" Padding="6,1" Margin="10,0,0,0" VerticalAlignment="Center">
                                                             <TextBlock Text="DOPORUČENO" FontSize="10" FontWeight="Bold" Foreground="{StaticResource GreenBrush}"/>
                                                         </Border>

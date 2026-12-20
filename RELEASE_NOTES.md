@@ -1,1 +1,1 @@
-Náhled změn před použitím optimalizace v pokročilém režimu.
+Chytrý štítek NOVÉ a UPRAVENO podle posledního spuštění.

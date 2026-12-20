@@ -160,6 +160,11 @@ public partial class OptimizerWindow
                                 (_newerByName.Count > 0 ? "  ·  s novější verzí: " + _newerByName.Count : "") +
                                 (list.Count > shown.Count ? "  ·  zobrazeno prvních " + shown.Count : "");
 
+        NewTracker.Begin("drivers");
+        var driverBadges = new Dictionary<InstalledDriver, Badge>();
+        foreach (var d in list) driverBadges[d] = NewTracker.Check("drivers", d.Class + "|" + d.Name, d.Version);
+        NewTracker.Commit("drivers");
+
         foreach (var d in shown)
         {
             string status;
@@ -169,6 +174,8 @@ public partial class OptimizerWindow
             else { status = "aktuální"; brush = "GreenBrush"; }
 
             var text = new TextBlock { FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8), Foreground = (Brush)FindResource("MutedBrush") };
+            if (driverBadges.TryGetValue(d, out var driverBadge) && driverBadge != Badge.None)
+                text.Inlines.Add(new System.Windows.Documents.Run((driverBadge == Badge.New ? L.T("NOVÉ") : L.T("NOVÁ VERZE")) + "  ") { Foreground = new SolidColorBrush(driverBadge == Badge.New ? Color.FromRgb(0x5A, 0xB0, 0xFF) : Color.FromRgb(0x3D, 0xD6, 0xC6)), FontWeight = FontWeights.Bold, FontSize = 11 });
             text.Inlines.Add(new System.Windows.Documents.Run(d.Name) { Foreground = (Brush)FindResource("TextBrush"), FontWeight = FontWeights.SemiBold });
             text.Inlines.Add(new System.Windows.Documents.LineBreak());
             text.Inlines.Add(new System.Windows.Documents.Run((d.Manufacturer.Length > 0 ? d.Manufacturer + "  ·  " : "") + (d.Class.Length > 0 ? d.Class + "  ·  " : "") +

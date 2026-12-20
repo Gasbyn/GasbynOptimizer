@@ -28,7 +28,6 @@ public sealed class TweakItem : INotifyPropertyChanged
         SearchDoc.Add(tweak.Note, 2);
         if (recommended) SearchDoc.Add("doporučeno doporučené recommended", 6);
         SearchDoc.Add(tweak.Detail, 1);
-        if (tweak.IsNew) SearchDoc.Add("nové nový nová new", 6);
         if (tweak.Experimental) SearchDoc.Add("experimentální experimental", 6);
     }
 
@@ -58,7 +57,24 @@ public sealed class TweakItem : INotifyPropertyChanged
     public bool IsExperimental => Tweak.Experimental;
     public bool IsApplyOnly => Tweak.ApplyOnly;
     public string ApplyText => IsOn ? (Tweak.DoneText ?? "Zapnuto") : (Tweak.ApplyOnly && Tweak.DoneText != null ? "Odinstalovat" : "Použít");
-    public bool IsNew => Tweak.IsNew;
+    private Badge _badge;
+
+    /// <summary>Chytrý štítek: nové nebo upravené od posledního spuštění (viz NewTracker).</summary>
+    public Badge Badge => _badge;
+    public bool IsNew => _badge == Badge.New;
+    public bool IsUpdated => _badge == Badge.Updated;
+    public bool IsFresh => _badge != Badge.None;
+
+    public void SetBadge(Badge value)
+    {
+        if (_badge == value) return;
+        _badge = value;
+        if (value != Badge.None) SearchDoc.Add("nové nový nová upravené upraveno new updated", 6);
+        Raise(nameof(Badge));
+        Raise(nameof(IsNew));
+        Raise(nameof(IsUpdated));
+        Raise(nameof(IsFresh));
+    }
 
     /// <summary>Doporučeno pro tento počítač (podle hardwaru a Windows).</summary>
     public bool IsRecommended { get; }

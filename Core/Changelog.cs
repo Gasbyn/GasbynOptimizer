@@ -16,6 +16,10 @@ public static class Changelog
 
     public static readonly IReadOnlyList<ChangeEntry> Entries = new List<ChangeEntry>
     {
+        new("2.0.0.239", new DateTime(2026, 12, 20, 22, 0, 0), new[]
+        {
+            Add("Chytrý štítek NOVÉ a UPRAVENO", "Štítek se ukáže jen u toho, co je nové nebo se změnilo od tvého posledního spuštění: optimalizace, nově nainstalované aplikace, nové nebo změněné položky spouštění, ovladače s novou verzí i nové funkce. U kategorií v levém panelu je číslo, kolik tam toho je. Štítek zmizí, jakmile optimalizaci použiješ, a po dalším spuštění už se neukazuje.")
+        }),
         new("2.0.0.238", new DateTime(2026, 12, 19, 15, 30, 0), new[]
         {
             Add("Náhled změn před použitím", "V pokročilém režimu se před zapnutím nebo vypnutím optimalizace ukáže, co přesně se změní (klíče registru, služby, úlohy, příkazy) a můžeš to potvrdit. Jde vypnout přepínačem „Náhled změn“ nad seznamem.")

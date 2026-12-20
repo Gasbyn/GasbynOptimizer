@@ -36,6 +36,9 @@ public sealed class Tweak
     /// <summary>Nově přidaná optimalizace (filtr Nové).</summary>
     public bool IsNew { get; init; }
 
+    /// <summary>Zvýšením čísla se optimalizace po příštím spuštění označí jako UPRAVENO (i když se nezměnil text ani klíče).</summary>
+    public int Rev { get; init; }
+
     /// <summary>Po zjištění, že optimalizace přestala platit (nová verze služby aplikace), se při samokontrole tiše zapne znovu.</summary>
     public bool AutoReapply { get; init; }
 

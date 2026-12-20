@@ -61,8 +61,14 @@ public partial class OptimizerWindow : Window
         }
         catch (Exception ex) { Log.Write("Chytrý detektor selhal: " + ex.Message); }
 
+        NewTracker.Load(_settings.LastSeenVersion);
+        NewTracker.Begin("tweak");
+
         foreach (var tweak in orderedList)
         {
+            // Otisk se počítá z pevných údajů optimalizace (ne z textu doplněného podle tohoto PC), změna otisku = UPRAVENO.
+            var badge = NewTracker.Check("tweak", tweak.Id, NewTracker.Hash(tweak.Name, tweak.Description, tweak.Note, tweak.Detail,
+                tweak.Category, tweak.Rev.ToString(), string.Join("|", tweak.Ops.Select(o => o.Key))));
             var state = states.TryGetValue(tweak.Id, out var known) ? known : TweakState.Off;
             var reason = service.UnsupportedReason(tweak, profile);
             var recommended = service.IsRecommended(tweak, profile);
@@ -71,8 +77,11 @@ public partial class OptimizerWindow : Window
                 recommended = true;
                 tweak.Detail = (tweak.Detail.Length > 0 ? tweak.Detail + "\n\n" : "") + "Doporučeno pro tento počítač: " + smartAdvice.ReasonText;
             }
-            _items.Add(new TweakItem(tweak, state, reason, recommended, _settings.AdvancedMode));
+            var added = new TweakItem(tweak, state, reason, recommended, _settings.AdvancedMode);
+            added.SetBadge(badge);
+            _items.Add(added);
         }
+        NewTracker.Commit("tweak");
 
         _view = CollectionViewSource.GetDefaultView(_items);
         _view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(TweakItem.Category)));
@@ -93,6 +102,7 @@ public partial class OptimizerWindow : Window
                 ? "Verze " + version.Major + "." + version.Minor + ".b" + version.Build + "." + version.Revision
                 : "Verze " + version.Major + "." + version.Minor + "." + Math.Max(version.Build, 0) + "." + Math.Max(version.Revision, 0);
         BuildNav();
+        UpdateNavBadges();
         AutoRestoreCheck.IsChecked = _settings.AutoRestorePoint;
         AdvancedCheck.IsChecked = _settings.AdvancedMode;
         SyncAdvancedFilters(true);
@@ -103,6 +113,8 @@ public partial class OptimizerWindow : Window
 
         UpdateCounts();
         BuildExtras();
+        Badges.ApplyFeatures(this);
+        UpdateNavBadges();
         L.Apply(this);
         SourceInitialized += (_, _) => { WindowPlacement.Restore(this, _settings); EnableDarkTitleBar(); };
         Closing += (_, _) => WindowPlacement.Save(this, _settings);
@@ -168,8 +180,28 @@ public partial class OptimizerWindow : Window
         icon.VerticalAlignment = VerticalAlignment.Center;
         panel.Children.Add(icon);
         panel.Children.Add(new TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
+        var count = Badges.Count(0);
+        panel.Children.Add(count);
+        NavCounts[tag] = count;
         return panel;
     }
+
+    private static readonly Dictionary<string, Border> NavCounts = new();
+
+    /// <summary>Čísla u položek levého panelu: kolik je tam nových nebo upravených věcí od posledního spuštění.</summary>
+    private void UpdateNavBadges()
+    {
+        foreach (var (tag, pill) in NavCounts)
+        {
+            if (tag.StartsWith('#')) continue;
+            var count = _items.Count(i => i.IsFresh && i.Category != Catalog.NewApps && (tag.Length == 0 || i.Category == tag));
+            Badges.SetCount(pill, count);
+        }
+        if (NavCounts.TryGetValue("#maint", out var maint))
+            Badges.SetCount(maint, _maintFresh + _items.Count(i => i.IsFresh && i.Category == Catalog.NewApps));
+    }
+
+    private int _maintFresh;
 
     private RadioButton AddNav(string text, string tag, bool selected)
     {
@@ -395,7 +427,7 @@ public partial class OptimizerWindow : Window
             case "on" when !item.IsOn: return false;
             case "off" when item.IsOn: return false;
             case "rec" when !item.IsRecommended: return false;
-            case "new" when !item.IsNew: return false;
+            case "new" when !item.IsFresh: return false;
             case "exp" when !item.IsExperimental: return false;
         }
 
@@ -576,6 +608,10 @@ public partial class OptimizerWindow : Window
 
             // Pokročilý režim: ukázat, co přesně se změní, a nechat potvrdit.
             if (_settings.AdvancedMode && _settings.PreviewChanges && !ConfirmPreview(item, enable)) return;
+
+            // Uživatel si optimalizaci všiml a použil ji, štítek NOVÉ už nepotřebuje.
+            item.SetBadge(Badge.None);
+            UpdateNavBadges();
 
             // Zapnuto -> vrátit původní stav. Vypnuto nebo částečně -> zapnout celé.
             await RunToggleAsync(item, enable);

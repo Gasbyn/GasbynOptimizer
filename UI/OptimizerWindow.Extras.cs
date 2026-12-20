@@ -303,9 +303,22 @@ public partial class OptimizerWindow
         _startupList.Children.Clear();
         UpdateStartupInfo(list);
 
+        NewTracker.Begin("startup");
+        var fresh = 0;
         foreach (var entry in list)
         {
+            var startupBadge = NewTracker.Check("startup", entry.Source + "|" + entry.Name, entry.Command);
+            if (startupBadge != Badge.None) fresh++;
             var card = MakeCard(entry.Name, "", out var body, 8);
+            if (startupBadge != Badge.None)
+            {
+                var title = body.Children[0];
+                body.Children.RemoveAt(0);
+                var row = new StackPanel { Orientation = Orientation.Horizontal };
+                row.Children.Add(title);
+                row.Children.Add(Badges.Pill(startupBadge, "ZMĚNĚNO"));
+                body.Children.Insert(0, row);
+            }
             var command = entry.Command.Length > 140 ? entry.Command[..140] + "…" : entry.Command;
             body.Children.Add(new TextBlock
             {
@@ -337,8 +350,14 @@ public partial class OptimizerWindow
             body.Children.Add(check);
             _startupList.Children.Add(card);
         }
+        NewTracker.Commit("startup");
+        _startupFresh = fresh;
+        _maintFresh = _apps.Count(a => a.IsNewInstall) + _startupFresh;
+        UpdateNavBadges();
         L.Apply(_startupList);
     }
+
+    private int _startupFresh;
 
     private void UpdateStartupInfo(List<StartupEntry> list)
     {

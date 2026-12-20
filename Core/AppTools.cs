@@ -42,6 +42,11 @@ public sealed record InstalledApp(string Name, string Publisher, string Version,
 
     public bool IsUnused => UnusedDays >= UnusedThresholdDays;
 
+    /// <summary>Nainstalováno od posledního spuštění aplikace (chytrý štítek NOVÉ).</summary>
+    public bool IsNewInstall { get; set; }
+
+    public System.Windows.Visibility NewVisibility => IsNewInstall ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
+
     public System.Windows.Visibility UnusedVisibility => IsUnused ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
 
     public string UsageText => UnusedDays is { } d
