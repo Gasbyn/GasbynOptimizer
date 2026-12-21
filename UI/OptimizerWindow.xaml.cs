@@ -113,6 +113,7 @@ public partial class OptimizerWindow : Window
 
         UpdateCounts();
         BuildExtras();
+        BuildNvidiaCard();
         Badges.ApplyFeatures(this);
         UpdateNavBadges();
         L.Apply(this);
@@ -355,6 +356,7 @@ public partial class OptimizerWindow : Window
         _enterIndex = 0;
         _view.Refresh();
         UpdateNoResults();
+        UpdateNvVisibility();
         Dispatcher.BeginInvoke(new Action(() => _animateNext = false), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
     }
 

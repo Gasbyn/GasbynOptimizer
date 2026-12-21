@@ -16,6 +16,11 @@ public static class Changelog
 
     public static readonly IReadOnlyList<ChangeEntry> Entries = new List<ChangeEntry>
     {
+        new("2.0.0.240", new DateTime(2026, 12, 21, 14, 0, 0), new[]
+        {
+            Add("Profil grafiky NVIDIA: Základní, Moderated, Maximum", "Přepínač nad seznamem optimalizací (jen s grafikou NVIDIA) nastaví ovladač jako NVIDIA Profile Inspector. Moderated: nižší zpoždění bez ztráty kvality. Maximum: nejvyšší výkon a nejnižší zpoždění. Základní vrátí původní hodnoty."),
+            Add("Fortnite profil zapnout nebo vypnout", "Samostatné tlačítko pod přepínačem nastaví ovladač speciálně pro Fortnite (maximální výkon GPU, neomezená shader cache, nižší zpoždění).")
+        }),
         new("2.0.0.239", new DateTime(2026, 12, 20, 22, 0, 0), new[]
         {
             Add("Chytrý štítek NOVÉ a UPRAVENO", "Štítek se ukáže jen u toho, co je nové nebo se změnilo od tvého posledního spuštění: optimalizace, nově nainstalované aplikace, nové nebo změněné položky spouštění, ovladače s novou verzí i nové funkce. U kategorií v levém panelu je číslo, kolik tam toho je. Štítek zmizí, jakmile optimalizaci použiješ, a po dalším spuštění už se neukazuje.")

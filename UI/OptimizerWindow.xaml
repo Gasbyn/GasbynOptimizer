@@ -302,7 +302,7 @@
                         </WrapPanel>
                     </StackPanel>
 
-                    <Border Grid.Row="2" x:Name="RestartBanner" Visibility="Collapsed" Background="{StaticResource OrangeSoftBrush}"
+                    <StackPanel Grid.Row="2"><StackPanel x:Name="NvHost" Visibility="Collapsed" Margin="0,0,6,0"/><Border x:Name="RestartBanner" Visibility="Collapsed" Background="{StaticResource OrangeSoftBrush}"
                             BorderBrush="{StaticResource OrangeBrush}" BorderThickness="1" CornerRadius="8" Padding="16,10" Margin="0,0,6,12">
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -314,7 +314,7 @@
                             <Button Grid.Column="1" Style="{StaticResource PrimaryButton}" Content="Restartovat nyní" Padding="14,7"
                                     Margin="16,0,0,0" Click="Restart_Click"/>
                         </Grid>
-                    </Border>
+                    </Border></StackPanel>
 
                     <StackPanel Grid.Row="3" x:Name="NoResults" Visibility="Collapsed" Margin="2,24,0,0" VerticalAlignment="Top">
                         <TextBlock x:Name="NoResultsText" Foreground="{StaticResource MutedBrush}" FontSize="14" TextWrapping="Wrap"/>

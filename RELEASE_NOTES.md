@@ -1,1 +1,1 @@
-Chytrý štítek NOVÉ a UPRAVENO podle posledního spuštění.
+Profil grafiky NVIDIA (Základní, Moderated, Maximum) a profil pro Fortnite.
