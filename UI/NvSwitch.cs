@@ -78,6 +78,7 @@ internal sealed class NvSwitch : Border
             _move.X = _index * Segment;
         };
         Colorize(0);
+        IsEnabledChanged += (_, _) => Opacity = IsEnabled ? 1 : 0.55;
     }
 
     private double Segment => _grid.ActualWidth <= 0 ? 0 : _grid.ActualWidth / _labels.Length;
@@ -155,6 +156,4 @@ internal sealed class NvSwitch : Border
         Colorize(_index);
     }
 
-    protected override void OnIsEnabledChanged(DependencyPropertyChangedEventArgs e) =>
-        Opacity = IsEnabled ? 1 : 0.55;
 }
