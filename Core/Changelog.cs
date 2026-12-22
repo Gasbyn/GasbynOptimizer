@@ -21,6 +21,12 @@ public static class Changelog
             Add("Profil grafiky NVIDIA: Základní, Moderated, Maximum", "Přepínač nad seznamem optimalizací (jen s grafikou NVIDIA) nastaví ovladač jako NVIDIA Profile Inspector. Moderated: nižší zpoždění bez ztráty kvality. Maximum: nejvyšší výkon a nejnižší zpoždění. Základní vrátí původní hodnoty."),
             Add("Fortnite profil zapnout nebo vypnout", "Samostatné tlačítko pod přepínačem nastaví ovladač speciálně pro Fortnite (maximální výkon GPU, neomezená shader cache, nižší zpoždění).")
         }),
+        new("2.0.0.242", new DateTime(2026, 12, 22, 9, 40, 0), new[]
+        {
+            Add("Profil grafiky NVIDIA je v seznamu optimalizací", "Karta se Základní, Moderated a Maximum a profilem Fortnite se posouvá spolu s ostatními optimalizacemi v kategorii Výkon a hry. Přepínač jde ovládat myší, tažením i šipkami."),
+            Add("Ovládání klávesnicí", "Gasbyn Optimizer jde ovládat jako Windows: Tab a Shift+Tab procházejí prvky, šipky se pohybují mezi kategoriemi a optimalizacemi, Mezerník nebo Enter přepíná, Ctrl+F vyhledává. Aktivní prvek je zvýrazněný."),
+            Add("Další aplikace: Steam, CurseForge a launchery", "Nespouštět se se systémem: CurseForge, Overwolf, Battle.net, GOG Galaxy, EA app, Ubisoft Connect, Riot Client, Wallpaper Engine, Logitech G HUB, iCUE, Razer Synapse, Telegram, Slack, Teams, Zoom a Skype. Navíc nižší priorita herních launcherů při hraní. V běžném režimu se ukážou jen u aplikací, které program najde.")
+        }),
         new("2.0.0.239", new DateTime(2026, 12, 20, 22, 0, 0), new[]
         {
             Add("Chytrý štítek NOVÉ a UPRAVENO", "Štítek se ukáže jen u toho, co je nové nebo se změnilo od tvého posledního spuštění: optimalizace, nově nainstalované aplikace, nové nebo změněné položky spouštění, ovladače s novou verzí i nové funkce. U kategorií v levém panelu je číslo, kolik tam toho je. Štítek zmizí, jakmile optimalizaci použiješ, a po dalším spuštění už se neukazuje.")

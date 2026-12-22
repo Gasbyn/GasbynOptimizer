@@ -24,6 +24,14 @@ internal static class CatalogGpu
         {
             new()
             {
+                Id = "nvidia-profile", Category = CatalogHardware.CatHardware, ApplyOnly = true,
+                Requires = Needs.Nvidia, RecommendWhen = p => false,
+                Name = "Profil grafiky NVIDIA: Základní, Moderated, Maximum, Fortnite",
+                Description = "Nastaví ovladač NVIDIA jako NVIDIA Profile Inspector: zpoždění, V-Sync, filtrování textur, shader cache, rBAR. Přepínač tři úrovní a samostatný profil pro Fortnite.",
+                Ops = new TweakOp[] { new CustomCardOp("nvidia-profile") }
+            },
+            new()
+            {
                 Id = "nv-max-performance", Category = CatalogHardware.CatHardware, Experimental = true, RequiresRestart = true,
                 Requires = Needs.Nvidia, RecommendWhen = p => false,
                 Name = "NVIDIA: maximální výkon grafiky (PowerMizer)",

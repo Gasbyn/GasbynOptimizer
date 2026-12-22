@@ -8,6 +8,18 @@ namespace GasbynOptimizer.Core;
 public enum OpState { On, Off, Missing }
 
 /// <summary>Jedna dílčí změna uvnitř optimalizace. Umí zjistit stav, zapnout a vrátit zpět.</summary>
+/// <summary>Zástupná operace pro kartu s vlastním ovládáním (profil grafiky NVIDIA): nic nemění, jen drží kartu v seznamu optimalizací.</summary>
+public sealed class CustomCardOp : TweakOp
+{
+    private readonly string _key;
+    public CustomCardOp(string key) => _key = key;
+    public override string Key => "CARD:" + _key;
+    public override OpState Detect() => OpState.Off;
+    public override void Apply(TweakBackup backup) { }
+    public override void Revert(TweakBackup backup) { }
+    public override string Preview(bool enable) => "Tato karta má vlastní ovládání, přepínač se nepoužívá.";
+}
+
 public abstract class TweakOp
 {
     /// <summary>Unikátní klíč v rámci optimalizace, pod kterým se ukládá záloha původní hodnoty.</summary>

@@ -38,6 +38,8 @@ internal sealed class NvSwitch : Border
         Height = 54;
         Padding = new Thickness(3);
         Cursor = Cursors.Hand;
+        Focusable = true;
+        if (Application.Current.TryFindResource("GasbynFocus") is Style focus) FocusVisualStyle = focus;
         SnapsToDevicePixels = true;
 
         _thumbBrush.Color = colors[0];
@@ -145,6 +147,28 @@ internal sealed class NvSwitch : Border
         if (index == _index) return;
         _index = index;
         Selected?.Invoke(index);
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (!IsEnabled) return;
+        var target = e.Key switch
+        {
+            Key.Left or Key.Down => _index - 1,
+            Key.Right or Key.Up => _index + 1,
+            Key.Home => 0,
+            Key.End => _labels.Length - 1,
+            _ => _index
+        };
+        if (e.Key is not (Key.Left or Key.Right or Key.Up or Key.Down or Key.Home or Key.End)) return;
+        e.Handled = true;
+        target = Math.Clamp(target, 0, _labels.Length - 1);
+        if (target == _index) return;
+        _index = target;
+        Slide(target);
+        Colorize(target);
+        Selected?.Invoke(target);
     }
 
     protected override void OnLostMouseCapture(MouseEventArgs e)

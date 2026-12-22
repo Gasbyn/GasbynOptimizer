@@ -19,6 +19,18 @@
         <SolidColorBrush x:Key="AmberBrush" Color="#FFB347"/>
         <SolidColorBrush x:Key="TrackOffBrush" Color="#3A3F4A"/>
 
+        <!-- Zvýraznění prvku při ovládání klávesnicí (Tab, šipky) -->
+        <Style x:Key="GasbynFocus">
+            <Setter Property="Control.Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Rectangle Stroke="{StaticResource OrangeBrush}" StrokeThickness="2" RadiusX="8" RadiusY="8"
+                                   Margin="-3" SnapsToDevicePixels="True" IsHitTestVisible="False"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!-- Tlačítka -->
         <Style x:Key="PrimaryButton" TargetType="Button">
             <Setter Property="Foreground" Value="White"/>
@@ -26,7 +38,9 @@
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Padding" Value="16,9"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Focusable" Value="False"/>
+            
+            <Setter Property="Focusable" Value="True"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource GasbynFocus}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -51,7 +65,9 @@
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="Padding" Value="16,9"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Focusable" Value="False"/>
+            
+            <Setter Property="Focusable" Value="True"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource GasbynFocus}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -75,7 +91,9 @@
         <!-- Přepínač ZAPNUTO / VYPNUTO (stav se čte z TweakItem.IsOn a IsPartial) -->
         <Style x:Key="SwitchButton" TargetType="Button">
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Focusable" Value="False"/>
+            
+            <Setter Property="Focusable" Value="True"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource GasbynFocus}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
@@ -146,7 +164,9 @@
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="Margin" Value="6,0,0,0"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Focusable" Value="False"/>
+            
+            <Setter Property="Focusable" Value="True"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource GasbynFocus}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
@@ -272,7 +292,9 @@
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="Margin" Value="0,2,0,2"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Focusable" Value="False"/>
+            
+            <Setter Property="Focusable" Value="True"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource GasbynFocus}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">

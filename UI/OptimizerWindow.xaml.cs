@@ -38,8 +38,14 @@ public partial class OptimizerWindow : Window
     {
         InitializeComponent();
 
+        // Ovládání klávesnicí: Tab a Shift+Tab procházejí prvky, šipky se pohybují mezi nimi a mezi položkami levého panelu.
+        PreviewKeyDown += OnWindowPreviewKeyDown;
+        PreviewKeyUp += (_, _) => _arrowKeyDown = false;
+        AddHandler(System.Windows.Controls.Primitives.ToggleButton.CheckedEvent, new RoutedEventHandler(OnRadioChecked));
+
         _service = service;
         _profile = profile;
+        Current = this;
 
         var ordered = tweaks.OrderBy(t =>
         {
@@ -113,7 +119,7 @@ public partial class OptimizerWindow : Window
 
         UpdateCounts();
         BuildExtras();
-        BuildNvidiaCard();
+        LoadNvidiaState();
         Badges.ApplyFeatures(this);
         UpdateNavBadges();
         L.Apply(this);
@@ -356,7 +362,6 @@ public partial class OptimizerWindow : Window
         _enterIndex = 0;
         _view.Refresh();
         UpdateNoResults();
-        UpdateNvVisibility();
         Dispatcher.BeginInvoke(new Action(() => _animateNext = false), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
     }
 
@@ -403,6 +408,39 @@ public partial class OptimizerWindow : Window
         {
             if (TweakList.ItemContainerGenerator.ContainerFromItem(item) is FrameworkElement card) Motion.Pop(card);
         }), System.Windows.Threading.DispatcherPriority.Loaded);
+    }
+
+    private bool _arrowKeyDown;
+
+    private void OnWindowPreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        var key = e.Key == System.Windows.Input.Key.System ? e.SystemKey : e.Key;
+        var ctrl = (System.Windows.Input.Keyboard.Modifiers & System.Windows.Input.ModifierKeys.Control) != 0;
+
+        if (ctrl && key == System.Windows.Input.Key.F)
+        {
+            SearchBox.Focus();
+            SearchBox.SelectAll();
+            e.Handled = true;
+            return;
+        }
+
+        _arrowKeyDown = key is System.Windows.Input.Key.Left or System.Windows.Input.Key.Right
+            or System.Windows.Input.Key.Up or System.Windows.Input.Key.Down;
+
+        // Šipky ve vyhledávání patří textu, ostatní prvky se pohybují po sobě.
+        if (key == System.Windows.Input.Key.Escape && SearchBox.IsKeyboardFocused && !string.IsNullOrEmpty(SearchBox.Text))
+        {
+            SearchBox.Clear();
+            e.Handled = true;
+        }
+    }
+
+    /// <summary>Přepínač přepnutý šipkou (kategorie vlevo, filtry) vyvolá stejnou akci jako kliknutí myší.</summary>
+    private void OnRadioChecked(object sender, RoutedEventArgs e)
+    {
+        if (!_arrowKeyDown || e.OriginalSource is not System.Windows.Controls.RadioButton radio) return;
+        radio.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, radio));
     }
 
     private void Card_Loaded(object sender, RoutedEventArgs e)

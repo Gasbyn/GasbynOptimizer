@@ -39,6 +39,8 @@ public sealed class TweakItem : INotifyPropertyChanged
 
     public Tweak Tweak { get; }
 
+    public bool IsNvCard => Tweak.Id == "nvidia-profile";
+
     public string Name => Tweak.Name;
     public string Description => Tweak.Description;
     public string Category => Tweak.Category;
