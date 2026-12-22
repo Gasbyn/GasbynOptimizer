@@ -39,36 +39,128 @@ public static class NvidiaProfiles
 
     // --- veřejné API -----------------------------------------------------------------------------
 
-    public static NvLevel DetectLevel()
+    /// <summary>
+    /// Úroveň, kterou uživatel naposledy zvolil. Ovladač nemusí přijmout všechna nastavení, proto rozhoduje uložená volba;
+    /// v ovladači se jen ověří, že ji mezitím něco nevrátilo (aktualizace nebo čistá instalace ovladače).
+    /// </summary>
+    public static (NvLevel Level, bool Reset) LoadLevel()
     {
+        var state = LoadState();
         using var drs = new Drs();
         var profile = drs.Base();
-        if (Matches(drs, profile, MaximumSet)) return NvLevel.Maximum;
-        if (Matches(drs, profile, ModeratedSet)) return NvLevel.Moderated;
-        return NvLevel.Basic;
+
+        if (state.Level is int saved)
+        {
+            var level = (NvLevel)saved;
+            if (level == NvLevel.Basic) return (level, false);
+            return WasReset(drs, profile, SetFor(level), state.Verified) ? (NvLevel.Basic, true) : (level, false);
+        }
+
+        // Profil zapnutý starší verzí, která si volbu neukládala.
+        if (!LoadBackup().ContainsKey("base")) return (NvLevel.Basic, false);
+        var maximum = Ratio(drs, profile, MaximumSet);
+        var moderated = Ratio(drs, profile, ModeratedSet);
+        if (Math.Max(maximum, moderated) < 0.5) return (NvLevel.Basic, false);
+        return (maximum >= moderated ? NvLevel.Maximum : NvLevel.Moderated, false);
     }
 
-    public static bool IsFortniteOn()
+    public static (bool On, bool Reset) LoadFortnite()
     {
+        var state = LoadState();
+        if (state.Fortnite == false) return (false, false);
+        if (state.Fortnite == null && !LoadBackup().ContainsKey(FortniteProfile)) return (false, false);
+
         using var drs = new Drs();
-        return Matches(drs, drs.Find(FortniteProfile), FortniteSet);
+        var profile = drs.Find(FortniteProfile);
+        if (state.Fortnite == null) return (Ratio(drs, profile, FortniteSet) >= 0.5, false);
+        return WasReset(drs, profile, FortniteSet, state.FortniteVerified) ? (false, true) : (true, false);
     }
 
     /// <summary>Nastaví úroveň. Vrátí poznámku, když ovladač některé nastavení nepřijal (jinak prázdný text).</summary>
-    public static string ApplyLevel(NvLevel level) =>
-        Apply(null, Managed, level switch { NvLevel.Moderated => ModeratedSet, NvLevel.Maximum => MaximumSet, _ => Array.Empty<(uint, uint)>() });
+    public static string ApplyLevel(NvLevel level)
+    {
+        var target = SetFor(level);
+        var note = Apply(null, Managed, target);
+        var state = LoadState();
+        state.Level = (int)level;
+        state.Verified = ReadBack(null, target);
+        SaveState(state);
+        return note;
+    }
 
-    public static string SetFortnite(bool on) =>
-        Apply(FortniteProfile, FortniteSet, on ? FortniteSet : Array.Empty<(uint, uint)>());
+    public static string SetFortnite(bool on)
+    {
+        var note = Apply(FortniteProfile, FortniteSet, on ? FortniteSet : Array.Empty<(uint, uint)>());
+        var state = LoadState();
+        state.Fortnite = on;
+        state.FortniteVerified = ReadBack(FortniteProfile, on ? FortniteSet : Array.Empty<(uint, uint)>());
+        SaveState(state);
+        return note;
+    }
+
+    // --- uložená volba ---------------------------------------------------------------------------
+
+    private sealed class State
+    {
+        public int? Level { get; set; }
+        public uint[] Verified { get; set; } = Array.Empty<uint>();
+        public bool? Fortnite { get; set; }
+        public uint[] FortniteVerified { get; set; } = Array.Empty<uint>();
+    }
+
+    private static string StatePath => Path.Combine(AppPaths.DataDir, "nvidia-profile-state.json");
+
+    private static State LoadState()
+    {
+        try
+        {
+            if (File.Exists(StatePath)) return JsonSerializer.Deserialize<State>(File.ReadAllText(StatePath)) ?? new State();
+        }
+        catch (Exception ex) { Log.Write("Uložený profil NVIDIA se nenačetl: " + ex.Message); }
+        return new State();
+    }
+
+    private static void SaveState(State state)
+    {
+        try
+        {
+            AppPaths.EnsureDataDir();
+            File.WriteAllText(StatePath, JsonSerializer.Serialize(state));
+        }
+        catch (Exception ex) { Log.Write("Profil NVIDIA se neuložil: " + ex.Message); }
+    }
+
+    private static (uint Id, uint Value)[] SetFor(NvLevel level) =>
+        level switch { NvLevel.Moderated => ModeratedSet, NvLevel.Maximum => MaximumSet, _ => Array.Empty<(uint, uint)>() };
+
+    /// <summary>ID nastavení, která po uložení jdou z ovladače opravdu přečíst se správnou hodnotou.</summary>
+    private static uint[] ReadBack(string? profileName, (uint Id, uint Value)[] target)
+    {
+        try
+        {
+            using var drs = new Drs();
+            var profile = profileName == null ? drs.Base() : drs.Find(profileName);
+            var ok = target.Where(t => drs.TryGet(profile, t.Id, out var current, out _) && current == t.Value).Select(t => t.Id).ToArray();
+            Log.Write("Profil NVIDIA: ověřeno " + ok.Length + " z " + target.Length + " nastavení.");
+            return ok;
+        }
+        catch (Exception ex)
+        {
+            Log.Write("Profil NVIDIA nešel ověřit: " + ex.Message);
+            return Array.Empty<uint>();
+        }
+    }
+
+    private static bool WasReset(Drs drs, IntPtr profile, (uint Id, uint Value)[] set, uint[] verified)
+    {
+        var expected = set.Where(s => verified.Contains(s.Id)).ToArray();
+        return expected.Length > 0 && Ratio(drs, profile, expected) < 0.5;
+    }
+
+    private static double Ratio(Drs drs, IntPtr profile, (uint Id, uint Value)[] set) =>
+        set.Count(s => drs.TryGet(profile, s.Id, out var current, out _) && current == s.Value) / (double)set.Length;
 
     // --- zápis -----------------------------------------------------------------------------------
-
-    private static bool Matches(Drs drs, IntPtr profile, (uint Id, uint Value)[] set)
-    {
-        foreach (var (id, value) in set)
-            if (!drs.TryGet(profile, id, out var current, out _) || current != value) return false;
-        return true;
-    }
 
     private static string Apply(string? profileName, (uint Id, uint Value)[] managed, (uint Id, uint Value)[] target)
     {

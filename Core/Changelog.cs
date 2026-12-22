@@ -21,6 +21,14 @@ public static class Changelog
             Add("Profil grafiky NVIDIA: Základní, Moderated, Maximum", "Přepínač nad seznamem optimalizací (jen s grafikou NVIDIA) nastaví ovladač jako NVIDIA Profile Inspector. Moderated: nižší zpoždění bez ztráty kvality. Maximum: nejvyšší výkon a nejnižší zpoždění. Základní vrátí původní hodnoty."),
             Add("Fortnite profil zapnout nebo vypnout", "Samostatné tlačítko pod přepínačem nastaví ovladač speciálně pro Fortnite (maximální výkon GPU, neomezená shader cache, nižší zpoždění).")
         }),
+        new("2.0.0.243", new DateTime(2026, 12, 22, 15, 0, 0), new[]
+        {
+            Add("Odinstalace: Xbox Game Bar, Mobilní zařízení, Rychlá pomoc", "Tři nové položky mezi předinstalovanými aplikacemi."),
+            Add("Vypnutí Senzoru úložiště (Storage Sense)", "Windows přestane sám na pozadí mazat soubory."),
+            Chg("Profil grafiky NVIDIA si pamatuje zvolenou úroveň", "Po dalším spuštění už neukazuje Základní, když máš zapnuté Moderated nebo Maximum. Stejně se pamatuje i Fortnite profil."),
+            Chg("Nový vzhled přepínače Fortnite profilu", "Místo tlačítka ZAPNUTO/VYPNUTO je klikací dlaždice s přepínačem a stavem."),
+            Chg("Sloučené duplicitní optimalizace", "Kamera, tisk a Game Bar mají místo dvou přepínačů jeden.")
+        }),
         new("2.0.0.242", new DateTime(2026, 12, 22, 9, 40, 0), new[]
         {
             Add("Profil grafiky NVIDIA je v seznamu optimalizací", "Karta se Základní, Moderated a Maximum a profilem Fortnite se posouvá spolu s ostatními optimalizacemi v kategorii Výkon a hry. Přepínač jde ovládat myší, tažením i šipkami."),

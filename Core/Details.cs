@@ -50,7 +50,7 @@ internal static class Details
         // ---- Hraní a výkon ----
         ["game-mode"] = D("Zapne Herní režim, kdy Windows při hře omezí práci na pozadí.",
             "Plynulejší hry bez náhodných zásahů Windows.", "U některých her může mít opačný efekt, vyzkoušej."),
-        ["game-dvr"] = D("Vypne nahrávání a snímání obrazovky přes Xbox Game Bar.",
+        ["game-dvr"] = D("Vypne nahrávání na pozadí, úvodní tipy a otevírání Xbox Game Baru tlačítkem Xbox na ovladači.", "Méně práce na pozadí během hraní a žádné vyskakovací bubliny.", "Nepůjde nahrávat klipy přes Game Bar. OBS a jiné nahrávání funguje dál."),
             "Víc FPS a méně zasekávání, protože systém na pozadí nenahrává video.",
             "Nepůjde nahrávat hru klávesou Win+Alt+R. Používej OBS."),
         ["hags"] = D("Zapne plánování grafické karty hardwarem (HAGS), takže se o frontu úloh stará grafická karta a ne procesor.",
@@ -116,7 +116,6 @@ internal static class Details
             "Nepoužívej na tabletu nebo dotykovém notebooku."),
         ["pen-ink-off"] = D("Vypne Windows Ink Workspace, tedy kreslení perem a náčrty na obrazovce.",
             "Zbytečná funkce, pokud nepoužíváš pero nebo kreslicí tablet."),
-        ["printing-features"] = D("Omezí vzdálené funkce tiskáren: tisk přes web, automatické stahování ovladačů a vzdálený přístup k tiskové frontě.",
             "Bezpečnější systém, přitom tiskárna připojená k tomuto počítači dál funguje.",
             "Sdílení tiskárny po síti nemusí fungovat."),
 
@@ -211,10 +210,10 @@ internal static class Details
         ["disk-ntfs-lastaccess"] = D("Windows přestane při každém otevření souboru zapisovat, kdy jsi k němu naposledy přistoupil.", "Méně zbytečných zápisů na disk, což šetří SSD a zrychluje práci se spoustou souborů.", "Některé zálohovací programy čas posledního přístupu používají."),
         ["disk-hdd-no-spindown"] = D("Pevný disk se po pár minutách nečinnosti nezastaví.", "Nemusí se pak znovu roztáčet, takže zmizí zadrhnutí po delší pauze.", "Disk víc hučí a trochu zvýší spotřebu. Jen pro stolní PC s HDD."),
         ["disk-hdd-ntfs-memory"] = D("Systém souborů NTFS dostane víc paměti na vlastní evidenci souborů.", "Složky s tisíci soubory se otevírají rychleji a pevný disk míň hledá.", "Hodí se jen při dostatku RAM. Vyžaduje restart."),
+        ["storage-sense-off"] = D("Vypne automatický úklid disku ve Windows.", "Nic se nemaže bez tvého vědomí a na pozadí neběží úklid.", "Dočasné soubory a koš je pak potřeba čistit ručně."),
         ["disk-nvme-native-driver"] = D("Zapne v novějším Windows 11 nový ovladač disků NVMe.", "Lépe využívá víc jader procesoru, takže může zrychlit náhodné čtení a zápis.", "Neoficiální. Některé zálohovací a diskové nástroje s ním nemusí fungovat. Vyžaduje restart."),
 
         // ---- Kamera ----
-        ["camera-access-deny"] = D("Aplikace a weby nedostanou přístup ke kameře.", "Soukromí: nikdo tě přes kameru neuvidí, a přitom zůstane kamera ve Windows.", "Kamera nepůjde použít v Discordu, Zoomu ani Teams, dokud úpravu nevypneš."),
         ["camera-support-off"] = D("Vypne podporu kamer ve Windows včetně služby, která kameru sdílí mezi aplikacemi.", "Méně procesů na pozadí a úplná jistota, že kamera nejede.", "Kamera nepůjde použít v žádném programu. Vyžaduje restart."),
 
         // ---- Wi-Fi ----
@@ -275,7 +274,6 @@ internal static class Details
         ["adv-android"] = D("Vypne podporu Android telefonů (propojení s telefonem a související služby).", "Méně služeb, pokud Android nepřipojuješ.", "Propojení telefonu s Windows nebude fungovat."),
         ["explorer-this-pc"] = D("Průzkumník se po otevření ukáže na „Tento počítač“ (disky) místo Rychlého přístupu.", "Hned vidíš disky a složky."),
         ["file-extensions"] = D("Zobrazí u souborů příponu (.exe, .jpg, .txt).", "Poznáš, co za soubor to je, a nenaletíš falešným souborům typu „fotka.jpg.exe“."),
-        ["gamebar-tips"] = D("Vypne úvodní tipy a vyskakovací okna Xbox Game Baru.", "Žádné otravné bubliny při spuštění hry."),
         ["online-speech"] = D("Vypne online rozpoznávání řeči, při kterém se tvůj hlas posílá Microsoftu.", "Soukromí.", "Hlasové psaní a diktování online nebude fungovat."),
         ["search-highlights"] = D("Vypne Search Highlights, obrázky a tipy v poli hledání.", "Čistší hledání bez reklam a zpráv."),
         ["startup-sound"] = D("Vypne zvuk při spuštění a přihlášení Windows.", "Klid při zapnutí počítače."),

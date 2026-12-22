@@ -101,7 +101,6 @@ public static class Catalog
     private static readonly Dictionary<string, string> CategoryFixes = new()
     {
         ["remote-assistance"] = NewSecurity,
-        ["printing-features"] = NewSystem,
         ["touch-off"] = NewSystem,
         ["pen-ink-off"] = NewSystem,
         ["asus-armoury"] = NewSystem,

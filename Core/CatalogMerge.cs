@@ -74,6 +74,19 @@ internal static class CatalogMerge
             "Nedoporučeno: automatičtí poradci při potížích nebudou fungovat a Windows nebude hlásit kompatibilitu starších aplikací. Vyžaduje restart.",
             Category: CatalogAdvanced.CatAdvanced, Experimental: true),
 
+        new("game-dvr",
+            new[] { "game-dvr", "gamebar-tips" },
+            "Game Bar: debloat (nahrávání na pozadí, tipy, tlačítko Xbox)",
+            "Vypne záznam na pozadí, který ubírá výkon, úvodní tipy Game Baru a jeho otevírání tlačítkem Xbox na ovladači. OBS a další nahrávání to neovlivní.",
+            "", Recommended: true),
+
+        new("adv-printing",
+            new[] { "adv-printing", "printing-features" },
+            "Vypnout tisk (tiskárny přestanou fungovat)",
+            "Zakáže službu Tisková fronta (Spooler), oznámení tiskáren, tisk přes internet a automatické stahování ovladačů tiskáren. Šetří paměť a zavírá známé cesty útoků.",
+            "Tiskárna nebude fungovat, nepůjde tisknout ani do PDF přes tiskárnu.",
+            Category: CatalogAdvanced.CatAdvanced, Experimental: true),
+
         new("debloat-edge",
             new[] { "debloat-edge", "edge-background" },
             "Edge: odstranit balast a hlášení",

@@ -55,6 +55,18 @@ internal static class CatalogDisk
             },
             new()
             {
+                Id = "storage-sense-off", Category = CatDisk,
+                Name = "Vypnout Senzor úložiště (Storage Sense)",
+                Description = "Windows přestane sám na pozadí mazat dočasné soubory, obsah koše a staré soubory ve Stažených.",
+                Note = "Uklízet pak můžeš ručně v Údržbě. Na téměř plném disku ho nech zapnutý.",
+                Ops = new TweakOp[]
+                {
+                    Catalog.Hklm(@"SOFTWARE\Policies\Microsoft\Windows\StorageSense", "AllowStorageSenseGlobal", 0, null),
+                    Catalog.Hkcu(@"Software\Microsoft\Windows\CurrentVersion\StorageSense\Parameters\StoragePolicy", "01", 0, null)
+                }
+            },
+            new()
+            {
                 Id = "disk-nvme-native-driver", Category = CatDisk, Requires = Needs.Nvme, Experimental = true, RequiresRestart = true,
                 MinBuild = 26100,
                 Name = "NVMe: nativní ovladač Windows (rychlejší fronta příkazů)",

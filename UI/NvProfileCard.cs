@@ -19,7 +19,10 @@ internal sealed class NvProfileCard : Border
     private static readonly int[][] Meters = { new[] { 2, 2, 5 }, new[] { 3, 4, 5 }, new[] { 5, 5, 3 } };
 
     private NvSwitch? _switch;
+    private Border? _tile;
     private Button? _fortnite;
+    private TextBlock? _fortniteState;
+    private readonly ToggleState _fortniteToggle = new();
     private TextBlock? _status;
     private readonly List<Border[]> _pips = new();
 
@@ -63,9 +66,36 @@ internal sealed class NvProfileCard : Border
         if (_switch.Index != (int)window.NvLevelNow) _switch.SetIndex((int)window.NvLevelNow);
         UpdateMeters(window.NvLevelNow);
         _status!.Text = L.T(LevelText(window.NvLevelNow)) + (window.NvNote.Length > 0 ? "\n" + window.NvNote : "");
+        var on = window.NvFortniteNow;
         _fortnite!.IsEnabled = !window.NvBusy;
-        _fortnite.Style = (Style)FindResource(window.NvFortniteNow ? "PrimaryButton" : "GhostButton");
-        _fortnite.Content = L.T(window.NvFortniteNow ? "ZAPNUTO" : "VYPNUTO");
+        _fortniteToggle.IsOn = on;
+        _tile!.BorderBrush = Res(on ? "OrangeBrush" : "BorderBrush");
+        _tile.Background = Res(on ? "OrangeSoftBrush" : "Panel2Brush");
+        _fortniteState!.Text = L.T(on ? "● Aktivní" : "Neaktivní · klikni pro zapnutí");
+        _fortniteState.Foreground = Res(on ? "OrangeBrush" : "MutedBrush");
+    }
+
+    private static async Task ToggleFortniteAsync()
+    {
+        if (OptimizerWindow.Current is { } window) await window.ToggleNvFortniteAsync();
+    }
+
+    /// <summary>Stav pro vzhled přepínače (styl SwitchButton čte IsOn a IsPartial).</summary>
+    private sealed class ToggleState : System.ComponentModel.INotifyPropertyChanged
+    {
+        private bool _isOn;
+        public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
+        public bool IsPartial => false;
+        public bool IsOn
+        {
+            get => _isOn;
+            set
+            {
+                if (_isOn == value) return;
+                _isOn = value;
+                PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(IsOn)));
+            }
+        }
     }
 
     private void UpdateMeters(NvLevel level)
@@ -132,27 +162,38 @@ internal sealed class NvProfileCard : Border
         _status = new TextBlock { Foreground = muted, FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(2, 12, 0, 0) };
         body.Children.Add(_status);
 
-        body.Children.Add(new Border { Height = 1, Background = Res("BorderBrush"), Margin = new Thickness(0, 16, 0, 14) });
-
         var row = new Grid();
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        var left = new StackPanel { Margin = new Thickness(0, 0, 16, 0), VerticalAlignment = VerticalAlignment.Center };
-        left.Children.Add(new TextBlock { Text = "Fortnite profil", FontSize = 14, FontWeight = FontWeights.SemiBold, Foreground = text });
+        var left = new StackPanel { Margin = new Thickness(0, 0, 16, 0) };
+        left.Children.Add(new TextBlock { Text = L.T("Fortnite profil"), FontSize = 14.5, FontWeight = FontWeights.SemiBold, Foreground = text });
         left.Children.Add(new TextBlock
         {
-            Text = L.T("Samostatné nastavení jen pro Fortnite: maximální výkon GPU, neomezená shader cache, V-Sync vypnutý, nižší zpoždění. Funguje nad zvolenou úrovní."),
+            Text = L.T("Doplněk jen pro Fortnite nad zvolenou úrovní: maximální výkon GPU, neomezená shader cache, V-Sync vypnutý, nižší zpoždění."),
             Foreground = muted, FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 3, 0, 0)
         });
+        _fortniteState = new TextBlock { FontSize = 12, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 7, 0, 0) };
+        left.Children.Add(_fortniteState);
         row.Children.Add(left);
-        _fortnite = new Button { VerticalAlignment = VerticalAlignment.Center, Padding = new Thickness(18, 8, 18, 8), MinWidth = 120 };
-        _fortnite.Click += async (_, _) =>
-        {
-            if (OptimizerWindow.Current is { } window) await window.ToggleNvFortniteAsync();
-        };
+
+        _fortnite = new Button { Style = (Style)FindResource("SwitchButton"), DataContext = _fortniteToggle, VerticalAlignment = VerticalAlignment.Center };
+        System.Windows.Automation.AutomationProperties.SetName(_fortnite, "Fortnite profil");
+        _fortnite.Click += async (_, _) => await ToggleFortniteAsync();
         Grid.SetColumn(_fortnite, 1);
         row.Children.Add(_fortnite);
-        body.Children.Add(row);
+
+        // Klikací je celá dlaždice, nejen přepínač.
+        _tile = new Border
+        {
+            Child = row, Cursor = System.Windows.Input.Cursors.Hand, CornerRadius = new CornerRadius(12),
+            BorderThickness = new Thickness(1), Padding = new Thickness(16, 13, 18, 13), Margin = new Thickness(0, 16, 0, 0)
+        };
+        _tile.MouseLeftButtonUp += async (_, e) =>
+        {
+            e.Handled = true;
+            await ToggleFortniteAsync();
+        };
+        body.Children.Add(_tile);
 
         Background = Res("PanelBrush");
         BorderBrush = Res("BorderBrush");

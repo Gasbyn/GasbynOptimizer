@@ -277,7 +277,8 @@ internal static class CatalogExtra
                 Description = "Game Bar se při spuštění hry nezeptá na tipy a přehledy.",
                 Ops = new TweakOp[]
                 {
-                    Catalog.Hkcu(@"Software\Microsoft\GameBar", "ShowStartupPanel", 0, 1)
+                    Catalog.Hkcu(@"Software\Microsoft\GameBar", "ShowStartupPanel", 0, 1),
+                    Catalog.Hkcu(@"Software\Microsoft\GameBar", "GamePanelStartupTipIndex", 3, null)
                 }
             },
             new()

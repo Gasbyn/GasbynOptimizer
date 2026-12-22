@@ -29,13 +29,15 @@ public partial class OptimizerWindow
         {
             var state = await Task.Run(() =>
             {
-                var level = NvidiaProfiles.DetectLevel();
-                var fortnite = false;
-                try { fortnite = NvidiaProfiles.IsFortniteOn(); } catch { /* profil Fortnite nemusí v ovladači být */ }
+                var level = NvidiaProfiles.LoadLevel();
+                var fortnite = (On: false, Reset: false);
+                try { fortnite = NvidiaProfiles.LoadFortnite(); } catch { /* profil Fortnite nemusí v ovladači být */ }
                 return (level, fortnite);
             });
-            _nvLevel = state.level;
-            _nvFortniteOn = state.fortnite;
+            _nvLevel = state.level.Level;
+            _nvFortniteOn = state.fortnite.On;
+            if (state.level.Reset || state.fortnite.Reset)
+                NvNote = L.T("Ovladač NVIDIA mezitím nastavení vrátil (třeba po aktualizaci). Zapni ho znovu.");
             _nvReady = true;
         }
         catch (Exception ex)

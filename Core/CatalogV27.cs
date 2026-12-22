@@ -80,6 +80,8 @@ internal static class CatalogV27
         App("weather", "Počasí", "Microsoft.BingWeather", "Aplikace Počasí.", true);
         App("solitaire", "Microsoft Solitaire Collection", "Microsoft.MicrosoftSolitaireCollection", "Karetní hry s reklamami.", true);
         App("phonelink", "Phone Link (Váš telefon)", "Microsoft.YourPhone", "Propojení telefonu s Windows.", true);
+        App("mobiledevices", "Mobilní zařízení (Cross Device)", "MicrosoftWindows.CrossDevice", "Součást „Mobilní zařízení“ v Nastavení: kamera a soubory z telefonu ve Windows.", false);
+        App("quickassist", "Rychlá pomoc (připojení k jinému PC)", "MicrosoftCorporationII.QuickAssist", "Aplikace pro vzdálené připojení k jinému počítači. Často ji zneužívají podvodníci.", true);
         App("gethelp", "Získat pomoc", "Microsoft.GetHelp", "Aplikace Získat pomoc.", true);
         App("tips", "Tipy", "Microsoft.Getstarted", "Aplikace Tipy.", true);
         App("feedback", "Centrum zpětné vazby", "Microsoft.WindowsFeedbackHub", "Odesílání zpětné vazby Microsoftu.", true);
@@ -103,6 +105,23 @@ internal static class CatalogV27
         App("primevideo", "Prime Video", "AmazonVideo.PrimeVideo", "Předinstalovaná aplikace Prime Video.", true, true);
         App("disneyplus", "Disney+", "Disney.37853FC22B2CE", "Předinstalovaná aplikace Disney+.", true, true);
         App("tiktok", "TikTok", "BytedancePte.Ltd.TikTok", "Předinstalovaná aplikace TikTok.", true, true);
+        const string overlay = @"SOFTWARE\Classes\ms-gamingoverlay";
+        list.Add(new Tweak
+        {
+            Id = "app-gamebar", Category = CatalogDebloat.CatDebloat, ApplyOnly = true, Experimental = true,
+            DoneText = "Odinstalováno", TodoText = "Nainstalováno",
+            Name = "Xbox Game Bar: odinstalovat",
+            Description = "Odinstaluje Game Bar a nastaví Windows tak, aby se při spuštění hry neptal na chybějící aplikaci.",
+            Note = "Vyplatí se jen, když Game Bar nepoužíváš (Win+G, nahrávání, Xbox chat). Nedělej to na procesorech Ryzen X3D se dvěma čipy (7900X3D, 7950X3D, 9900X3D, 9950X3D), Game Bar tam pomáhá hrám běžet na správných jádrech. Zpět z Microsoft Store.",
+            Confirm = "Odinstalovat Xbox Game Bar?\n\nZpět půjde nainstalovat jen z Microsoft Store.",
+            Ops = new TweakOp[]
+            {
+                new StoreAppOp("Microsoft.XboxGamingOverlay", "Microsoft.XboxGameOverlay"),
+                // Bez tohohle by Windows po odinstalaci ukazoval okno „K otevření tohoto odkazu potřebujete novou aplikaci“.
+                Catalog.HklmStr(overlay, "URL Protocol", "", null),
+                Catalog.HklmStr(overlay + @"\shell\open\command", "", "\"%SystemRoot%\\System32\\systray.exe\"", null)
+            }
+        });
         list.Add(new Tweak
         {
             Id = "app-store", Category = CatalogDebloat.CatDebloat, ApplyOnly = true, Experimental = true,
