@@ -51,8 +51,6 @@ internal static class Details
         ["game-mode"] = D("Zapne Herní režim, kdy Windows při hře omezí práci na pozadí.",
             "Plynulejší hry bez náhodných zásahů Windows.", "U některých her může mít opačný efekt, vyzkoušej."),
         ["game-dvr"] = D("Vypne nahrávání na pozadí, úvodní tipy a otevírání Xbox Game Baru tlačítkem Xbox na ovladači.", "Méně práce na pozadí během hraní a žádné vyskakovací bubliny.", "Nepůjde nahrávat klipy přes Game Bar. OBS a jiné nahrávání funguje dál."),
-            "Víc FPS a méně zasekávání, protože systém na pozadí nenahrává video.",
-            "Nepůjde nahrávat hru klávesou Win+Alt+R. Používej OBS."),
         ["hags"] = D("Zapne plánování grafické karty hardwarem (HAGS), takže se o frontu úloh stará grafická karta a ne procesor.",
             "Může snížit zpoždění a zátěž procesoru u novějších karet.",
             "U některých her a starších karet může vést k problémům. Když máš zasekávání, vypni."),
@@ -116,8 +114,6 @@ internal static class Details
             "Nepoužívej na tabletu nebo dotykovém notebooku."),
         ["pen-ink-off"] = D("Vypne Windows Ink Workspace, tedy kreslení perem a náčrty na obrazovce.",
             "Zbytečná funkce, pokud nepoužíváš pero nebo kreslicí tablet."),
-            "Bezpečnější systém, přitom tiskárna připojená k tomuto počítači dál funguje.",
-            "Sdílení tiskárny po síti nemusí fungovat."),
 
         // ---- Systém a napájení ----
         ["fast-startup"] = D("Vypne „rychlé spuštění“, kdy se Windows při vypnutí jen uspí a při zapnutí z toho naběhne.",
