@@ -2,10 +2,10 @@ name: Build installer
 
 on:
   push:
-    branches: [ main, rewrite/v3-clean ]
+    branches: [ main ]
     tags: [ 'v*' ]
   pull_request:
-    branches: [ main, rewrite/v3-clean ]
+    branches: [ main ]
   workflow_dispatch:
 
 permissions:
@@ -40,7 +40,7 @@ jobs:
             Write-Host 'Vydání v2.0.2 smazáno.'
           }
 
-      # Každý push do main (nebo větve rewrite/v3-clean) vydá nový release v2.0.N s instalátorem (už to není beta).
+      # Každý push do main vydá nový release v2.0.N s instalátorem (už to není beta).
       # Číslo N je nejvyšší dosavadní + 1 (první je v2.0.0). Číselná verze 2.0.N.0 používá .NET i instalátor a podle ní se aplikace sama aktualizuje.
       # Betaverze (2.0.1.N) aplikace při hledání aktualizací ignoruje.
       - name: Určit verzi
