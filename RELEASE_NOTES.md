@@ -1,1 +1,1 @@
-Limity FPS pro programy na pozadí, dvě optimalizace pro OBS Studio a oprava odinstalace aplikací s „kódem 0“.
+Optimalizace přeskakují programy, které nemáš, a limit FPS má víc programů (Voicemod, Elgato a další).

@@ -5,6 +5,9 @@ internal static class CatalogAppUpdaters
 {
     private const string Ifeo = @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options";
 
+    private static TweakOp App(string exe, uint priority) =>
+        new OnlyIfOp(() => InstalledApps.Has(exe), Catalog.Hklm(Ifeo + "\\" + exe + "\\PerfOptions", "CpuPriorityClass", priority, null));
+
     public static IReadOnlyList<Tweak> Create()
     {
         return new List<Tweak>
@@ -136,31 +139,31 @@ internal static class CatalogAppUpdaters
                 Note = "Experimentální: u Minecraftu Java se priorita nastaví všem programům javaw.exe. Anti-cheaty (Vanguard, Easy Anti-Cheat) by to neměly blokovat, ale je to zásah do nastavení spouštění, takže při problémech vypni. Projeví se po dalším spuštění programu.",
                 Ops = new TweakOp[]
                 {
-                    Catalog.Hklm(Ifeo + @"\obs64.exe\PerfOptions", "CpuPriorityClass", 3, null),
-                    Catalog.Hklm(Ifeo + @"\obs32.exe\PerfOptions", "CpuPriorityClass", 3, null),
-                    Catalog.Hklm(Ifeo + @"\Streamlabs Desktop.exe\PerfOptions", "CpuPriorityClass", 3, null),
-                    Catalog.Hklm(Ifeo + @"\Streamlabs OBS.exe\PerfOptions", "CpuPriorityClass", 3, null),
-                    Catalog.Hklm(Ifeo + @"\FortniteClient-Win64-Shipping.exe\PerfOptions", "CpuPriorityClass", 3, null),
-                    Catalog.Hklm(Ifeo + @"\RobloxPlayerBeta.exe\PerfOptions", "CpuPriorityClass", 3, null),
-                    Catalog.Hklm(Ifeo + @"\Minecraft.Windows.exe\PerfOptions", "CpuPriorityClass", 3, null),
-                    Catalog.Hklm(Ifeo + @"\javaw.exe\PerfOptions", "CpuPriorityClass", 3, null),
-                    Catalog.Hklm(Ifeo + @"\cs2.exe\PerfOptions", "CpuPriorityClass", 3, null),
-                    Catalog.Hklm(Ifeo + @"\VALORANT-Win64-Shipping.exe\PerfOptions", "CpuPriorityClass", 3, null),
-                    Catalog.Hklm(Ifeo + @"\RocketLeague.exe\PerfOptions", "CpuPriorityClass", 3, null),
-                    Catalog.Hklm(Ifeo + @"\FC26.exe\PerfOptions", "CpuPriorityClass", 3, null),
-                    Catalog.Hklm(Ifeo + @"\FC25.exe\PerfOptions", "CpuPriorityClass", 3, null),
-                    Catalog.Hklm(Ifeo + @"\FC24.exe\PerfOptions", "CpuPriorityClass", 3, null),
-                    Catalog.Hklm(Ifeo + @"\GTA5.exe\PerfOptions", "CpuPriorityClass", 3, null),
-                    Catalog.Hklm(Ifeo + @"\RDR2.exe\PerfOptions", "CpuPriorityClass", 3, null),
-                    Catalog.Hklm(Ifeo + @"\eldenring.exe\PerfOptions", "CpuPriorityClass", 3, null),
-                    Catalog.Hklm(Ifeo + @"\ForzaHorizon5.exe\PerfOptions", "CpuPriorityClass", 3, null),
-                    Catalog.Hklm(Ifeo + @"\r5apex.exe\PerfOptions", "CpuPriorityClass", 3, null),
-                    Catalog.Hklm(Ifeo + @"\cod.exe\PerfOptions", "CpuPriorityClass", 3, null),
-                    Catalog.Hklm(Ifeo + @"\HaloInfinite.exe\PerfOptions", "CpuPriorityClass", 3, null),
-                    Catalog.Hklm(Ifeo + @"\Cyberpunk2077.exe\PerfOptions", "CpuPriorityClass", 3, null),
-                    Catalog.Hklm(Ifeo + @"\FallGuys_client_game.exe\PerfOptions", "CpuPriorityClass", 3, null),
-                    Catalog.Hklm(Ifeo + @"\Overwatch.exe\PerfOptions", "CpuPriorityClass", 3, null),
-                    Catalog.Hklm(Ifeo + @"\Brawlhalla.exe\PerfOptions", "CpuPriorityClass", 3, null)
+                    App("obs64.exe", 3),
+                    App("obs32.exe", 3),
+                    App("Streamlabs Desktop.exe", 3),
+                    App("Streamlabs OBS.exe", 3),
+                    App("FortniteClient-Win64-Shipping.exe", 3),
+                    App("RobloxPlayerBeta.exe", 3),
+                    App("Minecraft.Windows.exe", 3),
+                    App("javaw.exe", 3),
+                    App("cs2.exe", 3),
+                    App("VALORANT-Win64-Shipping.exe", 3),
+                    App("RocketLeague.exe", 3),
+                    App("FC26.exe", 3),
+                    App("FC25.exe", 3),
+                    App("FC24.exe", 3),
+                    App("GTA5.exe", 3),
+                    App("RDR2.exe", 3),
+                    App("eldenring.exe", 3),
+                    App("ForzaHorizon5.exe", 3),
+                    App("r5apex.exe", 3),
+                    App("cod.exe", 3),
+                    App("HaloInfinite.exe", 3),
+                    App("Cyberpunk2077.exe", 3),
+                    App("FallGuys_client_game.exe", 3),
+                    App("Overwatch.exe", 3),
+                    App("Brawlhalla.exe", 3)
                 }
             }
         };

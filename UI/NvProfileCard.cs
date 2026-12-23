@@ -65,23 +65,29 @@ internal sealed class NvProfileCard : Border
         UpdateMeters(window.NvLevelNow);
         _status!.Text = L.T(LevelText(window.NvLevelNow)) + (window.NvNote.Length > 0 ? "\n" + window.NvNote : "");
         _fortnite!.Show(window.NvFortniteNow, !window.NvBusy, Res);
-        _limits!.Show(window.NvLimitsNow, !window.NvBusy, Res);
+        _limits!.Show(window.NvLimitsNow, !window.NvBusy, Res, window.NvLimitsPartial);
+        // Celý seznam programů je jen v pokročilém režimu.
+        _limits.Description.Text = L.T(LimitsText) + (window.NvAdvanced ? "\n\n" + L.T("Nastavuje: ") + NvidiaProfiles.LimitedNames : "");
     }
+
+    private const string LimitsText = "Chat, launchery, prohlížeče a další programy nevykreslují rychleji, než potřebují. Hry se nemění. Projeví se po restartu daného programu.";
 
     private sealed class Tile
     {
+        public required TextBlock Description { get; init; }
         public required Border Box { get; init; }
         public required Button Switch { get; init; }
         public required TextBlock State { get; init; }
         public ToggleState Toggle { get; } = new();
 
-        public void Show(bool on, bool enabled, Func<string, Brush> res)
+        public void Show(bool on, bool enabled, Func<string, Brush> res, bool partial = false)
         {
             Switch.IsEnabled = enabled;
-            Toggle.IsOn = on;
+            Toggle.IsPartial = partial;
+            Toggle.IsOn = on && !partial;
             Box.BorderBrush = res(on ? "OrangeBrush" : "BorderBrush");
             Box.Background = res(on ? "OrangeSoftBrush" : "Panel2Brush");
-            State.Text = L.T(on ? "● Aktivní" : "Neaktivní · klikni pro zapnutí");
+            State.Text = L.T(partial ? "◐ Částečně · přibyly programy, klikni pro doplnění" : on ? "● Aktivní" : "Neaktivní · klikni pro zapnutí");
             State.Foreground = res(on ? "OrangeBrush" : "MutedBrush");
         }
     }
@@ -94,10 +100,11 @@ internal sealed class NvProfileCard : Border
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var left = new StackPanel { Margin = new Thickness(0, 0, 16, 0) };
         left.Children.Add(new TextBlock { Text = L.T(title), FontSize = 14.5, FontWeight = FontWeights.SemiBold, Foreground = Res("TextBrush") });
-        left.Children.Add(new TextBlock
+        var about = new TextBlock
         {
             Text = description, Foreground = Res("MutedBrush"), FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 3, 0, 0)
-        });
+        };
+        left.Children.Add(about);
         var state = new TextBlock { FontSize = 12, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 7, 0, 0) };
         left.Children.Add(state);
         row.Children.Add(left);
@@ -113,7 +120,7 @@ internal sealed class NvProfileCard : Border
             Child = row, Cursor = System.Windows.Input.Cursors.Hand, CornerRadius = new CornerRadius(12),
             BorderThickness = new Thickness(1), Padding = new Thickness(16, 13, 18, 13), Margin = new Thickness(0, 16, 0, 0)
         };
-        var tile = new Tile { Box = box, Switch = button, State = state };
+        var tile = new Tile { Box = box, Switch = button, State = state, Description = about };
         button.DataContext = tile.Toggle;
 
         async Task Run()
@@ -134,7 +141,17 @@ internal sealed class NvProfileCard : Border
     {
         private bool _isOn;
         public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
-        public bool IsPartial => false;
+        private bool _isPartial;
+        public bool IsPartial
+        {
+            get => _isPartial;
+            set
+            {
+                if (_isPartial == value) return;
+                _isPartial = value;
+                PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(IsPartial)));
+            }
+        }
         public bool IsOn
         {
             get => _isOn;
@@ -216,10 +233,7 @@ internal sealed class NvProfileCard : Border
             window => window.ToggleNvFortniteAsync());
         body.Children.Add(_fortnite.Box);
 
-        _limits = BuildTile("Limit FPS pro programy na pozadí",
-            L.T("Programy nevykreslují rychleji, než potřebují. Hry se nemění. Projeví se po restartu daného programu.") + "\n" +
-            string.Join("\n", NvidiaProfiles.FrameLimits.Select(l => l.Fps + " FPS: " + L.T(l.Label))),
-            window => window.ToggleNvLimitsAsync());
+        _limits = BuildTile("Limit FPS pro programy na pozadí", L.T(LimitsText), window => window.ToggleNvLimitsAsync());
         body.Children.Add(_limits.Box);
 
         Background = Res("PanelBrush");

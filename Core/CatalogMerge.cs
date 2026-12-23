@@ -9,6 +9,8 @@ internal static class CatalogMerge
     private sealed record Group(string NewId, string[] Members, string Name, string Description, string Note,
         string? Category = null, bool Recommended = false, bool Experimental = false, bool IsNew = false);
 
+    private static readonly Lazy<bool?> SystemSsd = new(() => SystemProfile.DetectSystemDriveSsd(out _));
+
     private static readonly Group[] Groups =
     {
         new("power-devices-all",
@@ -103,8 +105,10 @@ internal static class CatalogMerge
             if (members.Count == 0) continue;
 
             var ops = new List<TweakOp>();
-            foreach (var op in members.SelectMany(m => m.Ops))
-                if (ops.All(o => o.Key != op.Key)) ops.Add(op);
+            foreach (var member in members)
+                foreach (var op in member.Ops)
+                    if (ops.All(o => o.Key != op.Key))
+                        ops.Add(member.Id == "prefetch-off" ? new OnlyIfOp(() => SystemSsd.Value != false, op) : op);
 
             var first = members[0];
             var merged = new Tweak

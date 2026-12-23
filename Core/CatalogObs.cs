@@ -5,9 +5,10 @@ namespace GasbynOptimizer.Core;
 /// <summary>OBS Studio: méně sekání při streamu a nahrávání. Priorita procesoru je v „Priorita pro známé aplikace“.</summary>
 internal static class CatalogObs
 {
-    private static string ObsExe => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "obs-studio", "bin", "64bit", "obs64.exe");
+    private static string ObsExe => InstalledApps.ObsExe()
+        ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "obs-studio", "bin", "64bit", "obs64.exe");
 
-    private static bool Installed() => File.Exists(ObsExe);
+    private static bool Installed() => InstalledApps.ObsExe() != null;
 
     public static IReadOnlyList<Tweak> Create() => new List<Tweak>
     {

@@ -12,22 +12,84 @@ public static partial class NvidiaProfiles
     private const uint FrameLimit = 0x10835002;
     private const string OwnPrefix = "Gasbyn FPS: ";
 
-    public static readonly (uint Fps, string Label, string[] Exes)[] FrameLimits =
+    public static readonly (uint Fps, (string Exe, string Name)[] Apps)[] FrameLimits =
     {
-        (120, "OBS, TikTok LIVE Studio, prohlížeče (YouTube, Kick, TikTok), VLC", new[]
+        (120, new[]
         {
-            "obs64.exe", "TikTok LIVE Studio.exe", "chrome.exe", "msedge.exe", "firefox.exe", "brave.exe", "opera.exe", "vlc.exe"
+            ("obs64.exe", "OBS Studio"),
+            ("Streamlabs Desktop.exe", "Streamlabs"),
+            ("TikTok LIVE Studio.exe", "TikTok LIVE Studio"),
+            ("chrome.exe", "Google Chrome"),
+            ("msedge.exe", "Microsoft Edge"),
+            ("firefox.exe", "Firefox"),
+            ("brave.exe", "Brave"),
+            ("opera.exe", "Opera"),
+            ("vlc.exe", "VLC"),
+            ("Elgato Studio.exe", "Elgato Studio"),
+            ("4KCaptureUtility.exe", "Elgato 4K Capture Utility"),
         }),
-        (90, "Visual Studio Code", new[] { "Code.exe" }),
-        (60, "Discord, Spotify, Steam, Epic a další launchery, chaty, LagoFast, Streamer.bot, Speaker.bot, terminál, nástroje, Gasbyn Optimizer", new[]
+        (90, new[]
         {
-            "Discord.exe", "Spotify.exe", "steamwebhelper.exe", "EpicGamesLauncher.exe", "Battle.net.exe", "EADesktop.exe", "upc.exe",
-            "Riot Client.exe", "GalaxyClient.exe", "CurseForge.exe", "Overwolf.exe", "LagoFast.exe", "Streamer.bot.exe", "Speaker.bot.exe",
-            "ms-teams.exe", "slack.exe", "Telegram.exe", "WhatsApp.exe", "WindowsTerminal.exe", "nvidiaProfileInspector.exe",
-            "Intelligent standby list cleaner ISLC.exe", "GasbynOptimizer.exe", "lghub.exe", "iCUE.exe", "RazerAppEngine.exe"
+            ("Code.exe", "Visual Studio Code"),
         }),
-        (45, "Bongo Cat, Wallpaper Engine", new[] { "BongoCat.exe", "wallpaper32.exe", "wallpaper64.exe" })
+        (60, new[]
+        {
+            ("Discord.exe", "Discord"),
+            ("Spotify.exe", "Spotify"),
+            ("steamwebhelper.exe", "Steam"),
+            ("EpicGamesLauncher.exe", "Epic Games Launcher"),
+            ("Battle.net.exe", "Battle.net"),
+            ("EADesktop.exe", "EA app"),
+            ("upc.exe", "Ubisoft Connect"),
+            ("Riot Client.exe", "Riot Client"),
+            ("GalaxyClient.exe", "GOG Galaxy"),
+            ("CurseForge.exe", "CurseForge"),
+            ("Overwolf.exe", "Overwolf"),
+            ("LagoFast.exe", "LagoFast"),
+            ("Streamer.bot.exe", "Streamer.bot"),
+            ("Speaker.bot.exe", "Speaker.bot"),
+            ("Voicemod.exe", "Voicemod"),
+            ("VoicemodDesktop.exe", "Voicemod (starší verze)"),
+            ("CameraHub.exe", "Elgato Camera Hub"),
+            ("WaveLink.exe", "Elgato Wave Link"),
+            ("StreamDeck.exe", "Elgato Stream Deck"),
+            ("ms-teams.exe", "Microsoft Teams"),
+            ("slack.exe", "Slack"),
+            ("Telegram.exe", "Telegram"),
+            ("WhatsApp.exe", "WhatsApp"),
+            ("Signal.exe", "Signal"),
+            ("Messenger.exe", "Messenger"),
+            ("TeamSpeak.exe", "TeamSpeak"),
+            ("ts3client_win64.exe", "TeamSpeak 3"),
+            ("Notion.exe", "Notion"),
+            ("Obsidian.exe", "Obsidian"),
+            ("Deezer.exe", "Deezer"),
+            ("TIDAL.exe", "TIDAL"),
+            ("AppleMusic.exe", "Apple Music"),
+            ("Playnite.DesktopApp.exe", "Playnite"),
+            ("SteelSeriesGGClient.exe", "SteelSeries GG"),
+            ("lghub.exe", "Logitech G HUB"),
+            ("iCUE.exe", "Corsair iCUE"),
+            ("RazerAppEngine.exe", "Razer"),
+            ("SignalRGB.exe", "SignalRGB"),
+            ("NZXT CAM.exe", "NZXT CAM"),
+            ("WindowsTerminal.exe", "Terminál (cmd, PowerShell)"),
+            ("nvidiaProfileInspector.exe", "NVIDIA Profile Inspector"),
+            ("Intelligent standby list cleaner ISLC.exe", "ISLC"),
+            ("GasbynOptimizer.exe", "Gasbyn Optimizer"),
+        }),
+        (45, new[]
+        {
+            ("BongoCat.exe", "Bongo Cat"),
+            ("wallpaper32.exe", "Wallpaper Engine"),
+            ("wallpaper64.exe", "Wallpaper Engine"),
+        })
     };
+
+    private static IEnumerable<string> LimitExes => FrameLimits.SelectMany(g => g.Apps.Select(a => a.Exe));
+
+    /// <summary>Názvy programů, kterým se limit nastavuje.</summary>
+    public static string LimitedNames => string.Join(", ", FrameLimits.SelectMany(g => g.Apps.Select(a => a.Name)).Distinct());
 
     private sealed class LimitBackup
     {
@@ -54,18 +116,23 @@ public static partial class NvidiaProfiles
         File.WriteAllText(LimitBackupPath, JsonSerializer.Serialize(data));
     }
 
-    /// <summary>Jsou limity zapnuté? Po přeinstalaci ovladače, která je smazala, vrací false.</summary>
-    public static bool LoadLimits()
+    /// <summary>
+    /// Jsou limity zapnuté? Partial = od zapnutí přibyly v seznamu programy, které limit ještě nemají.
+    /// Po přeinstalaci ovladače, která limity smazala, vrací vypnuto.
+    /// </summary>
+    public static (bool On, bool Partial) LoadLimits()
     {
-        if (!LoadState().Limits) return false;
+        var state = LoadState();
+        if (!state.Limits) return (false, false);
         var backup = LoadLimitBackup();
-        if (backup.Count == 0) return false;
+        if (backup.Count == 0) return (false, false);
 
         using var drs = new Drs();
-        foreach (var exe in backup.Keys)
-            if (drs.FindApplication(exe) is { } profile && drs.TryGet(profile, FrameLimit, out var value, out _) && value > 0)
-                return true;
-        return false;
+        var alive = backup.Keys.Any(exe => drs.FindApplication(exe) is { } profile && drs.TryGet(profile, FrameLimit, out var value, out _) && value > 0);
+        if (!alive) return (false, false);
+
+        var tried = state.LimitExes.Length > 0 ? state.LimitExes : backup.Keys.ToArray();
+        return (true, LimitExes.Except(tried, StringComparer.OrdinalIgnoreCase).Any());
     }
 
     public static string SetLimits(bool on)
@@ -73,6 +140,7 @@ public static partial class NvidiaProfiles
         var note = on ? ApplyLimits() : RemoveLimits();
         var state = LoadState();
         state.Limits = on;
+        state.LimitExes = on ? LimitExes.ToArray() : Array.Empty<string>();
         SaveState(state);
         return note;
     }
@@ -85,8 +153,11 @@ public static partial class NvidiaProfiles
         var done = 0;
         var failed = 0;
 
-        foreach (var (fps, _, exes) in FrameLimits)
-            foreach (var exe in exes)
+        foreach (var (exe, saved) in backup)
+            if (drs.FindApplication(exe) is { } known) originals[known] = saved.Original;
+
+        foreach (var (fps, apps) in FrameLimits)
+            foreach (var (exe, _) in apps)
             {
                 try
                 {

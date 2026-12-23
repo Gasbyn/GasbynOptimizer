@@ -16,6 +16,13 @@ public static class Changelog
 
     public static readonly IReadOnlyList<ChangeEntry> Entries = new List<ChangeEntry>
     {
+        new("2.0.0.249", new DateTime(2026, 12, 23, 13, 0, 0), new[]
+        {
+            Chg("Optimalizace přeskakují programy, které nemáš", "Priorita pro známé aplikace a priorita launcherů nastaví jen to, co na PC opravdu je. Když si program doinstaluješ, ukáže se optimalizace jako částečná a jde doplnit."),
+            Add("Limit FPS pro další programy", "Voicemod, Elgato (Studio, Camera Hub, Wave Link, Stream Deck, 4K Capture Utility), Streamlabs, Signal, TeamSpeak, Notion, hudební aplikace a další. Celý seznam je vidět v pokročilém režimu."),
+            Chg("OBS optimalizace najdou i OBS ze Steamu"),
+            Chg("SysMain a Prefetch na pevném disku", "Část určená pro SSD se na počítači s HDD přeskočí.")
+        }),
         new("2.0.0.248", new DateTime(2026, 12, 23, 12, 0, 0), new[]
         {
             Add("Limit FPS pro programy na pozadí (NVIDIA)", "Nová dlaždice v kartě Profil grafiky NVIDIA. OBS, prohlížeče a VLC mají 120 FPS, Visual Studio Code 90, Discord, Spotify, launchery a nástroje 60, Bongo Cat a Wallpaper Engine 45. Hry se nemění a vypnutím se vše vrátí."),

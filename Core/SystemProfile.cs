@@ -223,7 +223,7 @@ public sealed class SystemProfile
         return profile;
     }
 
-    private static bool? DetectSystemDriveSsd(out bool? nvme)
+    internal static bool? DetectSystemDriveSsd(out bool? nvme)
     {
         nvme = null;
         const string storage = @"root\Microsoft\Windows\Storage";

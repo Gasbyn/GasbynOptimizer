@@ -17,6 +17,9 @@ internal static class CatalogLaunchers
         Ops = names.Select(n => (TweakOp)new StartupEntryOp(n)).ToArray()
     };
 
+    private static TweakOp App(string exe, uint priority) =>
+        new OnlyIfOp(() => InstalledApps.Has(exe), Catalog.Hklm(Ifeo + "\\" + exe + "\\PerfOptions", "CpuPriorityClass", priority, null));
+
     public static IReadOnlyList<Tweak> Create()
     {
         const string when = "Dostupné, jen když aplikace má položku automatického spuštění.";
@@ -44,27 +47,19 @@ internal static class CatalogLaunchers
                 Name = "Herní launchery: nižší priorita (Steam, Epic, CurseForge a další)",
                 Description = "Procesy launcherů (Steam, Epic, CurseForge, Overwolf, Battle.net, GOG, EA, Ubisoft) poběží s nižší prioritou procesoru. Při hraní tak nesoutěží o výkon s hrou.",
                 Note = "Dostupné, jen když je některý z launcherů nainstalovaný. Stahování her může být o kousek pomalejší, když zároveň hraješ.",
-                InstalledCheck = () =>
-                    AppPresence.ByExe("steam.exe", @"%ProgramFiles(x86)%\Steam\steam.exe", @"%ProgramFiles%\Steam\steam.exe")
-                    || AppPresence.ByExe("EpicGamesLauncher.exe", @"%ProgramFiles(x86)%\Epic Games\Launcher\Portal\Binaries\Win32\EpicGamesLauncher.exe")
-                    || AppPresence.ByExe("CurseForge.exe", @"%LocalAppData%\Programs\CurseForge Windows\CurseForge.exe", @"%ProgramFiles%\CurseForge Windows\CurseForge.exe")
-                    || AppPresence.ByExe("Overwolf.exe", @"%ProgramFiles(x86)%\Overwolf\Overwolf.exe", @"%ProgramFiles%\Overwolf\Overwolf.exe")
-                    || AppPresence.ByExe("Battle.net.exe", @"%ProgramFiles(x86)%\Battle.net\Battle.net.exe")
-                    || AppPresence.ByExe("GalaxyClient.exe", @"%ProgramFiles(x86)%\GOG Galaxy\GalaxyClient.exe")
-                    || AppPresence.ByExe("EADesktop.exe", @"%ProgramFiles%\Electronic Arts\EA Desktop\EA Desktop\EADesktop.exe")
-                    || AppPresence.ByExe("UbisoftConnect.exe", @"%ProgramFiles(x86)%\Ubisoft\Ubisoft Game Launcher\UbisoftConnect.exe"),
+                InstalledCheck = () => new[] { "steam.exe", "EpicGamesLauncher.exe", "CurseForge.exe", "Overwolf.exe", "Battle.net.exe", "GalaxyClient.exe", "EADesktop.exe", "UbisoftConnect.exe" }.Any(InstalledApps.Has),
                 Ops = new TweakOp[]
                 {
-                    Catalog.Hklm(Ifeo + @"\steamwebhelper.exe\PerfOptions", "CpuPriorityClass", 5, null),
-                    Catalog.Hklm(Ifeo + @"\steam.exe\PerfOptions", "CpuPriorityClass", 5, null),
-                    Catalog.Hklm(Ifeo + @"\EpicWebHelper.exe\PerfOptions", "CpuPriorityClass", 5, null),
-                    Catalog.Hklm(Ifeo + @"\EpicGamesLauncher.exe\PerfOptions", "CpuPriorityClass", 5, null),
-                    Catalog.Hklm(Ifeo + @"\CurseForge.exe\PerfOptions", "CpuPriorityClass", 5, null),
-                    Catalog.Hklm(Ifeo + @"\Overwolf.exe\PerfOptions", "CpuPriorityClass", 5, null),
-                    Catalog.Hklm(Ifeo + @"\Battle.net.exe\PerfOptions", "CpuPriorityClass", 5, null),
-                    Catalog.Hklm(Ifeo + @"\GalaxyClient.exe\PerfOptions", "CpuPriorityClass", 5, null),
-                    Catalog.Hklm(Ifeo + @"\EADesktop.exe\PerfOptions", "CpuPriorityClass", 5, null),
-                    Catalog.Hklm(Ifeo + @"\UbisoftConnect.exe\PerfOptions", "CpuPriorityClass", 5, null)
+                    App("steamwebhelper.exe", 5),
+                    App("steam.exe", 5),
+                    App("EpicWebHelper.exe", 5),
+                    App("EpicGamesLauncher.exe", 5),
+                    App("CurseForge.exe", 5),
+                    App("Overwolf.exe", 5),
+                    App("Battle.net.exe", 5),
+                    App("GalaxyClient.exe", 5),
+                    App("EADesktop.exe", 5),
+                    App("UbisoftConnect.exe", 5)
                 }
             }
         };

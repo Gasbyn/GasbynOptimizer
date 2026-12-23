@@ -106,6 +106,7 @@ public static partial class NvidiaProfiles
         public uint[] Verified { get; set; } = Array.Empty<uint>();
         public bool? Fortnite { get; set; }
         public bool Limits { get; set; }
+        public string[] LimitExes { get; set; } = Array.Empty<string>();
         public uint[] FortniteVerified { get; set; } = Array.Empty<uint>();
     }
 

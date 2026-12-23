@@ -272,6 +272,7 @@ public partial class OptimizerWindow : Window
         }
         ShowUnsupportedCheck.IsChecked = _showUnsupported;
         ShowUnavailableCheck.IsChecked = _showUnavailable;
+        NvChanged?.Invoke();
     }
 
     private void BuildNav()
