@@ -1,1 +1,1 @@
-Profil NVIDIA si pamatuje zvolenou úroveň, nový Fortnite přepínač, sloučené duplicity a nové položky pro Game Bar, mobilní zařízení, Rychlou pomoc a Senzor úložiště.
+Limity FPS pro programy na pozadí, dvě optimalizace pro OBS Studio a oprava odinstalace aplikací s „kódem 0“.

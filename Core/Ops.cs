@@ -894,11 +894,22 @@ public sealed class StoreAppOp : TweakOp
                 using var key = root.OpenSubKey(sub, false);
                 if (key == null) continue;
                 foreach (var child in key.GetSubKeyNames())
-                    if (child.StartsWith(name + "_", StringComparison.OrdinalIgnoreCase)) return true;
+                    if (child.StartsWith(name + "_", StringComparison.OrdinalIgnoreCase) && !(hklm && Deprovisioned(name))) return true;
             }
             catch { /* klíč nejde číst, bere se jako nenalezeno */ }
         }
         return false;
+    }
+
+    private static bool Deprovisioned(string name)
+    {
+        try
+        {
+            using var root = Reg.Base(true);
+            using var key = root.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned", false);
+            return key != null && key.GetSubKeyNames().Any(k => k.StartsWith(name + "_", StringComparison.OrdinalIgnoreCase));
+        }
+        catch { return false; }
     }
 
     public override OpState Detect() => _packages.Any(HasPackage) ? OpState.Off : OpState.On;
@@ -906,13 +917,43 @@ public sealed class StoreAppOp : TweakOp
     public override void Apply(TweakBackup backup)
     {
         var names = string.Join(",", _packages.Select(p => "'" + p + "'"));
-        var script = "$ErrorActionPreference='SilentlyContinue'; foreach($n in @(" + names + ")){ " +
-                     "Get-AppxPackage -AllUsers -Name $n | Remove-AppxPackage -AllUsers; " +
-                     "Get-AppxProvisionedPackage -Online | Where-Object { $_.DisplayName -eq $n } | Remove-AppxProvisionedPackage -Online | Out-Null }";
+        // Skript jde do PowerShellu přes standardní vstup, proto musí být na jednom řádku (SkipStore.Flat).
+        var script = SkipStore.Flat(RemoveScript.Replace("@NAMES@", names));
         var result = Shell.RunPowerShell(script, 180000);
-        if (Detect() != OpState.On)
-            throw new InvalidOperationException("Aplikaci se nepodařilo odinstalovat (kód " + result.ExitCode + "): " + result.Output);
+
+        var lines = result.Output.Replace("\r", "").Split('\n').Select(l => l.Trim()).ToList();
+        var done = lines.Contains("GASBYN-DONE");
+        var left = lines.Where(l => l.StartsWith("LEFT:", StringComparison.Ordinal)).Select(l => l[5..]).Distinct().ToList();
+        var errors = lines.Where(l => l.StartsWith("ERR:", StringComparison.Ordinal)).Select(l => l[4..]).Distinct().ToList();
+        foreach (var error in errors) Log.Write("Odinstalace " + string.Join(", ", _packages) + ": " + error);
+
+        if (done && left.Count == 0) return;
+        if (!done)
+            throw new InvalidOperationException("Odinstalace aplikace neproběhla do konce (PowerShell, kód " + result.ExitCode + "). Restartuj počítač a zkus to znovu.");
+
+        var reason = errors.Count > 0 ? errors[0] : "Windows chybu neuvedl.";
+        if (reason.Length > 300) reason = reason[..300] + "…";
+        throw new InvalidOperationException("Windows nedovolil odinstalovat " + string.Join(", ", left) +
+            ". Na některých verzích Windows je to chráněná součást. Zkus aktualizovat Windows a restartovat PC.\n\nDůvod od Windows: " + reason);
     }
+
+    private const string RemoveScript = """
+        $ErrorActionPreference='SilentlyContinue';
+        $names=@(@NAMES@);
+        $store='HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned';
+        foreach($n in $names){
+        Get-Process | Where-Object { $_.Path -like "*\WindowsApps\$n`_*" -or $_.Path -like "*\SystemApps\$n`_*" } | Stop-Process -Force;
+        foreach($p in @(Get-AppxProvisionedPackage -Online | Where-Object { $_.DisplayName -eq $n })){
+        try { Remove-AppxProvisionedPackage -Online -AllUsers -PackageName $p.PackageName -ErrorAction Stop | Out-Null }
+        catch { try { Remove-AppxProvisionedPackage -Online -PackageName $p.PackageName -ErrorAction Stop | Out-Null } catch { 'ERR:' + ($_.Exception.Message -replace '\s+',' ') } } };
+        foreach($a in @(Get-AppxPackage -AllUsers -Name $n)){
+        $family=$a.PackageFamilyName;
+        try { Remove-AppxPackage -Package $a.PackageFullName -AllUsers -ErrorAction Stop }
+        catch { try { Remove-AppxPackage -Package $a.PackageFullName -ErrorAction Stop } catch { 'ERR:' + ($_.Exception.Message -replace '\s+',' ') } };
+        if(-not (Get-AppxPackage -Name $n)){ New-Item -Path "$store\$family" -Force | Out-Null } } };
+        foreach($n in $names){ if(Get-AppxPackage -Name $n){ 'LEFT:' + $n } };
+        'GASBYN-DONE'
+        """;
 
     /// <summary>Odinstalaci nejde vrátit tlačítkem, aplikaci lze znovu nainstalovat z Microsoft Store.</summary>
     public override void Revert(TweakBackup backup) { }

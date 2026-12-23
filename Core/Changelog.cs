@@ -16,6 +16,13 @@ public static class Changelog
 
     public static readonly IReadOnlyList<ChangeEntry> Entries = new List<ChangeEntry>
     {
+        new("2.0.0.248", new DateTime(2026, 12, 23, 12, 0, 0), new[]
+        {
+            Add("Limit FPS pro programy na pozadí (NVIDIA)", "Nová dlaždice v kartě Profil grafiky NVIDIA. OBS, prohlížeče a VLC mají 120 FPS, Visual Studio Code 90, Discord, Spotify, launchery a nástroje 60, Bongo Cat a Wallpaper Engine 45. Hry se nemění a vypnutím se vše vrátí."),
+            Add("OBS Studio: spouštět jako správce", "OBS dostane přednost na grafické kartě, takže se stream a nahrávka méně sekají."),
+            Add("OBS Studio: použít výkonnou grafickou kartu", "Hlavně pro notebooky a počítače se dvěma grafikami."),
+            Chg("Opravena odinstalace aplikací s chybou „kód 0“", "Týkalo se hlavně Mobilních zařízení (Cross Device). Odinstalace je důkladnější, a když ji Windows přesto nedovolí, ukáže se skutečný důvod.")
+        }),
         new("2.0.0.247", new DateTime(2026, 12, 22, 19, 50, 0), new[]
         {
             Add("Odinstalace: Xbox Game Bar, Mobilní zařízení, Rychlá pomoc", "Tři nové položky mezi předinstalovanými aplikacemi."),

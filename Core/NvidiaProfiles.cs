@@ -9,7 +9,7 @@ public enum NvLevel { Basic, Moderated, Maximum }
 /// Profily ovladače NVIDIA (jako v NVIDIA Profile Inspectoru): Základní (výchozí), Moderated a Maximum pro celý systém
 /// a samostatný profil pro Fortnite. Nastavení se zapisují přímo do ovladače přes NVAPI (DRS), původní hodnoty se zálohují.
 /// </summary>
-public static class NvidiaProfiles
+public static partial class NvidiaProfiles
 {
     // Hodnoty nastavení podle ID jako v NVIDIA Profile Inspectoru.
     private const uint Cpl = 390467, Rbar = 983226, NegLod = 1686376, Refresh = 6600001, PreRender = 8102046,
@@ -105,6 +105,7 @@ public static class NvidiaProfiles
         public int? Level { get; set; }
         public uint[] Verified { get; set; } = Array.Empty<uint>();
         public bool? Fortnite { get; set; }
+        public bool Limits { get; set; }
         public uint[] FortniteVerified { get; set; } = Array.Empty<uint>();
     }
 
@@ -243,7 +244,7 @@ public static class NvidiaProfiles
     private const int SettingSize = 12320, OffId = 4100, OffType = 4104, OffLocation = 4108, OffPredefined = 4112, OffValue = 8220;
     private const int NameChars = 2048;
 
-    private sealed class Drs : IDisposable
+    private sealed partial class Drs : IDisposable
     {
         private readonly IntPtr _session;
         private readonly SetD _set = Fn<SetD>(0x577DD202);

@@ -10,11 +10,13 @@ public partial class OptimizerWindow
 
     private NvLevel _nvLevel;
     private bool _nvFortniteOn;
+    private bool _nvLimitsOn;
     private bool _nvReady;
     private bool _nvBusy;
 
     internal NvLevel NvLevelNow => _nvLevel;
     internal bool NvFortniteNow => _nvFortniteOn;
+    internal bool NvLimitsNow => _nvLimitsOn;
     internal bool NvReady => _nvReady;
     internal bool NvBusy => _nvBusy;
 
@@ -32,8 +34,11 @@ public partial class OptimizerWindow
                 var level = NvidiaProfiles.LoadLevel();
                 var fortnite = (On: false, Reset: false);
                 try { fortnite = NvidiaProfiles.LoadFortnite(); } catch { /* profil Fortnite nemusí v ovladači být */ }
-                return (level, fortnite);
+                var limits = false;
+                try { limits = NvidiaProfiles.LoadLimits(); } catch (Exception ex) { Log.Write("Limity FPS nešly ověřit: " + ex.Message); }
+                return (level, fortnite, limits);
             });
+            _nvLimitsOn = state.limits;
             _nvLevel = state.level.Level;
             _nvFortniteOn = state.fortnite.On;
             if (state.level.Reset || state.fortnite.Reset)
@@ -115,5 +120,36 @@ public partial class OptimizerWindow
         NvChanged?.Invoke();
         if (error != null)
             AppDialog.Show(this, error, "Fortnite profil", MessageBoxButton.OK, MessageBoxImage.Warning);
+    }
+
+    internal async Task ToggleNvLimitsAsync()
+    {
+        if (_nvBusy || GuardBusy()) { NvChanged?.Invoke(); return; }
+        var want = !_nvLimitsOn;
+        if (want && !await EnsureRestorePointAsync()) { NvChanged?.Invoke(); return; }
+
+        _nvBusy = true;
+        NvChanged?.Invoke();
+        ShowBusy("Nastavuji limity FPS pro programy…");
+        string? error = null;
+        try
+        {
+            NvNote = await Task.Run(() => NvidiaProfiles.SetLimits(want));
+            _nvLimitsOn = want;
+        }
+        catch (Exception ex)
+        {
+            Log.Write("Limity FPS selhaly: " + ex);
+            error = ex.Message;
+        }
+        finally
+        {
+            HideBusy();
+            _nvBusy = false;
+        }
+
+        NvChanged?.Invoke();
+        if (error != null)
+            AppDialog.Show(this, error, "Limit FPS", MessageBoxButton.OK, MessageBoxImage.Warning);
     }
 }

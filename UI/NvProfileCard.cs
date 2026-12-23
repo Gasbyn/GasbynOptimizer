@@ -19,10 +19,8 @@ internal sealed class NvProfileCard : Border
     private static readonly int[][] Meters = { new[] { 2, 2, 5 }, new[] { 3, 4, 5 }, new[] { 5, 5, 3 } };
 
     private NvSwitch? _switch;
-    private Border? _tile;
-    private Button? _fortnite;
-    private TextBlock? _fortniteState;
-    private readonly ToggleState _fortniteToggle = new();
+    private Tile? _fortnite;
+    private Tile? _limits;
     private TextBlock? _status;
     private readonly List<Border[]> _pips = new();
 
@@ -66,18 +64,69 @@ internal sealed class NvProfileCard : Border
         if (_switch.Index != (int)window.NvLevelNow) _switch.SetIndex((int)window.NvLevelNow);
         UpdateMeters(window.NvLevelNow);
         _status!.Text = L.T(LevelText(window.NvLevelNow)) + (window.NvNote.Length > 0 ? "\n" + window.NvNote : "");
-        var on = window.NvFortniteNow;
-        _fortnite!.IsEnabled = !window.NvBusy;
-        _fortniteToggle.IsOn = on;
-        _tile!.BorderBrush = Res(on ? "OrangeBrush" : "BorderBrush");
-        _tile.Background = Res(on ? "OrangeSoftBrush" : "Panel2Brush");
-        _fortniteState!.Text = L.T(on ? "● Aktivní" : "Neaktivní · klikni pro zapnutí");
-        _fortniteState.Foreground = Res(on ? "OrangeBrush" : "MutedBrush");
+        _fortnite!.Show(window.NvFortniteNow, !window.NvBusy, Res);
+        _limits!.Show(window.NvLimitsNow, !window.NvBusy, Res);
     }
 
-    private static async Task ToggleFortniteAsync()
+    private sealed class Tile
     {
-        if (OptimizerWindow.Current is { } window) await window.ToggleNvFortniteAsync();
+        public required Border Box { get; init; }
+        public required Button Switch { get; init; }
+        public required TextBlock State { get; init; }
+        public ToggleState Toggle { get; } = new();
+
+        public void Show(bool on, bool enabled, Func<string, Brush> res)
+        {
+            Switch.IsEnabled = enabled;
+            Toggle.IsOn = on;
+            Box.BorderBrush = res(on ? "OrangeBrush" : "BorderBrush");
+            Box.Background = res(on ? "OrangeSoftBrush" : "Panel2Brush");
+            State.Text = L.T(on ? "● Aktivní" : "Neaktivní · klikni pro zapnutí");
+            State.Foreground = res(on ? "OrangeBrush" : "MutedBrush");
+        }
+    }
+
+    /// <summary>Klikací dlaždice s nadpisem, popisem, stavem a přepínačem.</summary>
+    private Tile BuildTile(string title, string description, Func<OptimizerWindow, Task> toggle)
+    {
+        var row = new Grid();
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        var left = new StackPanel { Margin = new Thickness(0, 0, 16, 0) };
+        left.Children.Add(new TextBlock { Text = L.T(title), FontSize = 14.5, FontWeight = FontWeights.SemiBold, Foreground = Res("TextBrush") });
+        left.Children.Add(new TextBlock
+        {
+            Text = description, Foreground = Res("MutedBrush"), FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 3, 0, 0)
+        });
+        var state = new TextBlock { FontSize = 12, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 7, 0, 0) };
+        left.Children.Add(state);
+        row.Children.Add(left);
+
+        var button = new Button { Style = (Style)FindResource("SwitchButton"), VerticalAlignment = VerticalAlignment.Center };
+        System.Windows.Automation.AutomationProperties.SetName(button, title);
+        Grid.SetColumn(button, 1);
+        row.Children.Add(button);
+
+        // Klikací je celá dlaždice, nejen přepínač.
+        var box = new Border
+        {
+            Child = row, Cursor = System.Windows.Input.Cursors.Hand, CornerRadius = new CornerRadius(12),
+            BorderThickness = new Thickness(1), Padding = new Thickness(16, 13, 18, 13), Margin = new Thickness(0, 16, 0, 0)
+        };
+        var tile = new Tile { Box = box, Switch = button, State = state };
+        button.DataContext = tile.Toggle;
+
+        async Task Run()
+        {
+            if (OptimizerWindow.Current is { } window) await toggle(window);
+        }
+        button.Click += async (_, _) => await Run();
+        box.MouseLeftButtonUp += async (_, e) =>
+        {
+            e.Handled = true;
+            await Run();
+        };
+        return tile;
     }
 
     /// <summary>Stav pro vzhled přepínače (styl SwitchButton čte IsOn a IsPartial).</summary>
@@ -162,38 +211,16 @@ internal sealed class NvProfileCard : Border
         _status = new TextBlock { Foreground = muted, FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(2, 12, 0, 0) };
         body.Children.Add(_status);
 
-        var row = new Grid();
-        row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        var left = new StackPanel { Margin = new Thickness(0, 0, 16, 0) };
-        left.Children.Add(new TextBlock { Text = L.T("Fortnite profil"), FontSize = 14.5, FontWeight = FontWeights.SemiBold, Foreground = text });
-        left.Children.Add(new TextBlock
-        {
-            Text = L.T("Doplněk jen pro Fortnite nad zvolenou úrovní: maximální výkon GPU, neomezená shader cache, V-Sync vypnutý, nižší zpoždění."),
-            Foreground = muted, FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 3, 0, 0)
-        });
-        _fortniteState = new TextBlock { FontSize = 12, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 7, 0, 0) };
-        left.Children.Add(_fortniteState);
-        row.Children.Add(left);
+        _fortnite = BuildTile("Fortnite profil",
+            L.T("Doplněk jen pro Fortnite nad zvolenou úrovní: maximální výkon GPU, neomezená shader cache, V-Sync vypnutý, nižší zpoždění."),
+            window => window.ToggleNvFortniteAsync());
+        body.Children.Add(_fortnite.Box);
 
-        _fortnite = new Button { Style = (Style)FindResource("SwitchButton"), DataContext = _fortniteToggle, VerticalAlignment = VerticalAlignment.Center };
-        System.Windows.Automation.AutomationProperties.SetName(_fortnite, "Fortnite profil");
-        _fortnite.Click += async (_, _) => await ToggleFortniteAsync();
-        Grid.SetColumn(_fortnite, 1);
-        row.Children.Add(_fortnite);
-
-        // Klikací je celá dlaždice, nejen přepínač.
-        _tile = new Border
-        {
-            Child = row, Cursor = System.Windows.Input.Cursors.Hand, CornerRadius = new CornerRadius(12),
-            BorderThickness = new Thickness(1), Padding = new Thickness(16, 13, 18, 13), Margin = new Thickness(0, 16, 0, 0)
-        };
-        _tile.MouseLeftButtonUp += async (_, e) =>
-        {
-            e.Handled = true;
-            await ToggleFortniteAsync();
-        };
-        body.Children.Add(_tile);
+        _limits = BuildTile("Limit FPS pro programy na pozadí",
+            L.T("Programy nevykreslují rychleji, než potřebují. Hry se nemění. Projeví se po restartu daného programu.") + "\n" +
+            string.Join("\n", NvidiaProfiles.FrameLimits.Select(l => l.Fps + " FPS: " + L.T(l.Label))),
+            window => window.ToggleNvLimitsAsync());
+        body.Children.Add(_limits.Box);
 
         Background = Res("PanelBrush");
         BorderBrush = Res("BorderBrush");
