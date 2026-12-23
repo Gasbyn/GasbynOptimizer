@@ -8,7 +8,7 @@ namespace GasbynOptimizer.Core;
 /// Které programy a hry na tomto PC jsou. Hledá v seznamu nainstalovaných programů, v knihovnách Steamu a Epicu,
 /// mezi aplikacemi ze Storu, v obvyklých složkách a mezi běžícími procesy. Seznam se načte jednou za spuštění.
 /// </summary>
-internal static class InstalledApps
+internal static class PresentApps
 {
     private static readonly Lazy<List<(string Name, string Folder)>> Programs = new(ReadPrograms);
 

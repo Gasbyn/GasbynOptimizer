@@ -18,7 +18,7 @@ internal static class CatalogLaunchers
     };
 
     private static TweakOp App(string exe, uint priority) =>
-        new OnlyIfOp(() => InstalledApps.Has(exe), Catalog.Hklm(Ifeo + "\\" + exe + "\\PerfOptions", "CpuPriorityClass", priority, null));
+        new OnlyIfOp(() => PresentApps.Has(exe), Catalog.Hklm(Ifeo + "\\" + exe + "\\PerfOptions", "CpuPriorityClass", priority, null));
 
     public static IReadOnlyList<Tweak> Create()
     {
@@ -47,7 +47,7 @@ internal static class CatalogLaunchers
                 Name = "Herní launchery: nižší priorita (Steam, Epic, CurseForge a další)",
                 Description = "Procesy launcherů (Steam, Epic, CurseForge, Overwolf, Battle.net, GOG, EA, Ubisoft) poběží s nižší prioritou procesoru. Při hraní tak nesoutěží o výkon s hrou.",
                 Note = "Dostupné, jen když je některý z launcherů nainstalovaný. Stahování her může být o kousek pomalejší, když zároveň hraješ.",
-                InstalledCheck = () => new[] { "steam.exe", "EpicGamesLauncher.exe", "CurseForge.exe", "Overwolf.exe", "Battle.net.exe", "GalaxyClient.exe", "EADesktop.exe", "UbisoftConnect.exe" }.Any(InstalledApps.Has),
+                InstalledCheck = () => new[] { "steam.exe", "EpicGamesLauncher.exe", "CurseForge.exe", "Overwolf.exe", "Battle.net.exe", "GalaxyClient.exe", "EADesktop.exe", "UbisoftConnect.exe" }.Any(PresentApps.Has),
                 Ops = new TweakOp[]
                 {
                     App("steamwebhelper.exe", 5),

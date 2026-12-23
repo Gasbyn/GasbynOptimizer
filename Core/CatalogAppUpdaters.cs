@@ -6,7 +6,7 @@ internal static class CatalogAppUpdaters
     private const string Ifeo = @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options";
 
     private static TweakOp App(string exe, uint priority) =>
-        new OnlyIfOp(() => InstalledApps.Has(exe), Catalog.Hklm(Ifeo + "\\" + exe + "\\PerfOptions", "CpuPriorityClass", priority, null));
+        new OnlyIfOp(() => PresentApps.Has(exe), Catalog.Hklm(Ifeo + "\\" + exe + "\\PerfOptions", "CpuPriorityClass", priority, null));
 
     public static IReadOnlyList<Tweak> Create()
     {
