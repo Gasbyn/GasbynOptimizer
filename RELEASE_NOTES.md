@@ -1,1 +1,1 @@
-Optimalizace přeskakují programy, které nemáš, a limit FPS má víc programů (Voicemod, Elgato a další).
+Vypínání dalších služeb: spojené s existujícími optimalizacemi a tři nové v pokročilém režimu.

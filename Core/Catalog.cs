@@ -288,11 +288,12 @@ public static class Catalog
             new()
             {
                 Id = "recall", Category = CatPrivacy, MinBuild = 22621,
-                Name = "Vypnout Windows Recall",
-                Description = "Zakáže ukládání snímků obrazovky a jejich analýzu funkcí Recall.",
-                Note = "Týká se jen počítačů, kde je funkce Recall dostupná.",
+                Name = "Vypnout Windows Recall a službu AI",
+                Description = "Zakáže ukládání snímků obrazovky funkcí Recall a službu WSAIFabricSvc, která na pozadí provozuje AI funkce Windows.",
+                Note = "Týká se jen počítačů s AI funkcemi Windows. Místní AI funkce pak nebudou fungovat.",
                 Ops = new TweakOp[]
                 {
+                    Catalog.Service("WSAIFabricSvc", "demand"),
                     Hklm(@"SOFTWARE\Policies\Microsoft\Windows\WindowsAI", "DisableAIDataAnalysis", 1, null)
                 }
             },

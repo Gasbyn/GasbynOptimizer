@@ -268,7 +268,7 @@ public sealed class ServiceOp : TweakOp
     }
 
     private static readonly string[] VendorPrefixes =
-        { "ASUS", "Asus", "Armoury", "MSI", "Nv", "GfExperience", "AMD", "Apple", "Bonjour", "iPod", "asCom", "SystemUsageReportSvc", "PcaSvc" };
+        { "ASUS", "Asus", "Armoury", "MSI", "Nv", "GfExperience", "AMD", "Apple", "Bonjour", "iPod", "asCom", "SystemUsageReportSvc", "PcaSvc", "NVDisplay", "FvSvc", "Gigabyte", "Amd", "WSAIFabric" };
 
     private static bool PreferBackup(string name) => VendorPrefixes.Any(p => name.StartsWith(p, StringComparison.Ordinal));
 

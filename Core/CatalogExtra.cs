@@ -49,11 +49,12 @@ internal static class CatalogExtra
             new()
             {
                 Id = "teredo", Experimental = true, Category = Catalog.CatInternet,
-                Name = "Vypnout Teredo a IPv6 přechodové tunely",
-                Description = "Zakáže tunelování IPv6 přes IPv4 (Teredo, 6to4, ISATAP), které většina domácností nepoužívá.",
-                Note = "Může ovlivnit párty chat a některé multiplayerové funkce na Xboxu a v Microsoft Storu (NAT).",
+                Name = "Vypnout Teredo, IPv6 tunely a službu IP Helper",
+                Description = "Zakáže tunelování IPv6 přes IPv4 (Teredo, 6to4, ISATAP) a službu IP Helper (iphlpsvc), které většina domácností nepoužívá.",
+                Note = "Může ovlivnit párty chat a multiplayer u Xbox a Microsoft Store her a přestane fungovat přesměrování portů ve Windows (portproxy).",
                 Ops = new TweakOp[]
                 {
+                    Catalog.Service("iphlpsvc", "auto"),
                     Catalog.HklmStr(@"SOFTWARE\Policies\Microsoft\Windows\TCPIP\v6Transition", "Teredo_State", "Disabled", null),
                     Catalog.HklmStr(@"SOFTWARE\Policies\Microsoft\Windows\TCPIP\v6Transition", "6to4_State", "Disabled", null),
                     Catalog.HklmStr(@"SOFTWARE\Policies\Microsoft\Windows\TCPIP\v6Transition", "ISATAP_State", "Disabled", null)

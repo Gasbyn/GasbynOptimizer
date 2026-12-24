@@ -16,6 +16,13 @@ public static class Changelog
 
     public static readonly IReadOnlyList<ChangeEntry> Entries = new List<ChangeEntry>
     {
+        new("2.0.0.250", new DateTime(2026, 12, 24, 10, 0, 0), new[]
+        {
+            Add("Málo používané služby", "Nová pokročilá optimalizace: rodičovská kontrola, pracovní složky, jazykové balíčky, mobilní sítě, jas na stolním PC, aktualizátor GIGABYTE a AMD balíčky na ruční spuštění."),
+            Add("Účet Microsoft a NVIDIA Display Container", "Dva nové pokročilé přepínače s potvrzením. Jsou rizikové, nejsou doporučené."),
+            Chg("Tisk, telefony a sdílení v síti", "Přibyly další služby tisku, přenosných zařízení, telefonie a klientské části sdílení."),
+            Chg("Windows Hello, Recall, Teredo, MIDI a služby NVIDIA", "Doplněné o související služby, takže není potřeba víc přepínačů.")
+        }),
         new("2.0.0.249", new DateTime(2026, 12, 23, 13, 0, 0), new[]
         {
             Chg("Optimalizace přeskakují programy, které nemáš", "Priorita pro známé aplikace a priorita launcherů nastaví jen to, co na PC opravdu je. Když si program doinstaluješ, ukáže se optimalizace jako částečná a jde doplnit."),

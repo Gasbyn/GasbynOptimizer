@@ -86,16 +86,27 @@ internal static class CatalogGpu
                 Id = "nv-gfe-services", Category = CatalogHardware.CatHardware, Experimental = true,
                 Requires = Needs.Nvidia, RecommendWhen = p => false,
                 Name = "NVIDIA: vypnout služby GeForce Experience a Shield",
-                Description = "Zakáže služby GeForce Experience (GfExperienceService, NvContainerLocalSystem, NvBroadcast) a GameStream. Šetří paměť a procesor.",
+                Description = "Zakáže služby GeForce Experience (GfExperienceService, NvContainerLocalSystem, NvBroadcast), GameStream a FrameView (FvSvc). Šetří paměť a procesor.",
                 Note = "Experimentální: přestanou fungovat ShadowPlay, nahrávání, overlay a Instant Replay. Ovladač a Ovládací panel NVIDIA fungují dál. Nenalezené služby se přeskočí.",
                 Ops = new TweakOp[]
                 {
+                    Catalog.Service("FvSvc", "demand"),
                     Catalog.Service("GfExperienceService", "auto"),
                     Catalog.Service("NvContainerLocalSystem", "auto"),
                     Catalog.Service("NvBroadcast.ContainerLocalSystem", "demand"),
                     Catalog.Service("NvStreamSvc", "demand"),
                     Catalog.Service("NvStreamNetworkSvc", "demand")
                 }
+            },
+            new()
+            {
+                Id = "nv-display-off", Category = CatalogHardware.CatHardware, Experimental = true,
+                Requires = Needs.Nvidia, RecommendWhen = p => false,
+                Name = "NVIDIA: vypnout Display Container (Ovládací panel přestane fungovat)",
+                Description = "Zakáže službu NVDisplay.ContainerLocalSystem. Ušetří pár procesů na pozadí.",
+                Note = "Nedoporučeno: nepůjde otevřít Ovládací panel NVIDIA ani měnit jeho nastavení. Profil nastav předem. Vypnutí vrátí původní stav.",
+                Confirm = "Vypnout NVIDIA Display Container?\n\nOvládací panel NVIDIA se přestane otevírat, dokud optimalizaci zase nevypneš.",
+                Ops = new TweakOp[] { Catalog.Service("NVDisplay.ContainerLocalSystem", "auto") }
             },
             new()
             {

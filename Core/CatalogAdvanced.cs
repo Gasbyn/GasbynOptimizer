@@ -40,6 +40,8 @@ internal static class CatalogAdvanced
                 Note = "Nedoporučeno, pokud tiskneš. Pro jemnější variantu použij „Vypnout některé funkce tiskáren“. Vypnutí vrátí původní stav.",
                 Ops = new TweakOp[]
                 {
+                    Catalog.Service("PrintDeviceConfigurationService", "demand"),
+                    Catalog.Service("PrintScanBrokerService", "demand"),
                     Catalog.Service("Spooler", "auto"),
                     Catalog.Service("PrintNotify", "demand")
                 }
@@ -47,22 +49,55 @@ internal static class CatalogAdvanced
             new()
             {
                 Id = "adv-midi", Category = CatAdvanced, Experimental = true,
-                Name = "Vypnout službu MIDI",
-                Description = "Zakáže Windows MIDI službu. Hudební nástroje a programy pro MIDI pak nebudou fungovat.",
-                Note = "Vypni jen pokud MIDI zařízení nepoužíváš.",
+                Name = "Vypnout MIDI a virtuální zvuková zařízení",
+                Description = "Zakáže službu Windows MIDI a Windows Virtual Audio Device Proxy (ApxSvc). Hudební nástroje, MIDI programy a některá virtuální zvuková zařízení nebudou fungovat.",
+                Note = "Vypni jen pokud nepoužíváš MIDI ani virtuální zvukové kabely a mixéry. Vypnutí vrátí původní stav.",
                 Ops = new TweakOp[]
                 {
+                    Catalog.Service("ApxSvc", "demand"),
                     Catalog.Service("midisrv", "demand")
                 }
             },
             new()
             {
-                Id = "adv-server-sharing", Category = CatAdvanced, Experimental = true,
-                Name = "Vypnout sdílení souborů a síťové servery",
-                Description = "Zakáže službu Server (sdílení složek a tiskáren v síti), Prohlížeč počítačů a odnímání sdílení.",
-                Note = "Nedoporučeno v domácí síti se sdílením složek: ostatní počítače se k tvému nedostanou. Vypnutí vrátí původní stav.",
+                Id = "adv-rare-services", Category = CatAdvanced, Experimental = true,
+                Name = "Vypnout málo používané služby",
+                Description = "Rodičovská kontrola, pracovní složky, jazykové balíčky, mobilní sítě a čas z mobilní sítě, aktualizátor GIGABYTE a na stolním PC ovládání jasu. Balíčky AMD (AmdPpkgSvc) přepne na ruční spuštění.",
+                Note = "Nepůjde přidat nový jazyk zobrazení a rodičovská kontrola Microsoft přestane platit. Na notebooku se jas a mobilní služby přeskočí.",
+                Confirm = "Vypnout málo používané služby?\n\nPřestane fungovat rodičovská kontrola Microsoft a instalace dalších jazyků Windows.",
                 Ops = new TweakOp[]
                 {
+                    Catalog.Service("WpcMonSvc", "demand"),
+                    Catalog.Service("workfolderssvc", "demand"),
+                    Catalog.Service("LxpSvc", "demand"),
+                    new OnlyIfOp(() => !ServiceConditions.HasBattery, Catalog.Service("McmSvc", "demand")),
+                    new OnlyIfOp(() => !ServiceConditions.HasBattery, Catalog.Service("autotimesvc", "demand")),
+                    new OnlyIfOp(() => !ServiceConditions.HasBattery, Catalog.Service("DisplayEnhancementService", "demand")),
+                    Catalog.Service("GigabyteUpdateService", "auto"),
+                    new ServiceOp("AmdPpkgSvc", 3, "auto")
+                }
+            },
+            new()
+            {
+                Id = "adv-ms-account", Category = CatAdvanced, Experimental = true,
+                Name = "Vypnout přihlašování k účtu Microsoft",
+                Description = "Zakáže službu Pomocník pro přihlášení k účtu Microsoft (wlidsvc). Hodí se jen na PC s místním účtem bez Store a Xboxu.",
+                Note = "Silně nedoporučeno: přestane fungovat Microsoft Store, Xbox, OneDrive, Minecraft a přihlášení k účtu Microsoft.",
+                Confirm = "Vypnout přihlašování k účtu Microsoft?\n\nPřestane fungovat Store, Xbox, OneDrive i Minecraft. Pokud se do Windows přihlašuješ účtem Microsoft, nezapínej to.",
+                Ops = new TweakOp[] { Catalog.Service("wlidsvc", "demand") }
+            },
+            new()
+            {
+                Id = "adv-server-sharing", Category = CatAdvanced, Experimental = true,
+                Confirm = "Vypnout síťové sdílení?\n\nNepřipojíš se na NAS, síťové disky ani sdílené složky a ostatní se nedostanou k tobě. Internet a hry fungují dál.",
+                Name = "Vypnout sdílení souborů v síti (server i klient)",
+                Description = "Zakáže služby Server a Workstation, Netlogon, pomocníka NetBIOS (lmhosts) a prohlížeč počítačů. Sdílené složky nebudou fungovat oběma směry.",
+                Note = "Nepoužívej, pokud máš NAS, síťový disk nebo sdílené složky. Na počítači v doméně se klient a Netlogon přeskočí.",
+                Ops = new TweakOp[]
+                {
+                    new OnlyIfOp(() => !ServiceConditions.InDomain, Catalog.Service("LanmanWorkstation", "auto")),
+                    new OnlyIfOp(() => !ServiceConditions.InDomain, Catalog.Service("Netlogon", "demand")),
+                    Catalog.Service("lmhosts", "demand"),
                     Catalog.Service("LanmanServer", "auto"),
                     Catalog.Service("Browser", "demand")
                 }
@@ -108,11 +143,14 @@ internal static class CatalogAdvanced
             new()
             {
                 Id = "adv-smartcard-bio", Category = CatAdvanced, Experimental = true,
-                Name = "Vypnout čipové karty a biometrii",
-                Description = "Zakáže služby čteček čipových karet a Windows Hello otisku/obličeje.",
-                Note = "Nepůjde přihlášení otiskem ani obličejem (Windows Hello).",
+                Name = "Vypnout čipové karty, biometrii a Windows Hello",
+                Description = "Zakáže služby čteček čipových karet, otisku a obličeje, Natural Authentication a služby PINu. Když PIN už máš nastavený, služby PINu se přeskočí, aby ses mohl přihlásit.",
+                Note = "Nepůjde přihlášení otiskem ani obličejem a nepůjde nastavit nový PIN. Vypnutí vrátí původní stav.",
                 Ops = new TweakOp[]
                 {
+                    Catalog.Service("NaturalAuthentication", "demand"),
+                    new OnlyIfOp(() => !ServiceConditions.HasPin, Catalog.Service("NgcSvc", "demand")),
+                    new OnlyIfOp(() => !ServiceConditions.HasPin, Catalog.Service("NgcCtnrSvc", "demand")),
                     Catalog.Service("SCardSvr", "demand"),
                     Catalog.Service("ScDeviceEnum", "demand"),
                     Catalog.Service("SCPolicySvc", "demand"),
@@ -328,11 +366,13 @@ internal static class CatalogAdvanced
             new()
             {
                 Id = "adv-android", Category = CatAdvanced, Experimental = true,
-                Name = "Vypnout podporu Android telefonů",
-                Description = "Vypne propojení telefonu s počítačem (Telefon propojený s počítačem, služba telefonu).",
-                Note = "Experimentální: přenos souborů kabelem (MTP) funguje dál, vypíná se jen propojení Windows s telefonem.",
+                Name = "Vypnout podporu telefonů (Android) a telefonii",
+                Description = "Vypne propojení telefonu s počítačem, službu přenosných zařízení (WPDBusEnum) a telefonní rozhraní (TapiSrv).",
+                Note = "Telefon nebo foťák se po připojení kabelem nemusí sám importovat a některé VPN a modemy telefonii potřebují. Vypnutí vrátí původní stav.",
                 Ops = new TweakOp[]
                 {
+                    Catalog.Service("WPDBusEnum", "demand"),
+                    Catalog.Service("TapiSrv", "demand"),
                     Catalog.Hklm(@"SOFTWARE\Policies\Microsoft\Windows\System", "EnableMmx", 0, null),
                     Catalog.Service("PhoneSvc", "demand")
                 }
