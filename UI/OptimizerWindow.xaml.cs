@@ -666,10 +666,14 @@ public partial class OptimizerWindow : Window
         try
         {
             var lines = new List<string>();
+            // U stavu „Částečně“ se ukážou jen kroky, které nejsou nastavené (je vidět, co Windows vrátil).
+            var onlyMissing = enable && item.IsPartial;
             foreach (var op in item.Tweak.Ops)
             {
                 try
                 {
+                    if (onlyMissing && op.Detect() != OpState.Off) continue;
+
                     foreach (var line in op.Preview(enable).Split('\n', StringSplitOptions.RemoveEmptyEntries))
                         if (!lines.Contains(line)) lines.Add(line);
                 }
@@ -681,7 +685,7 @@ public partial class OptimizerWindow : Window
             var shown = lines.Take(max).Select(l => "• " + l).ToList();
             if (lines.Count > max) shown.Add("… a dalších " + (lines.Count - max) + " změn");
 
-            var text = (enable ? "Zapnutím se provedou tyto změny:" : "Vypnutím se vrátí tyto změny:") + "\n\n" +
+            var text = (onlyMissing ? "Tyto kroky teď nejsou nastavené a zapnutím se provedou:" : enable ? "Zapnutím se provedou tyto změny:" : "Vypnutím se vrátí tyto změny:") + "\n\n" +
                        string.Join("\n", shown) + "\n\nChceš pokračovat?";
             return AppDialog.Show(this, text, item.Name, MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.Yes) == MessageBoxResult.Yes;
         }
