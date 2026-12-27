@@ -647,6 +647,9 @@ public partial class OptimizerWindow : Window
                 if (sure != MessageBoxResult.Yes) return;
             }
 
+            // Přepnutí, které změní i jiné optimalizace, se musí potvrdit.
+            if (!await ConfirmOverlapAsync(item, enable)) return;
+
             // Pokročilý režim: ukázat, co přesně se změní, a nechat potvrdit.
             if (_settings.AdvancedMode && _settings.PreviewChanges && !ConfirmPreview(item, enable)) return;
 
