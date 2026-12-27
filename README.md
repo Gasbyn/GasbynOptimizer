@@ -1,77 +1,189 @@
+![Gasbyn Optimizer](Logo.png)
+
 # Gasbyn Optimizer
 
-Optimalizace Windows 10/11 s přepínači **ZAPNUTO / VYPNUTO**. Každá změna jde vrátit zpět.
+**Český open-source nástroj pro správu, údržbu a úpravu nastavení Windows 10 a Windows 11.**
 
-## Co umí
+Gasbyn Optimizer sdružuje systémové úpravy do přehledného rozhraní. U podporovaných změn si ukládá původní hodnoty, takže je můžeš vrátit. Doporučení přizpůsobuje zjištěnému hardwaru a funkcím, které jsou na počítači dostupné.
 
-- **85 optimalizací** v deseti kategoriích (levé menu): soukromí a telemetrie, Windows Update, internet a síť, hraní a výkon, systém a napájení, vzhled a animace, písma, rozhraní, služby a úlohy, hardware a zařízení.
-- **Kontrola počítače při startu:** Windows 10/11, procesor, grafika, základní deska, notebook/PC a typ disku. Podle toho se optimalizace označí jako podporované a doporučí se ty vhodné.
-- **Pokročilý režim** (Nastavení): nepodporované optimalizace jsou jinak ztmavené se zámkem. Se zapnutým režimem jdou zapnout po potvrzení.
-- **Filtry:** Vše, Zapnuto, Vypnuto, Doporučené, Nové, Experimentální, Nepodporované.
-- **Přepínač u každé optimalizace.** Zapnutí provede změnu a upozorní na restart, vypnutí vrátí původní stav.
-- **Záloha původních hodnot.** Před první změnou si aplikace uloží, jak věc vypadala (registr, typ spouštění služby, plán napájení, stav úlohy). Vypnutí obnoví právě to.
-- **Čekací okno při startu.** Při každém spuštění se zjistí aktuální stav všech optimalizací.
-- **Bod obnovení systému** před první změnou (jde vypnout v Nastavení) i ručně na tlačítko.
-- **Zapnout doporučené** a **Vrátit vše** jedním tlačítkem, vyhledávání a filtry.
-- **Plány napájení:** dva vlastní plány (Gasbyn PC a Gasbyn Notebook) se použijí tlačítkem, ne přepínačem. Aplikace při startu pozná, jestli jde o stolní PC nebo notebook, a doporučí ten správný. Původní plán ve Windows zůstane.
-- **Údržba** (samostatná stránka se záložkami): úklid dočasných souborů a DNS, vyčištění mezipaměti aplikací, aktualizace aplikací (winget), odinstalace aplikací a čištění prohlížečů (označeno jako nedoporučené, protože smaže cookies a je potřeba se znovu přihlásit).
-- **Samokontrola** při každém spuštění: pozná, když Windows nebo jiný program vrátil zapnuté optimalizace, a nabídne jejich znovuzapnutí.
-- **Chytrý detektor:** doporučí optimalizace podle hardwaru, disku, paměti, notebooku/PC a nainstalovaných programů (vše lokálně).
-- **Spouštěné aplikace:** zapnutí a vypnutí programů spouštěných s Windows, stejně jako ve Správci úloh.
-- **Export a import nastavení** do souboru, jehož umístění si vybereš.
-- **Jazyk a vzhled:** čeština a tmavý vzhled jsou výchozí, v Nastavení jde přepnout na angličtinu a světlý vzhled (jazyk i v instalátoru).
-- **Antivirus:** postup a podpis kódu viz `docs/antivirus.md` a `docs/code-signing.md`. Ke každému vydání je `SHA256SUMS.txt`.
-- Tmavý herní vzhled s logem.
+> **Důležité:** Optimalizace není zárukou vyššího FPS, nižšího pingu ani rychlejšího počítače. Výsledek závisí na konkrétním hardwaru, ovladačích, verzi Windows a používaných programech.
 
-Zdroje nápadů: ChrisTitusTool, Winhance, EXM, GTweaks. Zařazené jsou jen bezpečné a vratné úpravy.
-Záměrně chybí věci, které snižují zabezpečení (vypnutí Defenderu, mitigací Spectre/Meltdown, izolace jádra).
+<p align="center">
+  <a href="https://github.com/Gasbyn/GasbynOptimizer/releases/latest"><strong>⬇️ Stáhnout nejnovější verzi</strong></a>
+  ·
+  <a href="https://github.com/Gasbyn/GasbynOptimizer/stargazers"><strong>⭐ Podpořit projekt hvězdičkou</strong></a>
+  ·
+  <a href="https://discord.gg/VC4xf9DQ7A"><strong>Discord</strong></a>
+</p>
 
-## Co zatím chybí
+<p align="center">
+  <a href="https://github.com/Gasbyn/GasbynOptimizer/releases/latest"><img alt="Nejnovější vydání" src="https://img.shields.io/github/v/release/Gasbyn/GasbynOptimizer?display_name=tag"></a>
+  <a href="https://github.com/Gasbyn/GasbynOptimizer/blob/main/LICENSE"><img alt="Licence GPL-3.0" src="https://img.shields.io/github/license/Gasbyn/GasbynOptimizer"></a>
+  <a href="https://github.com/Gasbyn/GasbynOptimizer/stargazers"><img alt="GitHub Stars" src="https://img.shields.io/github/stars/Gasbyn/GasbynOptimizer?style=social"></a>
+  <a href="https://github.com/Gasbyn/GasbynOptimizer/actions/workflows/build.yml"><img alt="Build installer" src="https://github.com/Gasbyn/GasbynOptimizer/actions/workflows/build.yml/badge.svg?branch=main"></a>
+</p>
 
-- **Performance Tester** (FPS, později třeba ping a další měření) přijde v dalším vydání.
+---
 
-## Automatické aktualizace a vydání
+## Rychlý přehled
 
-- Při každém spuštění aplikace zkontroluje GitHub Releases. Pokud je novější vydání s instalátorem, zobrazí okno
-  „Aktualizuje se Gasbyn Optimizer“, stáhne a ověří instalátor, tiše ho nainstaluje a aplikaci znovu spustí.
-  Bez internetu aplikace normálně nastartuje.
-- Každý push do `main` automaticky vydá nový release `v2.0.0.N` (první stabilní vydání je `v2.0.0`, další jsou `v2.0.0.6`, `v2.0.0.7`...; dřívější bety byly `v2.0.b1.N`)
-  s instalátorem. Číselná verze 2.0.0.N se použije v aplikaci i v instalátoru.
+| Informace | Hodnota |
+|---|---|
+| Operační systém | Windows 10 / Windows 11 |
+| Architektura | 64bit (x64) |
+| Oprávnění | Správce Windows |
+| Rozhraní | Čeština, volitelně angličtina |
+| Technologie | C# / .NET 10 / WPF |
+| Licence | GNU GPL v3 |
+| Aktualizace | GitHub Releases |
 
-## Instalace
+## Co Gasbyn Optimizer nabízí
 
-Instalátor `GasbynOptimizer-Setup-<verze>.exe` se staví automaticky v GitHub Actions
-(záložka *Actions*, artefakt `GasbynOptimizer-Setup`, u tagů `v*` i v *Releases*).
-Aplikace vyžaduje oprávnění správce. Změny se zapisují do registru **přihlášeného uživatele**,
-takže ji spouštěj pod svým účtem (ne přes jiný administrátorský účet).
+### Systémové úpravy
+- Přehledné přepínače pro jednotlivé úpravy Windows.
+- Kategorie pro soukromí, aktualizace, síť, výkon a hry, systém, napájení, vzhled, služby a hardware.
+- Vyhledávání a filtry podle stavu, doporučení, novinek a podpory.
+- Popis účelu, podrobnosti a upozornění na omezení nebo rizika.
+- Pokročilý režim pro zkušenější uživatele. U podporovaných položek umožňuje zobrazit náhled konkrétních změn před potvrzením.
 
-## Data aplikace
+### Doporučení podle počítače
+- Při spuštění zjišťuje informace o systému, procesoru, grafice, základní desce, paměti, discích a vybraných nainstalovaných programech.
+- Označuje nepodporované položky a doporučuje úpravy, které dávají smysl pro zjištěnou konfiguraci.
+- U některých úprav rozlišuje stolní počítač a notebook.
 
-`%LocalAppData%\GasbynOptimizer`:
+### Záloha a vrácení změn
+- Před první úpravou ukládá původní hodnoty podporovaných nastavení.
+- Vypnutí úpravy se pokusí obnovit uložený původní stav.
+- Umí vytvořit bod obnovení Windows, pokud je tato možnost zapnutá a systém ji dovolí.
+- Obsahuje samokontrolu, která rozpozná některé změny provedené Windows nebo jiným programem.
 
-- `state.json` – záloha původních hodnot (kvůli vrácení zpět),
-- `log.txt` – záznam změn a chyb,
-- `settings.json` – nastavení.
+### Údržba a aplikace
+- Úklid dočasných souborů, vybraných mezipamětí a DNS cache.
+- Čištění cache a starších logů podporovaných aplikací.
+- Kontrola a instalace aktualizací aplikací přes Windows Package Manager (winget).
+- Správa vybraných předinstalovaných aplikací.
+- Správa programů spouštěných při startu Windows.
+- Některé úklidové a odinstalační akce jsou nevratné – před potvrzením si vždy přečti jejich popis.
 
-## Vývoj
+### Ovladače a hardware
+- Vyhledávání vybraných ovladačů v Microsoft Update Catalog.
+- U podporovaného hardwaru kontroluje také zdroje výrobců NVIDIA a GIGABYTE.
+- Zobrazuje nainstalované a nalezené verze ovladačů.
+- U vybraných balíčků ověřuje podpis výrobce před instalací. Dostupnost ovladačů závisí na zařízení a zdroji.
 
-Vyžaduje .NET 10 SDK a Windows.
+### Další možnosti
+- Vlastní plány napájení pro stolní počítač a notebook.
+- Vybrané profily a nastavení grafiky NVIDIA.
+- Export a import nastavení.
+- Tmavý a světlý vzhled.
+- Čeština a angličtina.
+- Automatická kontrola nových verzí aplikace.
 
+---
+
+## Stažení a instalace
+
+1. Otevři stránku **[Nejnovější vydání (Releases)](https://github.com/Gasbyn/GasbynOptimizer/releases/latest)**.
+2. V části **Assets** stáhni soubor `GasbynOptimizer-Setup-<verze>.exe`.
+3. Spusť instalátor a potvrď systémové okno Řízení uživatelských účtů (UAC).
+4. Po instalaci spusť Gasbyn Optimizer.
+
+Používej pouze soubory zveřejněné v tomto repozitáři. Pokud si nejsi jistý původem souboru, nespouštěj ho.
+
+### Kontrola staženého instalátoru
+
+Každé vydání obsahuje také soubor `SHA256SUMS.txt`. Pomocí PowerShellu můžeš vypočítat hash staženého instalátoru:
+
+```powershell
+Get-FileHash .\GasbynOptimizer-Setup-*.exe -Algorithm SHA256
 ```
-dotnet build
-dotnet publish -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o publish
+
+Výsledek porovnej s odpovídajícím řádkem v `SHA256SUMS.txt` u stejného vydání. Podrobnosti a omezení kontrolního součtu popisuje [dokumentace k antivirovým hlášením](docs/antivirus.md).
+
+## Než začneš měnit Windows
+
+Gasbyn Optimizer pracuje s citlivými částmi systému. Používej ho uvážlivě:
+
+1. **Zálohuj důležité soubory.** Bod obnovení není náhradou zálohy osobních dat.
+2. **Přečti si popis každé úpravy.** Nezapínej vše hromadně bez porozumění.
+3. **Zkontroluj náhled změn**, pokud je pro danou položku dostupný.
+4. **Experimentální a pokročilé položky používej jen tehdy, když víš, co dělají.** Některé mohou omezit zabezpečení nebo vypnout funkce Windows.
+5. **Počítej s tím, že ne každá akce je vratná.** Odinstalace aplikací a mazání souborů nelze vždy vrátit tlačítkem v programu.
+6. **Po některých změnách je nutný restart.** Řiď se upozorněním aplikace.
+
+Uložení původních hodnot pomáhá vrátit podporované úpravy, ale nezaručuje úplnou obnovu každého systému. Výsledek může ovlivnit Windows Update, ovladače, zásahy jiných aplikací nebo změna systému mezi zapnutím a vrácením úpravy.
+
+## Aktualizace aplikace
+
+Při spuštění aplikace kontroluje veřejná vydání na GitHubu. Pokud najde novější instalační balíček, nabídne nebo provede aktualizaci podle mechanismu aplikace. Když není dostupné připojení, aplikace může pokračovat bez stažení nové verze.
+
+Vydání se vytvářejí pomocí **GitHub Actions**. Push do větve `main` spouští sestavení a vytvoření nového vydání. Instalátor je sestavován pro Windows x64 jako samostatný balíček; součástí vydání je i soubor s kontrolním součtem SHA-256.
+
+Historii jednotlivých verzí najdeš také v aplikaci v sekci **Update log** a na stránce [Releases](https://github.com/Gasbyn/GasbynOptimizer/releases).
+
+## Soukromí a síťová komunikace
+
+Většina analýzy počítače a doporučování probíhá lokálně. Některé funkce ale přistupují k internetu – například automatická aktualizace, vyhledávání ovladačů a aktualizace aplikací přes winget.
+
+Konkrétní účely síťových požadavků, druhy údajů použité při vyhledávání ovladačů a místní ukládání dat popisuje [Zásady soukromí](docs/privacy.md).
+
+## Podpora a hlášení problémů
+
+- **Chyba v aplikaci:** [založit hlášení na GitHubu](https://github.com/Gasbyn/GasbynOptimizer/issues/new/choose).
+- **Nápověda a komunita:** [Discord server](https://discord.gg/VC4xf9DQ7A).
+- **Hlášení problémů na Discordu:** [otevřít kanál](https://discord.gg/HUwmbSTNGu).
+- **Návrhy a podpora vývoje:** [Discord](https://discord.gg/N4TM66Ybgq).
+
+Před odesláním logu nebo screenshotu odstraň osobní údaje, názvy účtů, soukromé cesty a další citlivé informace. Další informace jsou v souboru [SUPPORT.md](SUPPORT.md).
+
+## Vývoj a sestavení ze zdrojového kódu
+
+### Požadavky
+- Windows 10 nebo Windows 11 x64.
+- .NET 10 SDK.
+- Inno Setup 6 (pouze pro sestavení instalačního balíčku).
+
+### Sestavení aplikace
+
+```powershell
+dotnet restore GasbynOptimizer.csproj
+dotnet build GasbynOptimizer.csproj --configuration Release
 ```
 
-Instalátor: nainstaluj Inno Setup 6 a spusť `iscc /DAppVersion=3.0.0 installer\GasbynOptimizer.iss`.
+### Publikování samostatné aplikace
 
-### Jak přidat optimalizaci
+```powershell
+dotnet publish GasbynOptimizer.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -o publish
+```
 
-Do `Core/Catalog.cs` přidej položku `Tweak` s popisem a seznamem dílčích změn:
+### Sestavení instalátoru
 
-- `RegistryOp` – hodnota v registru (zapnutá hodnota, výchozí hodnota pro vrácení),
-- `ServiceOp` – typ spouštění služby,
-- `TaskOp` – naplánovaná úloha,
-- `PowerPlanImportOp` – plán napájení ze souboru `.pow` v `Resources/PowerPlans`,
-- `CommandOp` – obecný příkaz.
+Po instalaci Inno Setup 6 spusť z kořenové složky repozitáře:
 
-Zálohu a vrácení zpět zajišťuje `TweakService` automaticky.
+```powershell
+iscc /DAppVersion=2.0.0.250 installer\GasbynOptimizer.iss
+```
+
+Číslo verze v příkazu uprav podle sestavované verze. Přesný postup automatického sestavení je v [GitHub Actions workflow](.github/workflows/build.yml).
+
+Pokyny pro příspěvky do projektu jsou v [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Licence
+
+Zdrojový kód projektu je zveřejněn pod licencí **GNU General Public License v3.0 (GPL-3.0)**. Před použitím, úpravou nebo distribucí si přečti celý soubor [LICENSE](LICENSE).
+
+Názvy a ochranné známky společností Microsoft, NVIDIA, AMD, Intel, GIGABYTE a dalších patří jejich vlastníkům. Uvádíme je pouze pro identifikaci podporovaných systémů, zařízení a produktů.
+
+---
+
+## Podpoř další vývoj
+
+Jestli ti Gasbyn Optimizer pomáhá, můžeš projektu zdarma dát ⭐ **Star na GitHubu**:
+
+**[⭐ Přidat hvězdičku Gasbyn Optimizeru](https://github.com/Gasbyn/GasbynOptimizer/stargazers)**
+
+Hvězdička se započítá až po přihlášení ke GitHubu a potvrzení tlačítka **Star**. Z aplikace ani bez účtu ji za uživatele udělit nelze.
+
+Děkuju za používání, zpětnou vazbu a hlášení chyb.
+
+**Gasbyn**

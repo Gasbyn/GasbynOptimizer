@@ -1,15 +1,25 @@
-# Podpis kódu (SignPath Foundation)
+# Digitální podpis – aktuální stav
 
-Podepsaný EXE a instalátor výrazně snižují falešné poplachy a varování SmartScreen. SignPath Foundation podepisuje
-open source projekty zdarma. Žádost podává vlastník repozitáře (Gasbyn), protože potřebuje ověření identity.
+## Stav projektu
 
-## Kroky
-1. Otevři https://signpath.org/ a zvol „Apply for free code signing for open source“.
-2. Vyplň formulář podle textu níže.
-3. Po schválení přidej do workflow krok SignPath (`signpath/github-action-submit-signing-request`) pro EXE i instalátor.
+**Aktuální instalační balíčky nejsou digitálně podepisovány v rámci GitHub Actions workflow.**
 
-## Text žádosti
-- Projekt: Gasbyn Optimizer, https://github.com/Gasbyn/GasbynOptimizer
-- Popis: Open source nástroj pro Windows, který mění nastavení systému (registr, služby, plány napájení) pro vyšší výkon a soukromí. Každou změnu lze vrátit zpět.
-- Licence a zdrojový kód: veřejný repozitář na GitHubu, sestavení probíhá v GitHub Actions.
-- Důvod podpisu: antiviry (např. AVG) chybně označují optimalizační nástroj jako hrozbu.
+Workflow sestavuje aplikaci a instalátor, ověřuje vybraná metadata EXE a vytváří kontrolní součet SHA-256. Neobsahuje krok pro Authenticode podepisování ani konfiguraci podpisové služby.
+
+To znamená, že:
+- metadata „Gasbyn“ a „Gasbyn Optimizer“ nejsou digitálním podpisem;
+- Windows může zobrazit informaci o neznámém vydavateli nebo upozornění SmartScreen;
+- kontrolní součet SHA-256 pomáhá ověřit shodu souboru s publikovanou hodnotou, ale nenahrazuje digitální podpis.
+
+## Plán do budoucna
+
+Možnosti podepisování open-source aplikací se mohou měnit. Před zavedením podpisu bude potřeba ověřit aktuální podmínky poskytovatele, oprávněnost projektu, způsob ověření vlastníka a bezpečné předávání instalačních souborů k podpisu.
+
+Případný podpis bude přidán do automatického sestavení až po skutečném schválení a konfiguraci. Do té doby nelze tvrdit, že jsou vydané soubory podepsané.
+
+## Bezpečnostní zásady
+
+- Soukromé klíče, certifikáty a přístupové údaje nikdy nepatří do veřejného repozitáře.
+- Podepisování musí probíhat v odděleném a kontrolovaném kroku sestavení.
+- Každé vydání musí nadále obsahovat kontrolní součet SHA-256.
+- Po zavedení podpisu se tento dokument i návod k ověření instalátoru aktualizují.

@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Discord – komunita
+    url: https://discord.gg/VC4xf9DQ7A
+    about: Obecné dotazy a komunikace s komunitou.
+  - name: Discord – hlášení problémů
+    url: https://discord.gg/HUwmbSTNGu
+    about: Pomoc a řešení problémů s aplikací.
+  - name: Bezpečnostní hlášení
+    url: https://github.com/Gasbyn/GasbynOptimizer/security/policy
+    about: Přečti si bezpečnostní politiku. Zranitelnosti nezveřejňuj v běžném issue.

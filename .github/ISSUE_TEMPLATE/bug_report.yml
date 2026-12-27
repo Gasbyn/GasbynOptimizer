@@ -1,0 +1,69 @@
+name: Nahlásit chybu
+description: Popiš problém, který se ti v Gasbyn Optimizeru skutečně stal.
+title: "[Chyba]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Děkujeme za hlášení. Nepřikládej hesla, tokeny, soukromé soubory ani celé exporty nastavení. Logy před odesláním zkontroluj a anonymizuj.
+  - type: input
+    id: app-version
+    attributes:
+      label: Verze Gasbyn Optimizeru
+      description: Najdeš ji v aplikaci.
+      placeholder: "2.0.0.250"
+    validations:
+      required: true
+  - type: input
+    id: windows-version
+    attributes:
+      label: Verze a sestavení Windows
+      description: Například Windows 11, verze 25H2, sestavení 26200.
+      placeholder: "Windows 11 ..."
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Které části se problém týká?
+      options:
+        - Instalace nebo spuštění
+        - Optimalizace Windows
+        - Doporučení a detekce hardwaru
+        - Údržba nebo aplikace
+        - Ovladače
+        - Aktualizace Optimizeru
+        - Nastavení nebo vzhled
+        - Jiné
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Jak problém zopakovat?
+      description: Popiš jednotlivé kroky.
+      placeholder: |
+        1. Otevřu...
+        2. Kliknu na...
+        3. Zobrazí se...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Co se mělo stát?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Co se stalo místo toho?
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Další informace
+      description: Chybová hláška, související hardware nebo anonymizovaný screenshot.
+    validations:
+      required: false

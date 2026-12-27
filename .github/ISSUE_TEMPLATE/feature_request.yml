@@ -1,0 +1,29 @@
+name: Navrhnout funkci
+description: Navrhni vylepšení nebo novou možnost pro Gasbyn Optimizer.
+title: "[Návrh]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Popiš především problém nebo potřebu. Návrhy, které jsou srozumitelné a řeší konkrétní situaci, se lépe posuzují.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Jaký problém chceš vyřešit?
+      placeholder: Co ti nyní chybí nebo co je zbytečně složité?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Jaké řešení navrhuješ?
+      placeholder: Popiš funkci nebo změnu, která by pomohla.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Další kontext
+      description: Například hardware, verze Windows nebo konkrétní aplikace, pro kterou je návrh užitečný.
+    validations:
+      required: false

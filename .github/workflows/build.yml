@@ -40,8 +40,8 @@ jobs:
             Write-Host 'Vydání v2.0.2 smazáno.'
           }
 
-      # Každý push do main vydá nový release v2.0.N s instalátorem (už to není beta).
-      # Číslo N je nejvyšší dosavadní + 1 (první je v2.0.0). Číselná verze 2.0.N.0 používá .NET i instalátor a podle ní se aplikace sama aktualizuje.
+      # Každý push do main spustí sestavení a vytvoří nové stabilní vydání v2.0.0.N s instalátorem.
+      # Číslo N se odvodí od nejvyššího existujícího tagu v2.0.0.N. Číselná verze se použije v .NET i instalátoru a podle ní se aplikace aktualizuje.
       # Betaverze (2.0.1.N) aplikace při hledání aktualizací ignoruje.
       - name: Určit verzi
         id: ver
@@ -60,7 +60,7 @@ jobs:
             $tag = ''
           } else {
             $tags = @(gh api "repos/$env:GITHUB_REPOSITORY/releases?per_page=100" --paginate --jq '.[].tag_name')
-            # Stabilní vydání jsou v2.0.0.N (v2.0.0 byl základ, další vydání začínají na v2.0.0.6, aktuálně 2.0.0.225). Betaverze v2.0.b1.N se nepočítají.
+            # Stabilní vydání používají formát v2.0.0.N. Betaverze v2.0.b1.N se nepočítají; workflow projde existující stabilní tagy a naváže dalším číslem.
             $max = 249
             foreach ($t in $tags) {
               $m = [regex]::Match([string]$t, '^v2\.0\.0\.(\d+)$')

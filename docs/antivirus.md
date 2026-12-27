@@ -1,19 +1,40 @@
-# Antivirus a falešné poplachy
+# Antivirová hlášení a ověření instalátoru
 
-Gasbyn Optimizer mění nastavení Windows (registr, služby, plány napájení), a proto na něj některé antiviry chybně upozorní.
-Aplikace je open source, neskrývá se a nic neodesílá.
+Gasbyn Optimizer upravuje systémová nastavení Windows a některé funkce vyžadují oprávnění správce. Takové chování může u bezpečnostních programů vyvolat přísnější kontrolu. **Samotné upozornění ale nelze automaticky označit za falešný poplach.**
 
-## Co aplikace dělá proti falešným poplachům
-- PowerShellu předává skripty čitelně přes standardní vstup, bez `-EncodedCommand` a bez `-ExecutionPolicy Bypass`.
-- EXE a instalátor mají metadata vydavatele (Gasbyn, Gasbyn Optimizer).
-- Ke každému vydání se přikládá `SHA256SUMS.txt`. Zkontroluj instalátor příkazem
-  `Get-FileHash .\GasbynOptimizer-Setup-*.exe -Algorithm SHA256` a porovnej s hodnotou v souboru.
+## Stahuj pouze z oficiálního zdroje
 
-## Co nejde zařídit zdarma a bez účtu u třetí strany
-Jediné spolehlivé řešení je **podpis kódu** (reputace vydavatele u SmartScreenu a antivirů). Zdarma ho nabízí
-SignPath Foundation pro open source projekty, viz `docs/code-signing.md`. Žádost musí podat vlastník repozitáře.
+1. Otevři [oficiální stránku Releases](https://github.com/Gasbyn/GasbynOptimizer/releases).
+2. Vyber nejnovější vydání.
+3. Stáhni instalační soubor `GasbynOptimizer-Setup-<verze>.exe` z jeho sekce **Assets**.
+4. Stáhni také `SHA256SUMS.txt` ze stejného vydání.
 
-## Když antivirus soubor zablokuje
-1. Přidej složku aplikace do výjimek antiviru.
-2. Nahlas soubor jako falešný poplach u výrobce antiviru (u AVG/Avast: https://www.avast.com/false-positive-file-form.php).
-3. Napiš na Discord (hlášení problémů).
+Nestahuj instalátor z náhodných webů, úložišť souborů ani od neznámých uživatelů.
+
+## Kontrola SHA-256
+
+V PowerShellu spusť:
+
+```powershell
+Get-FileHash .\GasbynOptimizer-Setup-*.exe -Algorithm SHA256
+```
+
+Výsledný hash porovnej s řádkem pro stejný soubor v `SHA256SUMS.txt`.
+
+Shoda potvrzuje, že stažený soubor odpovídá souboru, pro který byl zveřejněn daný kontrolní součet. **SHA-256 samo o sobě nepotvrzuje totožnost autora ani bezpečnost programu.** Pokud by někdo ovládal také zdrojový repozitář nebo vydání, mohl by změnit soubor i zveřejněný součet.
+
+## Digitální podpis a SmartScreen
+
+V aktuálním GitHub Actions workflow není nakonfigurované digitální podepisování instalačního souboru. Metadata v EXE (například název produktu a vydavatel „Gasbyn“) nejsou digitálním podpisem a sama o sobě neověřují totožnost vydavatele.
+
+Proto se může zobrazit upozornění Windows nebo antiviru. Podrobnosti o aktuálním stavu podpisu najdeš v dokumentu [Digitální podpis – aktuální stav](code-signing.md).
+
+## Co dělat při upozornění antiviru
+
+- Neobcházej varování bez kontroly zdroje a souboru.
+- Ověř, že instalátor pochází z oficiálního GitHub Releases a odpovídá kontrolnímu součtu.
+- Pokud upozornění přetrvává, můžeš soubor nahlásit výrobci antiviru jako možný falešný poplach. O výsledku rozhoduje výrobce antiviru.
+- Nepřidávej aplikaci automaticky do výjimek jen proto, že to doporučuje neznámý návod nebo uživatel.
+- Pro pomoc použij [hlášení problémů](https://discord.gg/HUwmbSTNGu) nebo [GitHub Issues](https://github.com/Gasbyn/GasbynOptimizer/issues).
+
+Při hlášení přilož název souboru, verzi aplikace, název antiviru a přesný text upozornění. Neodesílej soukromé soubory ani citlivé údaje.

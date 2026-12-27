@@ -1,1 +1,1 @@
-Vypínání dalších služeb: spojené s existujícími optimalizacemi a tři nové v pokročilém režimu.
+Aktualizace dokumentace a veřejné prezentace repozitáře: nový přehled projektu, podrobnější informace o soukromí a ověření instalátoru, návody pro podporu a příspěvky a formuláře pro hlášení chyb a návrhů. Funkce aplikace se tímto vydáním nemění.
