@@ -315,11 +315,13 @@ public partial class OptimizerWindow : Window
             "Procesor:  " + (p.CpuName.Length > 0 ? p.CpuName : "nezjištěno") +
                 (p.Cores > 0 ? "  (" + p.Cores + " jader, " + p.Threads + " vláken)" : ""),
             "Grafika:  " + p.GpuText,
-            "Základní deska:  " + p.BoardText,
+            "Základní deska:  " + p.BoardText + (p.BoardRevision.Length > 0 ? "  (rev. " + p.BoardRevision + ")" : ""),
             "Typ počítače:  " + p.TypeText,
             "Systémový disk:  " + p.DriveText
         };
-        if (p.RamGb > 0) lines.Add("Paměť:  " + p.RamGb + " GB");
+        if (p.RamGb > 0) lines.Add("Paměť:  " + p.RamGb + " GB" + (p.RamType.Length > 0 || p.RamSpeedMhz > 0 ? "  (" + p.RamText + ")" : ""));
+        lines.Add("Secure Boot:  " + p.SecureBootText);
+        lines.Add("Virtualizace (VT-x/AMD-V):  " + p.VirtualizationText);
         return string.Join(Environment.NewLine, lines);
     }
 
@@ -785,6 +787,30 @@ public partial class OptimizerWindow : Window
         catch (Exception ex)
         {
             AppDialog.Show(this, "Restart se nepodařilo spustit: " + ex.Message, "Gasbyn Optimizer",
+                MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private void RestartToBios_Click(object sender, RoutedEventArgs e)
+    {
+        var confirm = AppDialog.Show(this,
+            "Počítač se restartuje rovnou do nastavení BIOSu / UEFI. Ulož si práci.\n\nRestartovat?",
+            "Gasbyn Optimizer", MessageBoxButton.YesNo, MessageBoxImage.Question);
+        if (confirm != MessageBoxResult.Yes) return;
+
+        try
+        {
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = Shell.System32("shutdown.exe"),
+                Arguments = "/r /fw /t 0",
+                UseShellExecute = false,
+                CreateNoWindow = true
+            });
+        }
+        catch (Exception ex)
+        {
+            AppDialog.Show(this, "Pouze počítače s UEFI podporují restart přímo do BIOSu. Chyba: " + ex.Message, "Gasbyn Optimizer",
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }

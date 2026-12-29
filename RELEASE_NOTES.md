@@ -1,1 +1,1 @@
-Aktualizace dokumentace a veřejné prezentace repozitáře: nový přehled projektu, podrobnější informace o soukromí a ověření instalátoru, návody pro podporu a příspěvky a formuláře pro hlášení chyb a návrhů. Funkce aplikace se tímto vydáním nemění.
+Podrobnější údaje o počítači (revize desky, typ a takt paměti, Secure Boot, virtualizace), přesnější rozpoznání systémového disku u HDD, tlačítko Restartovat do BIOSu / UEFI, potvrzovací okno při přepnutí optimalizace se společnými kroky a chytřejší náhled u částečně zapnutých optimalizací.

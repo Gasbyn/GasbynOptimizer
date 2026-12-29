@@ -23,6 +23,7 @@ public sealed class SystemProfile
 
     public string BoardVendor { get; init; } = "";
     public string BoardModel { get; init; } = "";
+    public string BoardRevision { get; init; } = "";
 
     /// <summary>true = notebook, false = stolní PC, null = nepodařilo se zjistit.</summary>
     public bool? IsLaptop { get; init; }
@@ -37,6 +38,14 @@ public sealed class SystemProfile
     public bool? HasWifi { get; init; }
 
     public double RamGb { get; init; }
+    /// <summary>"DDR3", "DDR4", "DDR5"… nebo prázdné, když se nepodařilo zjistit.</summary>
+    public string RamType { get; init; } = "";
+    /// <summary>Aktuální takt paměti v MHz (efektivní, podle Windows), 0 = nezjištěno.</summary>
+    public int RamSpeedMhz { get; init; }
+    /// <summary>true = Secure Boot je zapnutý, false = vypnutý, null = nepodařilo se zjistit.</summary>
+    public bool? SecureBootOn { get; init; }
+    /// <summary>true = virtualizace (VT-x/AMD-V) je povolená ve firmwaru, false = vypnutá, null = nepodařilo se zjistit.</summary>
+    public bool? VirtualizationOn { get; init; }
 
     public bool HasGpu(GpuVendor vendor) => Gpus.Any(g => g.Vendor == vendor);
 
@@ -52,6 +61,20 @@ public sealed class SystemProfile
     public string TypeText => IsLaptop switch { true => "Notebook", false => "Stolní PC", _ => "nezjištěno" };
 
     public string DriveText => SystemDriveIsNvme == true ? "NVMe SSD" : SystemDriveIsSsd switch { true => "SSD", false => "HDD", _ => "nezjištěno" };
+
+    public string RamText
+    {
+        get
+        {
+            var parts = new List<string>();
+            if (RamType.Length > 0) parts.Add(RamType);
+            if (RamSpeedMhz > 0) parts.Add(RamSpeedMhz + " MHz");
+            return parts.Count > 0 ? string.Join(" ", parts) : "nezjištěno";
+        }
+    }
+
+    public string SecureBootText => SecureBootOn switch { true => "zapnutý", false => "vypnutý", _ => "nezjištěno" };
+    public string VirtualizationText => VirtualizationOn switch { true => "zapnutá", false => "vypnutá", _ => "nezjištěno" };
 
     /// <summary>Jednořádkové shrnutí pod nadpisem stránky.</summary>
     public string Summary
@@ -176,11 +199,16 @@ public sealed class SystemProfile
         // Základní deska
         var boardVendor = "";
         var boardModel = "";
-        var board = Query(cim, "SELECT Manufacturer, Product FROM Win32_BaseBoard").FirstOrDefault();
+        var boardRevision = "";
+        var board = Query(cim, "SELECT Manufacturer, Product, Version FROM Win32_BaseBoard").FirstOrDefault();
         if (board != null)
         {
             boardVendor = Text(board, "Manufacturer");
             boardModel = Text(board, "Product");
+            var version = Text(board, "Version");
+            // Spousta výrobců sem dává jen placeholder ("None", "Default string", "x.x"...), ten se ignoruje.
+            if (version.Length > 0 && !Regex.IsMatch(version, @"^(none|n/?a|default|unknown|to be filled.*|x+\.?x*|0+(\.0+)?)$", RegexOptions.IgnoreCase))
+                boardRevision = version;
         }
 
         // Notebook nebo stolní PC
@@ -200,6 +228,38 @@ public sealed class SystemProfile
         if (computer != null && double.TryParse(Text(computer, "TotalPhysicalMemory"), out var bytes))
             ramGb = Math.Round(bytes / 1024 / 1024 / 1024);
 
+        // Paměť: typ (DDR3/4/5) a takt. Když moduly nesouhlasí (různé kity), vezme se nejnižší takt a první známý typ.
+        var ramType = "";
+        var ramSpeed = 0;
+        var modules = Query(cim, "SELECT SMBIOSMemoryType, MemoryType, ConfiguredClockSpeed, Speed FROM Win32_PhysicalMemory");
+        foreach (var m in modules)
+        {
+            if (ramType.Length == 0)
+            {
+                int.TryParse(Text(m, "SMBIOSMemoryType"), out var smbios);
+                int.TryParse(Text(m, "MemoryType"), out var legacy);
+                var t = smbios switch { 34 => "DDR5", 26 => "DDR4", 24 => "DDR3", 21 => "DDR2", 20 => "DDR", _ => "" };
+                if (t.Length == 0) t = legacy switch { 26 => "DDR5", 24 => "DDR4", 22 => "DDR3", 21 => "DDR2", 20 => "DDR", _ => "" };
+                ramType = t;
+            }
+            var speedText = Text(m, "ConfiguredClockSpeed");
+            if (!int.TryParse(speedText, out var speed) || speed == 0) int.TryParse(Text(m, "Speed"), out speed);
+            if (speed > 0 && (ramSpeed == 0 || speed < ramSpeed)) ramSpeed = speed;
+        }
+
+        // Secure Boot a virtualizace ve firmwaru.
+        bool? secureBoot = null;
+        try
+        {
+            using var key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\SecureBoot\State");
+            if (key?.GetValue("UEFISecureBootEnabled") is int sb) secureBoot = sb != 0;
+        }
+        catch (Exception ex) { Log.Write("Secure Boot se nepodařilo zjistit: " + ex.Message); }
+
+        bool? virtualization = null;
+        var sys = Query(cim, "SELECT VirtualizationFirmwareEnabled FROM Win32_ComputerSystem").FirstOrDefault();
+        if (sys != null && bool.TryParse(Text(sys, "VirtualizationFirmwareEnabled"), out var v)) virtualization = v;
+
         var profile = new SystemProfile
         {
             WindowsName = windowsName,
@@ -211,11 +271,16 @@ public sealed class SystemProfile
             Gpus = gpus,
             BoardVendor = boardVendor,
             BoardModel = boardModel,
+            BoardRevision = boardRevision,
             IsLaptop = laptop,
             SystemDriveIsSsd = DetectSystemDriveSsd(out var nvme),
             SystemDriveIsNvme = nvme,
             HasWifi = DetectWifi(),
-            RamGb = ramGb
+            RamGb = ramGb,
+            RamType = ramType,
+            RamSpeedMhz = ramSpeed,
+            SecureBootOn = secureBoot,
+            VirtualizationOn = virtualization
         };
 
         Log.Write("Systém: " + profile.Summary + " | deska: " + profile.BoardText + " | disk: " + profile.DriveText +
@@ -229,7 +294,7 @@ public sealed class SystemProfile
         const string storage = @"root\Microsoft\Windows\Storage";
         try
         {
-            var disks = Query(storage, "SELECT DeviceId, MediaType, BusType FROM MSFT_PhysicalDisk");
+            var disks = Query(storage, "SELECT DeviceId, MediaType, BusType, SpindleSpeed FROM MSFT_PhysicalDisk");
             if (disks.Count == 0) return null;
 
             // Najdeme fyzický disk, na kterém leží systémový oddíl.
@@ -255,7 +320,13 @@ public sealed class SystemProfile
             {
                 var bus = Text(disk, "BusType");
                 if (bus.Length > 0) nvme = bus == "17"; // BusType 17 = NVMe
-                return Text(disk, "MediaType") switch { "4" => true, "3" => false, _ => null };
+                var media = Text(disk, "MediaType") switch { "4" => true, "3" => false, _ => (bool?)null };
+                if (media != null) return media;
+                // Některé řadiče (hlavně starší HDD/RAID) vrací MediaType 0 (nezjištěno). SpindleSpeed 0 = SSD,
+                // kladné číslo = otáčky talíře, takže jde o HDD.
+                if (uint.TryParse(Text(disk, "SpindleSpeed"), out var rpm))
+                    return rpm == 0 ? true : rpm < uint.MaxValue ? false : (bool?)null;
+                return null;
             }
 
             // Bez přesného určení rozhodne jen jednoznačná situace (všechny disky stejného typu).

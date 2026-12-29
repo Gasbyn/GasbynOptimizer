@@ -61,7 +61,7 @@ jobs:
           } else {
             $tags = @(gh api "repos/$env:GITHUB_REPOSITORY/releases?per_page=100" --paginate --jq '.[].tag_name')
             # Stabilní vydání používají formát v2.0.0.N. Betaverze v2.0.b1.N se nepočítají; workflow projde existující stabilní tagy a naváže dalším číslem.
-            $max = 249
+            $max = 251
             foreach ($t in $tags) {
               $m = [regex]::Match([string]$t, '^v2\.0\.0\.(\d+)$')
               if ($m.Success -and [int]$m.Groups[1].Value -gt $max) { $max = [int]$m.Groups[1].Value }

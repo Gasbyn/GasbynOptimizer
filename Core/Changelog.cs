@@ -16,6 +16,14 @@ public static class Changelog
 
     public static readonly IReadOnlyList<ChangeEntry> Entries = new List<ChangeEntry>
     {
+        new("2.0.0.252", new DateTime(2026, 12, 29, 16, 0, 0), new[]
+        {
+            Add("Podrobnější údaje o počítači", "Stránka Nastavení teď u desky zobrazí i revizi (pokud ji výrobce vyplnil), u paměti typ DDR a takt v MHz, u Secure Bootu a virtualizace (VT-x/AMD-V) jejich zapnutý nebo vypnutý stav."),
+            Chg("Přesnější rozpoznání systémového disku", "Počítače, kde se dřív u pevného disku (HDD) ukazovalo „nezjištěno“, by teď měly dostat správný výsledek."),
+            Add("Restartovat do BIOSu / UEFI", "Nové tlačítko ve stránce Nastavení u Tento počítač."),
+            Add("Potvrzení, když přepnutí ovlivní i jiné optimalizace", "Některé optimalizace mají společné kroky (např. různá nastavení Windows Update). Když zapnutí nebo vypnutí jedné změní i stav druhé, objeví se okno se seznamem, co přesně se změní."),
+            Chg("Náhled změn u částečně zapnuté optimalizace", "V pokročilém režimu s náhledem teď ukáže jen kroky, které ještě nejsou nastavené.")
+        }),
         new("2.0.0.250", new DateTime(2026, 12, 24, 10, 0, 0), new[]
         {
             Add("Málo používané služby", "Nová pokročilá optimalizace: rodičovská kontrola, pracovní složky, jazykové balíčky, mobilní sítě, jas na stolním PC, aktualizátor GIGABYTE a AMD balíčky na ruční spuštění."),
