@@ -19,14 +19,17 @@ public static class Resets
             : (false, "Nepodařilo se: " + (result.Output.Length > 0 ? result.Output : "kód " + result.ExitCode));
     }
 
-    private static (bool, string) Tools(string done, params (string Exe, string Args)[] commands)
+    private static (bool, string) Tools(string done, params (string Exe, string Args)[] commands) => Tools(done, 120000, commands);
+
+    private static (bool, string) Tools(string done, int timeoutMs, params (string Exe, string Args)[] commands)
     {
         var failed = new List<string>();
         foreach (var (exe, args) in commands)
         {
-            var result = Shell.Run(Shell.System32(exe), args, 120000);
+            var result = Shell.Run(Shell.System32(exe), args, timeoutMs);
             Log.Write("Reset: " + exe + " " + args + " -> " + result.ExitCode);
-            if (result.ExitCode != 0) failed.Add(exe + " " + args + " (kód " + result.ExitCode + ")");
+            // „netsh int ip reset“ vrací 1 i po úspěšném resetu (jeden chráněný klíč Windows nepustí).
+            if (result.ExitCode != 0 && !(args == "int ip reset" && result.ExitCode == 1)) failed.Add(exe + " " + args + " (kód " + result.ExitCode + ")");
         }
         return failed.Count == 0 ? (true, done) : (false, "Část se nepodařila: " + string.Join(", ", failed));
     }
@@ -137,7 +140,7 @@ public static class Resets
                     "Windows Update je resetovaný. Restartuj počítač."), true),
             new(windows, "Opravit systémové soubory", "Spustí DISM a SFC. Může trvat i půl hodiny.",
                 "Zkontrolovat a opravit systémové soubory? Může to trvat i půl hodiny.",
-                () => Tools("Kontrola a oprava systémových souborů je hotová.",
+                () => Tools("Kontrola a oprava systémových souborů je hotová.", 3600000,
                     ("Dism.exe", "/Online /Cleanup-Image /RestoreHealth"), ("sfc.exe", "/scannow"))),
             new(windows, "Restartovat zvuk", "Když přestane hrát zvuk nebo zlobí mikrofon.",
                 "Restartovat zvukové služby?",
