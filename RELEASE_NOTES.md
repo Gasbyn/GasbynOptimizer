@@ -1,1 +1,1 @@
-Podrobnější údaje o počítači (revize desky, typ a takt paměti, Secure Boot, virtualizace), přesnější rozpoznání systémového disku u HDD, tlačítko Restartovat do BIOSu / UEFI, potvrzovací okno při přepnutí optimalizace se společnými kroky a chytřejší náhled u částečně zapnutých optimalizací.
+Opravené rozpoznání systémového disku (HDD se už nemá hlásit jako SSD), mnohem podrobnější údaje o počítači, nová stránka Vrácení změn s body obnovení a resety, nabídka opravy zapnutých nepodporovaných optimalizací a kratší levý panel. Aktualizace ovladačů je dočasně schovaná.

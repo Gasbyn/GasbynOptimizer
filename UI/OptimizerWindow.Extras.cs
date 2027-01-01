@@ -21,6 +21,7 @@ public sealed class SettingsExport
 /// <summary>Nové stránky a karty: chytrý detektor, spouštěné aplikace, samokontrola, export/import, jazyk a motiv.</summary>
 public partial class OptimizerWindow
 {
+    private static readonly bool ShowDriverUpdates = false;
     private StackPanel _pageStartup = null!;
     private StackPanel _startupList = null!;
     private TextBlock _startupInfo = null!;
@@ -90,7 +91,8 @@ public partial class OptimizerWindow
     private void BuildExtras()
     {
         L.Add(ExtraEn);
-        BuildDriversUi();
+        // Aktualizace ovladačů je zatím schovaná, kód v souborech zůstává.
+        if (ShowDriverUpdates) BuildDriversUi();
 
         // --- Spouštěné aplikace
         _pageStartup = new StackPanel { Visibility = Visibility.Collapsed };
@@ -162,6 +164,8 @@ public partial class OptimizerWindow
         StartAutoUpdate();
         Loaded += async (_, _) =>
         {
+            // Nejdřív nepodporované (ať samokontrola znovu nezapíná, co se právě vypíná).
+            await OfferUnsupportedFixAsync(false);
             if (_settings.AutoSelfCheck) await RunSelfCheckAsync(false);
         };
     }
@@ -231,7 +235,8 @@ public partial class OptimizerWindow
         _selfCheckRunning = true;
         try
         {
-            var all = _items.Select(i => i.Tweak).ToList();
+            // Bez pokročilého režimu se nepodporované znovu nezapínají.
+            var all = _items.Where(i => i.IsSupported || _settings.AdvancedMode).Select(i => i.Tweak).ToList();
             var result = await Task.Run(() => SelfCheck.Run(_service, all));
 
             // Aktualizátory aplikací (nové verzované služby) se vypínají tiše, bez dotazu.

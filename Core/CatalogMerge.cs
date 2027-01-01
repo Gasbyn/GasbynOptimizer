@@ -9,7 +9,7 @@ internal static class CatalogMerge
     private sealed record Group(string NewId, string[] Members, string Name, string Description, string Note,
         string? Category = null, bool Recommended = false, bool Experimental = false, bool IsNew = false);
 
-    private static readonly Lazy<bool?> SystemSsd = new(() => SystemProfile.DetectSystemDriveSsd(out _));
+    private static readonly Lazy<bool?> SystemSsd = new(() => SystemProfile.SystemDiskIsSsd());
 
     private static readonly Group[] Groups =
     {

@@ -140,6 +140,15 @@ public sealed class AppSettings
     /// <summary>Samokontrola optimalizací při každém spuštění.</summary>
     public bool AutoSelfCheck { get; set; } = true;
 
+    /// <summary>Ruční oprava typu systémového disku: "", "hdd", "ssd" nebo "nvme".</summary>
+    public string DiskOverride { get; set; } = "";
+
+    /// <summary>Ruční oprava typu počítače: "", "desktop" nebo "laptop".</summary>
+    public string TypeOverride { get; set; } = "";
+
+    /// <summary>Seznam nepodporovaných optimalizací, u kterých uživatel odpověděl Ne (znovu se neptáme, dokud se nezmění).</summary>
+    public string DismissedUnsupported { get; set; } = "";
+
     // Poloha a velikost okna v pixelech, monitor a jeho rozlišení v době uložení.
     public int WinX { get; set; }
     public int WinY { get; set; }

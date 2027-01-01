@@ -16,6 +16,14 @@ public static class Changelog
 
     public static readonly IReadOnlyList<ChangeEntry> Entries = new List<ChangeEntry>
     {
+        new("2.0.0.253", new DateTime(2027, 1, 1, 12, 0, 0), new[]
+        {
+            Chg("Opravené rozpoznání systémového disku", "Pevný disk se už nemá tvářit jako SSD. Typ se teď bere přímo z disku (otáčky, prodleva, TRIM, model) a v Nastavení jde opravit i ručně."),
+            Chg("Mnohem přesnější údaje o počítači", "Windows, procesor, grafika a monitory, paměť po modulech, deska, čipset, BIOS, TPM, disky, síť a zvuk. Opravené je i zjišťování virtualizace a typu PC."),
+            Add("Vrácení změn", "Nová položka v levém panelu: body obnovení s datem a tím, co se od té doby změnilo, přehled zapnutých optimalizací a resety internetu, vzhledu, Windows a aplikací."),
+            Add("Oprava nepodporovaných optimalizací", "Když je vypnutý pokročilý režim a přesto máš zapnuté něco nepodporovaného, optimizer nabídne úpravu."),
+            Chg("Kratší levý panel", "Disk a systém jsou spolu, Zabezpečení se jmenuje Pokročilé. Aktualizace ovladačů je dočasně schovaná.")
+        }),
         new("2.0.0.252", new DateTime(2026, 12, 29, 16, 0, 0), new[]
         {
             Add("Podrobnější údaje o počítači", "Stránka Nastavení teď u desky zobrazí i revizi (pokud ji výrobce vyplnil), u paměti typ DDR a takt v MHz, u Secure Bootu a virtualizace (VT-x/AMD-V) jejich zapnutý nebo vypnutý stav."),

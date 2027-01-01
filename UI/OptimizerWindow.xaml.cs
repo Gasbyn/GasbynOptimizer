@@ -115,10 +115,12 @@ public partial class OptimizerWindow : Window
         ShowUpdateLogCheck.IsChecked = _settings.ShowUpdateLog;
         DetailedLogCheck.IsChecked = _settings.DetailedUpdateLog;
         SystemText.Text = profile.Summary;
-        SystemDetails.Text = BuildSystemDetails(profile);
+        SystemDetails.Text = profile.Details;
 
         UpdateCounts();
         BuildExtras();
+        BuildRestorePage();
+        BuildHardwareControls();
         LoadNvidiaState();
         Badges.ApplyFeatures(this);
         UpdateNavBadges();
@@ -201,7 +203,8 @@ public partial class OptimizerWindow : Window
         foreach (var (tag, pill) in NavCounts)
         {
             if (tag.StartsWith('#')) continue;
-            var count = _items.Count(i => i.IsFresh && i.Category != Catalog.NewApps && (tag.Length == 0 || i.Category == tag));
+            var group = NavGroups.FirstOrDefault(g => g.Name == tag).Categories;
+            var count = _items.Count(i => i.IsFresh && i.Category != Catalog.NewApps && (tag.Length == 0 || group?.Contains(i.Category) == true));
             Badges.SetCount(pill, count);
         }
         if (NavCounts.TryGetValue("#maint", out var maint))
@@ -225,10 +228,18 @@ public partial class OptimizerWindow : Window
         return button;
     }
 
-    // Levé menu je záměrně krátké. Ostatní kategorie (soukromí, aktualizace, internet atd.)
-    // se zobrazují jen v položce „Všechny optimalizace“, kde jsou seskupené pod nadpisy.
+    // Levé menu je záměrně krátké: spolu se „Všechny optimalizace“, Údržbou, Vrácením změn a Nastavením 11 položek.
+    // Filtr „Všechny optimalizace“ dál seskupuje podle jednotlivých kategorií.
     private static readonly (string Name, string[] Categories)[] NavGroups =
-        Catalog.CategoryOrder.Where(c => c != Catalog.NewApps).Select(c => (c, new[] { c })).ToArray();
+    {
+        ("Výkon a hry", new[] { Catalog.NewPerformance }),
+        ("Soukromí", new[] { Catalog.NewPrivacy }),
+        ("Síť a Wi-Fi", new[] { Catalog.NewNetwork }),
+        ("Vzhled a pohodlí", new[] { Catalog.NewLook }),
+        ("Systém a disk", new[] { Catalog.NewSystem, Catalog.NewDisk }),
+        ("Windows Update", new[] { Catalog.NewUpdate }),
+        ("Pokročilé", new[] { Catalog.NewSecurity })
+    };
 
     private string[] _categories = Array.Empty<string>();
     private bool _showUnsupported;
@@ -284,9 +295,8 @@ public partial class OptimizerWindow : Window
 
         NavPanel.Children.Add(new Border { Height = 1, Background = (System.Windows.Media.Brush)FindResource("BorderBrush"), Margin = new Thickness(8, 10, 8, 10) });
 
-        var fps = AddNav("Performance Tester (brzy)", "#fps", false);
-        fps.IsEnabled = false;
         AddNav("Údržba", "#maint", false);
+        AddNav("Vrácení změn", "#restore", false);
         AddNav("Nastavení", "#settings", false);
     }
 
@@ -297,6 +307,8 @@ public partial class OptimizerWindow : Window
         PageTweaks.Visibility = tag.StartsWith('#') ? Visibility.Collapsed : Visibility.Visible;
         PageMaintenance.Visibility = tag == "#maint" ? Visibility.Visible : Visibility.Collapsed;
         PageSettings.Visibility = tag == "#settings" ? Visibility.Visible : Visibility.Collapsed;
+        _pageRestore.Visibility = tag == "#restore" ? Visibility.Visible : Visibility.Collapsed;
+        if (tag == "#restore") ShowRestorePage();
         if (tag == "#maint") Motion.Page(PageMaintenance);
         if (tag == "#settings") Motion.Page(PageSettings);
         if (tag.StartsWith('#')) return;
@@ -305,24 +317,6 @@ public partial class OptimizerWindow : Window
         PageTitle.Text = tag.Length == 0 ? "Všechny optimalizace" : tag;
         RefreshList();
         Motion.Blink(PageTitle);
-    }
-
-    private static string BuildSystemDetails(SystemProfile p)
-    {
-        var lines = new List<string>
-        {
-            "Windows:  " + p.WindowsName + " (build " + p.Build + ")",
-            "Procesor:  " + (p.CpuName.Length > 0 ? p.CpuName : "nezjištěno") +
-                (p.Cores > 0 ? "  (" + p.Cores + " jader, " + p.Threads + " vláken)" : ""),
-            "Grafika:  " + p.GpuText,
-            "Základní deska:  " + p.BoardText + (p.BoardRevision.Length > 0 ? "  (rev. " + p.BoardRevision + ")" : ""),
-            "Typ počítače:  " + p.TypeText,
-            "Systémový disk:  " + p.DriveText
-        };
-        if (p.RamGb > 0) lines.Add("Paměť:  " + p.RamGb + " GB" + (p.RamType.Length > 0 || p.RamSpeedMhz > 0 ? "  (" + p.RamText + ")" : ""));
-        lines.Add("Secure Boot:  " + p.SecureBootText);
-        lines.Add("Virtualizace (VT-x/AMD-V):  " + p.VirtualizationText);
-        return string.Join(Environment.NewLine, lines);
     }
 
     private void Filter_Click(object sender, RoutedEventArgs e)
@@ -462,7 +456,8 @@ public partial class OptimizerWindow : Window
         if (_categories.Length > 0 && Array.IndexOf(_categories, item.Category) < 0) return false;
 
         // Nepodporované a nedostupné optimalizace (nemají na tomto PC co měnit) se ukazují jen v pokročilém režimu a podle filtrů nad seznamem.
-        if (!item.IsSupported && !(_settings.AdvancedMode && _showUnsupported)) return false;
+        // Nepodporovaná, která je zapnutá, se ukazuje vždy, aby šla vypnout.
+        if (!item.IsSupported && !(item.IsOn || item.IsPartial) && !(_settings.AdvancedMode && _showUnsupported)) return false;
         if (!item.IsAvailable && !(_settings.AdvancedMode && _showUnavailable)) return false;
 
         switch (_filter)
@@ -828,6 +823,7 @@ public partial class OptimizerWindow : Window
 
         _view.Refresh();
         UpdateCounts();
+        if (!_settings.AdvancedMode) _ = OfferUnsupportedFixAsync(true);
     }
 
     private void ShowUpdateLog_Click(object sender, RoutedEventArgs e)
